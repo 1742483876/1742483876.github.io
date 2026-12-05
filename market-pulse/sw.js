@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='bc1dc2f1ea4ab631';
+const BUILD='a52fa97e2e8a23c8';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='market-pulse-mobile:'+SCOPE.pathname+':';
 const SHELL=PREFIX+'shell:'+BUILD, DATA=PREFIX+'data:v2';
