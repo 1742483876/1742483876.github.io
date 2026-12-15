@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf8f0">
+<title>桌面小猫 · 七七和雪糕</title>
+<meta name="description" content="在线逗逗七七和雪糕，带两只小猫回桌面。支持 Mac 和 Windows，安静、离线。">
+<meta property="og:title" content="桌面小猫 · 七七和雪糕">
+<meta property="og:description" content="摸摸头，开饭啦。先跟小猫玩一会儿，再把它带回 Mac 或 Windows 桌面。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://1742483876.github.io/cats/media/duo.jpg">
+<meta property="og:image:alt" content="七七和雪糕在键盘前弓背对峙">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="paw.svg">
+<link rel="stylesheet" href="cats.css">
+<link rel="preload" href="room.svg" as="image">
+<script defer src="cats.js"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 20c-2-2-6-3-10-2V4c4-1 8 0 10 2 2-2 6-3 10-2v14c-4-1-8 0-10 2ZM12 6v14"/></symbol>
+ <symbol id="gift" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C10-2 1 3 7 7h5Zm0 0C14-2 23 3 17 7h-5Z"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M20.5 5.5a5.1 5.1 0 0 0-7.2 0L12 6.8l-1.3-1.3a5.1 5.1 0 0 0-7.2 7.2L12 21l8.5-8.3a5.1 5.1 0 0 0 0-7.2Z"/></symbol>
+ <symbol id="bowl" viewBox="0 0 24 24"><path d="M2 11h20l-2 7-2 2H6l-2-2Zm3 0c-1-3 2-6 5-5 2-4 7-2 7 1 2 0 4 2 3 4M10 11l1-1m3-2h.1"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9.2 9.2 0 0 1 10 3.2 9 9 0 1 0 20.8 14ZM17 2v6m-3-3h6"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+ <symbol id="mac" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.3 1c0 1.4-.5 2.6-1.4 3.6-.9 1-2.3 1.9-3.7 1.8-.1-1.3.5-2.7 1.3-3.6.9-1.1 2.5-1.9 3.8-2ZM20.8 8.5a4.8 4.8 0 0 0-2.4 4.1c0 2 1.3 3.8 3 4.5-.5 1.6-1.4 3-2.2 4.1-1 1.4-2.1 2.3-3.5 2.1-1-.1-2-.8-3.4-.8-1.4 0-2.5.8-3.6.8-1.5.1-2.6-1.2-3.6-2.6-2.2-3.1-3.8-8.6-1.4-12C5 6.8 6.9 6.1 8.5 6.2c1.4 0 2.8 1 3.8 1 1 0 2.7-1.2 4.4-1.1a5 5 0 0 1 4.1 2.4Z"/></symbol>
+ <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9.3v9.3H2zM12.7 2H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap top">
+ <a class="brand" href="./"><img src="paw.svg" width="36" height="36" alt="">桌面小猫</a>
+ <nav><a href="#guide"><svg><use href="#book"/></svg>安装指南</a><button id="copy"><svg><use href="#link"/></svg>复制链接</button></nav>
+</div></header>
+<main class="wrap">
+ <section class="hero" aria-labelledby="name">
+  <div class="duet"><i class="avatar qiqi"></i><i class="avatar xuegao"></i>双猫桌宠</div>
+  <div class="stage">
+   <button class="canvas" aria-label="摸摸小猫，看看它的反应"><canvas width="1200" height="896"></canvas></button>
+   <span class="hearts" aria-hidden="true">♥</span>
+   <div class="actions">
+    <button data-action="pat"><svg><use href="#heart"/></svg>摸摸</button>
+    <button data-action="eat"><svg><use href="#bowl"/></svg>开饭</button>
+    <button data-action="nap"><svg><use href="#moon"/></svg><span>睡觉</span></button>
+   </div>
+  </div>
+  <div class="choices">
+   <div class="name"><h1 id="name">七七和雪糕</h1><span id="version">v1.5.0</span></div>
+   <p id="description">蓝眼睛的七七和绿眼睛的雪糕，各有各的作息。散步碰到一起，会挨着打招呼，偶尔还会弓背对峙。</p>
+   <div class="download">
+    <a class="os" id="apple" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-mac.dmg"><svg><use href="#mac"/></svg><span>下载 Mac 版<small>DMG · 11.6 MB</small></span><svg><use href="#down"/></svg></a>
+    <a class="os" id="windows" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-win-x64.exe"><svg><use href="#win"/></svg><span>下载 Windows 版<small>EXE · 9.9 MB</small></span><svg><use href="#down"/></svg></a>
+   </div>
+   <div class="require"><span>macOS 13+ · Intel / Apple 芯片</span><span>Windows 10 / 11 · x64</span></div>
+   <a id="bundle" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-mac-win.zip">
+    <svg><use href="#gift"/></svg><span>双平台分享包<small>包含两个安装程序和一段预览，适合发给朋友</small></span><span class="size">22.2 MB</span><svg><use href="#down"/></svg>
+   </a>
+   <div class="more"><a id="portable" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-win-portable-x64.zip">Windows 免安装版</a><b>·</b><a href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/SHA256SUMS.txt">SHA-256 校验值</a></div>
+  </div>
+ </section>
+ <section class="cinema">
+  <h2>小猫放映室</h2>
+  <div class="films">
+   <button data-src="media/duo.mp4" aria-label="播放七七和雪糕的老吴互动"><span class="still"><img loading="lazy" src="media/duo.jpg" alt="两只小猫在键盘前对峙"><svg><use href="#play"/></svg></span></button>
+   <div class="synopsis"><h3>七七和雪糕的「老吴！」</h3><p>两只猫凑到键盘前，弓起背，鼻尖碰着鼻尖。瞪了几秒，又各自若无其事地走开。</p><small>双猫互动 · 6 秒 · 静音预览</small></div>
+  </div>
+ </section>
+ <section id="guide">
+  <h2>安装指南</h2>
+  <details><summary>怎么在 Mac 上安装？</summary>
+  <p>打开下载的 DMG 文件，将小猫拖进「应用程序」文件夹，再从那里打开。双猫版的七七和雪糕是两个应用，分别打开就能一起玩。菜单栏可以调整大小、暂停或退出。</p>
+  <p>适用于 macOS 13 及更高版本，支持 Apple 芯片和 Intel。应用使用本地签名，未经 Apple 公证。若系统提示无法验证开发者，请核对文件来源并遵守设备安全设置。</p></details>
+  <details><summary>怎么在 Windows 上安装？</summary>
+  <p>在 Windows 10 或 11 的 x64 电脑上打开 EXE 安装程序，按提示完成安装。想用免安装版，先把 ZIP 完整解压，再双击里面的小猫程序。</p>
+  <p>Windows 版未签名，已完成交叉编译和安装包校验，尚未在 Windows 真机测试。请核对来源并遵守设备安全设置。</p></details>
+  <details><summary>能跟小猫玩什么？</summary>
+  <p>单击互动，按住拖动换位置，右键可以选「开饭」「睡一会儿」或「跑一圈」。小猫会自己吃饭、刨砂、跑酷和睡觉，睡着时单击就能叫醒。鼠标靠近脸边，它偶尔会抬头看一眼。</p>
+  <p>七七和雪糕在同一块屏幕上时，可以开启「双猫互动」，等它们空闲后试试「老吴！」。桌宠离线运行，全程静音，无需登录。</p></details>
+ </section>
+</main>
+<footer class="wrap"><a href="/">← Ian Home</a><a href="https://github.com/1742483876/1742483876.github.io/releases/tag/qiqi-xuegao-v1.5.0">GitHub Releases ↗</a></footer>
+<dialog id="movie" aria-label="小猫动画预览"><form method="dialog"><button aria-label="关闭预览">×</button></form><video playsinline controls muted></video></dialog>
+<div role="status" id="message"></div>
+</body>
+</html>
