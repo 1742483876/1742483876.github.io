@@ -7,13 +7,13 @@
 <title>桌面小猫 · 七七和雪糕</title>
 <meta name="description" content="在线逗逗七七和雪糕，带两只小猫回桌面。支持 Mac 和 Windows，安静、离线。">
 <meta property="og:title" content="桌面小猫 · 七七和雪糕">
-<meta property="og:description" content="摸摸头，开饭啦。先跟小猫玩一会儿，再把它带回 Mac 或 Windows 桌面。">
+<meta property="og:description" content="七七会去找雪糕玩了。看看它们互相追逐、舔毛、翻肚皮，再带回 Mac 或 Windows 桌面。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://1742483876.github.io/cats/media/duo.jpg">
-<meta property="og:image:alt" content="七七和雪糕在键盘前弓背对峙">
+<meta property="og:image" content="https://1742483876.github.io/cats/media/together.jpg">
+<meta property="og:image:alt" content="七七低头给雪糕舔毛">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="paw.svg">
-<link rel="stylesheet" href="cats.css">
+<link rel="stylesheet" href="cats.css?v=1.13.0">
 <link rel="preload" href="room.svg" as="image">
 <script defer src="cats.js"></script>
 </head>
@@ -49,21 +49,25 @@
    </div>
   </div>
   <div class="choices">
-   <div class="name"><h1 id="name">七七和雪糕</h1><span id="version">v1.5.0</span></div>
-   <p id="description">蓝眼睛的七七和绿眼睛的雪糕，各有各的作息。散步碰到一起，会挨着打招呼，偶尔还会弓背对峙。</p>
+   <div class="name"><h1 id="name">七七和雪糕</h1><span id="version">v1.13.0</span></div>
+   <p id="description">七七和雪糕会自己去找对方玩了。追完一圈，轮流舔舔毛，蹭蹭脑袋，再各自回去打盹。</p>
    <div class="download">
-    <a class="os" id="apple" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-mac.dmg"><svg><use href="#mac"/></svg><span>下载 Mac 版<small>DMG · 11.6 MB</small></span><svg><use href="#down"/></svg></a>
-    <a class="os" id="windows" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-win-x64.exe"><svg><use href="#win"/></svg><span>下载 Windows 版<small>EXE · 9.9 MB</small></span><svg><use href="#down"/></svg></a>
+    <a class="os" id="apple" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.13.0/qiqi-xuegao-1.13.0-mac.dmg"><svg><use href="#mac"/></svg><span>下载 Mac 版<small>DMG · 49.3 MB</small></span><svg><use href="#down"/></svg></a>
+    <a class="os" id="windows" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.13.0/qiqi-xuegao-1.13.0-win-x64.exe"><svg><use href="#win"/></svg><span>下载 Windows 版<small>EXE · 46.1 MB</small></span><svg><use href="#down"/></svg></a>
    </div>
    <div class="require"><span>macOS 13+ · Intel / Apple 芯片</span><span>Windows 10 / 11 · x64</span></div>
-   <a id="bundle" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-mac-win.zip">
-    <svg><use href="#gift"/></svg><span>双平台分享包<small>包含两个安装程序和一段预览，适合发给朋友</small></span><span class="size">22.2 MB</span><svg><use href="#down"/></svg>
+   <a id="bundle" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.13.0/qiqi-xuegao-1.13.0-mac-win.zip">
+    <svg><use href="#gift"/></svg><span>双平台分享包<small>含两款安装程序和 8 段演示视频</small></span><span class="size">113.3 MB</span><svg><use href="#down"/></svg>
    </a>
-   <div class="more"><a id="portable" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/qiqi-xuegao-1.5.0-win-portable-x64.zip">Windows 免安装版</a><b>·</b><a href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.5.0/SHA256SUMS.txt">SHA-256 校验值</a></div>
+   <div class="more"><a id="portable" href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.13.0/qiqi-xuegao-1.13.0-win-portable-x64.zip">Windows 免安装版</a><b>·</b><a href="https://github.com/1742483876/1742483876.github.io/releases/download/qiqi-xuegao-v1.13.0/SHA256SUMS.txt">SHA-256 校验值</a></div>
   </div>
  </section>
- <section class="cinema">
-  <h2>小猫放映室</h2>
+ <section class="cinema" id="cinema" aria-labelledby="cinema-title">
+  <h2 id="cinema-title">小猫放映室</h2>
+  <div class="films">
+   <button data-src="media/together.mp4" aria-label="播放双猫日常，34 秒"><span class="still"><img loading="lazy" src="media/together.jpg" alt="七七低头给雪糕舔毛"><svg><use href="#play"/></svg></span></button>
+   <div class="synopsis"><h3>双猫日常</h3><p>你追我赶，跑到边上换一只领头。玩累了就凑在一起，互相舔毛、翻肚皮、贴贴蹭头。</p><small>模拟桌面演示 · 34 秒 · 静音</small></div>
+  </div>
   <div class="films">
    <button data-src="media/duo.mp4" aria-label="播放七七和雪糕的老吴互动"><span class="still"><img loading="lazy" src="media/duo.jpg" alt="两只小猫在键盘前对峙"><svg><use href="#play"/></svg></span></button>
    <div class="synopsis"><h3>七七和雪糕的「老吴！」</h3><p>两只猫凑到键盘前，弓起背，鼻尖碰着鼻尖。瞪了几秒，又各自若无其事地走开。</p><small>双猫互动 · 6 秒 · 静音预览</small></div>
@@ -77,12 +81,15 @@
   <details><summary>怎么在 Windows 上安装？</summary>
   <p>在 Windows 10 或 11 的 x64 电脑上打开 EXE 安装程序，按提示完成安装。想用免安装版，先把 ZIP 完整解压，再双击里面的小猫程序。</p>
   <p>Windows 版未签名，已完成交叉编译和安装包校验，尚未在 Windows 真机测试。请核对来源并遵守设备安全设置。</p></details>
+  <details><summary>怎么让两只猫一起玩？</summary>
+  <p>更新时先退出两只猫，把七七和雪糕一起升级到 1.13.0。分别打开两个应用，把它们放在同一块屏幕上，确认两边的「设置 → 双猫互动」都已勾选。</p>
+  <p>两只猫都有空时，会主动找对方玩，结束后回到原位。想马上看，可以右键点一只猫，在「双猫节目」里选「你追我赶」「互相舔毛」「翻肚皮」或「贴贴蹭头」。</p></details>
   <details><summary>能跟小猫玩什么？</summary>
-  <p>单击互动，按住拖动换位置，右键可以选「开饭」「睡一会儿」或「跑一圈」。小猫会自己吃饭、刨砂、跑酷和睡觉，睡着时单击就能叫醒。鼠标靠近脸边，它偶尔会抬头看一眼。</p>
-  <p>七七和雪糕在同一块屏幕上时，可以开启「双猫互动」，等它们空闲后试试「老吴！」。桌宠离线运行，全程静音，无需登录。</p></details>
+  <p>点额头看它慢慢眨眼，点鼻子看它歪头，碰前爪和它击掌。原地按住半秒多再松开，它会踩奶。按住拖动可以换位置。</p>
+  <p>右键打开「日常生活」可以喂饭、哄睡，选「更多动作 → 追光点」能陪它玩一轮。「老吴！」还在「双猫节目」里。桌宠离线运行，全程静音，无需登录。</p></details>
  </section>
 </main>
-<footer class="wrap"><a href="/">← Ian Home</a><a href="https://github.com/1742483876/1742483876.github.io/releases/tag/qiqi-xuegao-v1.5.0">GitHub Releases ↗</a></footer>
+<footer class="wrap"><a href="/">← Ian Home</a><a href="https://github.com/1742483876/1742483876.github.io/releases/tag/qiqi-xuegao-v1.13.0">GitHub Releases ↗</a></footer>
 <dialog id="movie" aria-label="小猫动画预览"><form method="dialog"><button aria-label="关闭预览">×</button></form><video playsinline controls muted></video></dialog>
 <div role="status" id="message"></div>
 </body>

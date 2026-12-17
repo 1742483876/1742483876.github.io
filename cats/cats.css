@@ -63,6 +63,7 @@ small{display:block;font:400 12px/1.5 system-ui,sans-serif}
 h2{font-size:30px;line-height:1.25;letter-spacing:.04em;display:flex;align-items:center;gap:22px;margin-bottom:24px}
 h2:after{content:'';height:1px;flex:1;background:var(--hair)}
 .films{display:grid;grid-template-columns:1fr 1.35fr;gap:6%;align-items:center}
+.films+.films{margin-top:32px}
 .still{position:relative;display:grid;place-items:center;aspect-ratio:16/9;width:100%;background:#eee9de;border-radius:18px;overflow:hidden}
 .still img{width:100%;height:100%;position:absolute;object-fit:cover;pointer-events:none}
 .films button:hover img{transform:scale(1.04)}
