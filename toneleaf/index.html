@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eff4f1">
-<title>拾音 ToneLeaf · 离线练习版</title>
+<title>拾音 ToneLeaf · 扒谱与练习</title>
+<meta name="description" content="把录音变成钢琴谱、吉他谱或简谱。试听人声与伴奏，移调、AI 校谱，保存自己的曲谱。音频仅在本机处理。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="拾音">
 <link id="manifest" rel="manifest">
 <link id="icon" rel="icon"><link id="apple" rel="apple-touch-icon">
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
-body{margin:0;color:#132d29;background:#f3f6f4;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+body{margin:0;color:#132d29;background:#f3f6f4;font:16px/1.55 "PingFang SC",system-ui,"Microsoft YaHei",sans-serif}
 main{width:min(1000px,92%);margin:auto}
 header,footer,.row,nav,button,a,.brand{display:flex;align-items:center;gap:12px}
 header,footer,.row{justify-content:space-between;flex-wrap:wrap}
@@ -170,10 +173,124 @@ section{padding:20px 15px;margin-top:15px}h2{font-size:18px}.tabs button{padding
  #printTempo{display:block}
  #sheet .active,#sheet .edit{background-color:transparent!important;outline:none!important}
 }
+:root{--ink:#113f34;--mint:#e8f6ee;--rule:#e2ebe6}
+button:disabled{opacity:.46;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #41a889;outline-offset:2px}
+html{scroll-padding-top:12px}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{touch-action:manipulation}
+header nav{gap:9px}
+header nav button{padding-inline:9px}
+#openLibrary,.pale,#studio button{background:var(--mint);color:var(--ink)}
+#openLibrary:hover,.pale:hover,#studio button:enabled:hover{background:#cfeede}
+#studio{margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.songRow,.workRow,.tuner,.cap,.formEnd{display:flex;align-items:center;gap:10px}
+.songRow,.cap{justify-content:space-between}
+.songRow{margin-bottom:12px}
+#songName{font-size:23px;overflow-wrap:anywhere;line-height:1.32;min-width:0;letter-spacing:-.4px}
+#studio #saveSong{flex:none;background:var(--ink);color:white}
+#studio #saveSong:hover{background:#266251}
+#studio #saveSong.dirty:after{content:'';height:6px;width:6px;border-radius:50%;background:#ffaf75}
+.tuner{border-radius:11px;overflow:hidden;gap:1px;background:#d5e7dd}
+#studio .tuner button{border-radius:0;padding-inline:12px}
+#shiftNow{min-width:65px;font-variant-numeric:tabular-nums}
+#shiftHint{display:block;margin:12px 0 0}
+.hasSong .hero{padding:10px 16px;border-radius:17px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.hasSong .hero nav{margin:0;gap:5px}
+.hasSong .hero #choose{font-size:14px;padding:9px 14px;border-radius:11px}
+.hasSong .hero h1,.hasSong .hero p,.hasSong .hero small{display:none}
+.hasSong .hero .record{height:170px;width:192px;top:-56px;right:0}
+.hasSong #message{margin:0;max-width:65%;font-size:13px;background:#fffa;padding:3px 7px;border-radius:7px}
+.hasSong section{margin-top:14px}
+.hasSong #instruments{margin:12px 0}
+.hasSong #heading{font-size:17px}
+.hasSong #tip{font-size:13px}
+.panel{width:min(480px,94vw);max-width:94vw;max-height:86dvh;overflow:auto;padding:22px;box-shadow:0 12px 72px #143e3430}
+.panel p,.panel label{font-size:14px;margin:12px 0 16px}
+.panel input[type=text],.panel input[type=search]{width:100%;border:1px solid #c5dbd0;border-radius:12px;background:#f7fbf9;padding:11px 13px;font-size:16px}
+.panel input[type=text]{margin-top:8px}
+.panel .primary{font-size:14px;padding:11px 14px}
+.panel [data-close]:not(.primary){padding:4px 10px;font-size:24px;line-height:1.25}
+.panel [role=alert]{color:#923d22}
+.panel .formEnd{justify-content:end;margin-top:16px;gap:6px}
+.panel progress{width:100%;accent-color:#247b5a;margin:22px 0 9px}
+#songList,#suggestions{max-height:45dvh;overflow:auto;margin:14px 0;overscroll-behavior:contain}
+.entry{padding:13px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.entry strong,.entry small{display:block}
+.entry strong{font-size:16px}
+.entry nav{margin-top:7px;gap:6px}
+.entry button{font-size:13px;padding:7px 10px;background:#f2f6f4}
+.entry button.mainAction{color:var(--ink);background:#d9f3e5}
+.entry button.danger{color:#9d422b;margin-left:auto}
+#stemPlayer{width:100%;height:42px}
+#startSplit{margin-top:16px;width:100%}
+#notice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:#153d35;color:#fff;max-width:92vw;width:max-content;padding:12px 19px;font-size:14px;border-radius:14px;z-index:9;box-shadow:0 4px 15px #113f3420;pointer-events:none}
+@media(max-width:670px){
+ header{gap:5px;flex-wrap:nowrap;padding:13px 0}
+ header nav{gap:4px;flex-wrap:nowrap}
+ header nav button{padding:8px;gap:5px}
+ #help{font-size:0;gap:0}
+ #state{font-size:11px}
+ #openLibrary{font-size:13px}
+ #openLibrary svg{width:17px}
+ .hasSong .hero{padding:6px 9px}
+ .hasSong .hero .record{width:115px;height:122px;top:-33px;right:-11px}
+ .hasSong .hero #message{width:100%;max-width:100%}
+ .hasSong .hero #choose{font-size:13px}
+ .hasSong .hero #demo{padding:6px 10px}
+ #studio{margin-bottom:14px;padding-bottom:13px}
+ #songName{font-size:19px}
+ #studio button{font-size:13px;min-height:38px;padding:8px 9px;gap:5px;border-radius:10px}
+ #studio button svg{width:17px;height:17px}
+ .workRow{display:grid;grid-template-columns:1.32fr 1fr 1fr;gap:6px}
+ #studio .tuner button{padding:8px 0;width:30%;font-size:16px}
+ #studio .tuner #shiftNow{width:40%;font-size:13px;min-width:37px}
+ .workRow>button{white-space:nowrap}
+ #studio .workRow>button{padding-inline:3px}
+ .hasSong #pianoTools{margin-top:12px}
+ .hasSong #tools{margin:10px 0;padding:10px 0}
+ .hasSong #tip,.hasSong #handTools small{font-size:12px}
+ .hasSong #handTools{padding:0 0 10px;margin:4px 0;gap:6px}
+ #handTools button{padding:8px 12px}
+ #tools #title{font-size:13px}
+ .panel{padding:18px}
+ .panel .formEnd{flex-wrap:wrap}
+ #edit{bottom:calc(5px + env(safe-area-inset-bottom))}
+ #edit #closeEdit{margin:0}
+ footer{gap:4px}
+ footer nav{gap:8px}
+}
+@media(max-width:370px){.workRow>button svg,#openLibrary svg{display:none}.brand{font-size:17px}.brand svg{width:29px;height:29px}header nav button{padding-inline:5px}#state{font-size:10px}#handTools button{padding-inline:8px}}
+@media print{#studio,#notice,.panel,.hasSong .hero{display:none!important}}
+#detailToggle{display:none}
+footer #installApp{padding:7px 0;font-size:13px;color:#195b45}
+#packFile{display:none}
+@media screen and (max-width:670px){
+ .hasSong #detailToggle{display:flex;font-size:13px;color:#326b57;padding:3px 5px}
+ .hasSong:not(.optionsOpen) #rhythm,.hasSong:not(.optionsOpen) #tip,.hasSong:not(.optionsOpen) #handTools small{display:none}
+ .hasSong #pianoTools{margin:6px 0 10px}
+ .hasSong #player{margin:9px 0 0}
+ .hasSong #handTools{margin-bottom:4px;padding-bottom:2px;border:0}
+ .hasSong #tools{margin:8px 0;padding:9px 0;gap:8px}
+ .hasSong #practice{margin:9px 0;gap:6px}
+ .hasSong #practice:has(#markB:disabled) #loopHint{display:none}
+ .hasSong #practice:has(#markB:disabled) label{margin-left:auto;font-size:0;gap:0}
+ .hasSong #speed{font-size:13px}
+ .hasSong #sheet{margin:12px 0 18px}
+ .hasSong #chordRow{margin:12px 0;font-size:13px}
+ .hasSong #chords{font-size:13px}
+ .hasSong #chords button{padding:7px 9px}
+ .hasSong #studio{padding-bottom:11px;margin-bottom:11px}
+ .hasSong #pianoMode{padding:6px 12px}
+ .hasSong section{margin-top:10px;padding-top:16px}
+}
+#detailToggle::after{content:"";width:6px;height:6px;border-bottom:1.5px solid;border-right:1.5px solid;transform:rotate(45deg);margin:-3px 2px 0 1px}
+#detailToggle[aria-expanded=true]::after{transform:rotate(225deg);margin-top:3px}
+
 </style>
 <main>
 <header><div class="brand"><svg viewBox="0 0 28 28"><path d="M3 12v5m5-9v13m6-17v20m6-15v10m5-8v4" stroke-width="3"/></svg>ToneLeaf <span>拾音</span></div>
-<nav><span id="state">本地运行</span><button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/></svg>使用说明</button></nav></header>
+<nav><span id="state">本地运行</span><button id="openLibrary"><svg viewBox="0 0 24 24"><path d="M3 4v16M8 4v16M13 5v15M16 4l5 15"/></svg>曲谱库</button><button id="help" aria-label="使用说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/></svg>使用说明</button></nav></header>
 <div class="hero" id="drop">
 <svg class="record" viewBox="0 0 450 400" aria-hidden="true">
 <defs>
@@ -189,14 +306,70 @@ section{padding:20px 15px;margin-top:15px}h2{font-size:18px}.tabs button{padding
 <text y="-21" fill="#382414" text-anchor="middle" font-size="12" font-family="Georgia" font-weight="bold">ToneLeaf</text>
 <circle r="7" fill="#112923"/><circle r="3" fill="#b8ebd5"/></g>
 <g filter="url(#shadow)" transform="translate(411 104) rotate(19)"><circle r="28" fill="#1f3733"/><circle r="21" fill="url(#metal)"/><path d="M0 0v133l-30 51" fill="none" stroke="#41544f" stroke-width="12"/><path d="M0 0v133l-30 51" fill="none" stroke="#e5f3ee" stroke-width="7"/><circle r="12" fill="#213831"/><g transform="translate(-30 184) rotate(30)"><rect x="-12" y="-20" width="24" height="48" rx="5" fill="#1c2b2b"/><rect x="-8" y="10" width="16" height="14" fill="#ffab72"/></g></g></svg>
-<h1>自动扒谱</h1><p>导入音乐，识别钢琴和弦、旋律与低音。</p>
+<h1>自动扒谱</h1><p>从一段录音开始，分离人声、移调，做成自己的练习谱。</p>
 <nav><button id="choose" class="primary"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>选择音频</button>
 <button id="demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor"/></svg>试试示例</button></nav>
 <small>支持拖入 MP3、WAV、M4A 等音频</small><input hidden type="file" id="file" accept="audio/*,.m4a,.wav,.mp3,.flac">
 <div role="status" id="message" hidden></div></div>
-<section><div class="row"><h2><svg viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span id="heading">钢琴大谱表</span></h2>
+<section>
+<div id="studio" hidden>
+ <div class="songRow"><strong id="songName"></strong><button id="saveSong"><svg viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z"/></svg><span>保存曲谱</span></button></div>
+ <div class="workRow">
+  <div class="tuner"><button id="shiftDown" aria-label="降一个半音">−</button><button id="shiftNow" title="点击恢复原调">原调</button><button id="shiftUp" aria-label="升一个半音">＋</button></div>
+  <button id="splitSong"><svg viewBox="0 0 24 24"><path d="M3 7v10m4-13v16M11 9v6m4-12v18m4-14v10m3-6v2"/></svg>人声分离</button>
+  <button id="reviewSong"><svg viewBox="0 0 24 24"><path d="m10 4 2.4 6.6L19 13l-6.6 2.4L10 22l-2.4-6.6L1 13l6.6-2.4ZM19 2v6m-3-3h6"/></svg>AI 校谱</button>
+ </div>
+ <small id="shiftHint" hidden></small>
+</div>
+<dialog id="library" class="panel">
+ <div class="cap"><h2>我的曲谱</h2><button data-close aria-label="关闭曲谱库">×</button></div>
+ <p>保存在这台设备上。换设备或清理浏览器数据前，请先备份。</p>
+ <input type="search" id="searchSongs" placeholder="搜索曲名" aria-label="搜索曲名">
+ <div id="songList"></div>
+ <div class="row"><small id="libUsage"></small><button class="pale" id="importPack">导入曲谱备份</button></div>
+ <input type="file" hidden id="packFile">
+ <p id="libError" role="alert" hidden></p>
+</dialog>
+<dialog id="saveBox" class="panel">
+ <form id="saveForm">
+  <div class="cap"><h2>保存曲谱</h2><button type="button" data-close aria-label="关闭">×</button></div>
+  <p>保留音频、校音、移调、乐器和循环设置，仅存于本机。</p>
+  <label>曲名<input id="saveName" type="text" required maxlength="100" autocomplete="off"></label>
+  <div class="row formEnd"><button id="saveCopy" type="button" class="pale" hidden>另存副本</button><button class="primary" id="confirmSave">保存到本机</button></div>
+  <p id="saveError" role="alert" hidden></p>
+ </form>
+</dialog>
+<dialog id="confirmBox" class="panel">
+ <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+ <form method="dialog" class="formEnd"><button value="no" autofocus>取消</button><button id="confirmOK" class="primary" value="yes">继续</button></form>
+</dialog>
+<dialog id="splitBox" class="panel">
+ <div class="cap"><h2>人声与伴奏</h2><button data-close aria-label="关闭分离">×</button></div>
+ <p>本机按音高、重复伴奏和声道位置估算两轨。居中的乐器可能混入人声，和声也可能留在伴奏里。超过 2 分钟的高采样率录音将以 22.05 kHz 分离。</p>
+ <div id="stemRows"></div>
+ <audio id="stemPlayer" controls playsinline hidden></audio>
+ <small id="stemTip">可以先试听，再单独扒谱或导出 WAV。</small>
+ <button class="primary" id="startSplit">开始分离</button>
+</dialog>
+<dialog id="reviewBox" class="panel">
+ <div class="cap"><h2>AI 校谱</h2><button data-close aria-label="关闭校谱">×</button></div>
+ <p id="reviewSummary"></p>
+ <div id="suggestions"></div>
+ <div class="row formEnd"><button class="pale" id="undoReview" disabled>撤销上次采纳</button><button data-close class="primary">回到乐谱</button></div>
+</dialog>
+<dialog id="jobBox" class="panel"><h2 id="jobTitle"></h2><progress id="jobMeter" max="1" value="0"></progress><div class="row"><span id="jobPercent"></span><button id="cancelJob" class="pale">取消</button></div></dialog>
+<dialog id="installBox" class="panel">
+ <div class="cap"><h2>装到手机上</h2><button data-close aria-label="关闭安装说明">×</button></div>
+ <p>iPhone 请用 Safari 打开本站。点分享，选择「添加到主屏幕」，如有「作为网页 App 打开」请保持开启。</p>
+ <p>安卓请用 Chrome 打开本站，在菜单中选择「安装应用」或「添加到主屏幕」。</p>
+ <p>从主屏幕首次打开请联网，看到「离线可用」后再断网。曲谱库保存在当前 App 或浏览器里。</p>
+ <button class="primary" id="installNow" hidden>安装拾音</button>
+</dialog>
+<div id="notice" role="status" hidden></div>
+
+<div class="row"><h2><svg viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span id="heading">钢琴大谱表</span></h2><button id="detailToggle" aria-expanded="false" aria-controls="tip rhythm">节拍与说明</button>
 </div><nav class="tabs" id="instruments"><button id="piano" class="on">钢琴</button><button id="guitar">吉他</button><button id="flute">长笛</button><button id="num">简谱</button><button id="abc">音名</button></nav><div id="pianoTools"><label for="pianoMode">钢琴识别</label><select id="pianoMode"><option value="normal">多音 · 标准</option><option value="clean">多音 · 减少杂音</option><option value="detail">多音 · 保留弱音</option><option value="solo">仅主旋律</option></select></div><p id="tip"></p>
-<div id="empty"><div class="staff"><b>♪</b><b>♫</b><b>♩</b></div><p>选择音频后，乐谱会显示在这里</p><small>清唱或单件乐器独奏，识别效果更好</small></div>
+<div id="empty"><div class="staff"><b>♪</b><b>♫</b><b>♪</b></div><p>选择音频后，乐谱会显示在这里</p><small>清唱或单件乐器独奏，识别效果更好</small></div>
 <div id="result" hidden>
 <div id="handTools" hidden><nav class="tabs" aria-label="钢琴分手试听"><button id="bothHands" class="on">双手</button><button id="rightHand">只听右手</button><button id="leftHand">只听左手</button></nav><small>听谱、WAV 和 MIDI 跟随选择，原曲始终完整播放。</small></div>
 <div id="tools" class="row"><div id="title"></div><label><span id="keyWrap">1 = <select id="tonic" aria-label="简谱调号"><option value="0">C</option><option value="1">C♯</option><option value="2">D</option><option value="3">E♭</option><option value="4">E</option><option value="5">F</option><option value="6">F♯</option><option value="7">G</option><option value="8">A♭</option><option value="9">A</option><option value="10">B♭</option><option value="11">B</option></select>　</span>4/4　播放 <input id="bpm" type="number" min="40" max="220" value="120"> BPM</label><nav class="tabs"><button id="synth" class="on">▶ 听谱</button><button id="raw">▶ 听原曲</button></nav></div>
@@ -218,8 +391,8 @@ section{padding:20px 15px;margin-top:15px}h2{font-size:18px}.tabs button{padding
 <nav id="edit" hidden><b id="pitch"></b><button id="moveHand" hidden>移到左手</button><button id="lower">降半音</button><button id="higher">升半音</button><button id="mute">休止</button><button id="undo">还原</button><button id="closeEdit" aria-label="关闭校音">×</button></nav>
 <div class="row"><aside>点击音符可定位、试听和校音</aside><nav><button id="listenFile">下载 WAV</button><button id="print">打印 / PDF</button><button id="midi" class="primary">导出 MIDI</button></nav></div></div>
 </section>
-<footer><span>音频仅在本机处理，不会上传</span><nav><a href="./index.html" download="拾音练习版.html" id="save">下载练习版</a><a href="https://github.com/SelenaLYU/toneleaf" target="_blank" rel="noopener">GitHub ↗</a></nav></footer>
-<dialog id="guide"><h2>使用说明</h2><p>拖动进度条或点音符，按 A 设起点。移动到终点后按 B，即可循环播放。点音符设 B 时会包含该音。进度条上的绿色区间按原曲时间标记。再次点循环或拖出选区可退出循环。</p><p>练习倍速同时适用于听原曲和听谱，导出保留全曲和设定的播放 BPM。换曲会重置选段和倍速。</p><p>钢琴、尼龙弦吉他、长笛采用 FluidR3 GM 音源。钢琴默认逐键识别，同时保留和弦与低音，结合前后旋律、同拍和弦和手指跨度估计左右手。上行看右手，下行看左手。分错时点音符可移动到另一行。双手 MIDI 分轨导出，选单手可单独试听和导出。</p><p>选择本机音频即可自动扒谱。建议先试清唱、口哨或独奏。自动识别大、小三和弦，证据不足的地方留空。钢琴模式适合钢琴独奏，无法从混音里单独分离钢琴。多出音符时试试“减少杂音”，漏音时选“保留弱音”，清唱可选“仅主旋律”。和弦名与吉他节奏仅供参考。吉他和长笛超出音域会移八度。</p><p>默认 1 = C、4/4 拍，修改简谱调号不改变播放音高，每格半拍。下划线表示半拍，短横线表示延长一拍，0 表示休止。修改播放 BPM 可让旋律和伴奏一起加速或减速，原曲速度只受练习倍速影响。原曲估速不准时可修改估速重新分拍。钢琴多音默认按实际识别时间播放。五线谱按 4/4 拍近似排版，可能合并过密的起音。点“对齐节拍”可把听谱和导出也对齐网格。</p><p>点“听谱”直接播放识别结果，点音符单独发声并可校音。吉他谱上方标出和弦名和按法，点图可试听。指法图从左至右为第 6 至第 1 弦，左侧数字表示起始品。关闭或换歌会清除修改，请先导出。</p><p>本机 HTML 文件可直接离线打开。使用在线版时，首次联网等到“离线可用”，再用同一浏览器打开。手机可在 Safari 分享菜单或 Chrome 菜单添加到主屏幕，添加后联网打开一次。清除缓存后需重新联网。电脑也可直接下载离线版。</p><small>Basic Pitch © Spotify AB · TensorFlow.js © Google LLC · Apache 2.0</small><br><small>FluidR3 GM © Frank Wen · <a style="display:inline;padding:0" href="https://gleitz.github.io/midi-js-soundfonts/" target="_blank" rel="noopener">MIDI.js Soundfonts / gleitz</a> · <a style="display:inline;padding:0" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>。选取部分采样并在播放时移调、调音和混音。</small><button id="ok" class="primary">知道了</button></dialog>
+<footer><span>音频仅在本机处理，不会上传</span><nav><button id="installApp">装到手机</button><a href="./index.html" download="拾音练习版.html" id="save">下载离线版</a><a href="https://github.com/SelenaLYU/toneleaf" target="_blank" rel="noopener">原项目 ↗</a></nav></footer>
+<dialog id="guide"><h2>使用说明</h2><p>选择音频或打开示例。用 − 和 ＋ 逐个半音移调，点中间的数字回到原调。谱面、和弦、听谱和导出同步变化；录音保留原音高。简谱调号会跟随移调，单独修改调号只改变唱名。</p><p>「人声分离」可单独听人声或伴奏，也可用分出的音轨重新扒谱。建议先保存当前曲谱。「AI 校谱」会用 Basic Pitch 复听当前录音，结合频谱给出候选。每条都可试听、采纳和撤销。乐器混合时仍可能漏音或误判。</p><p>「曲谱库」保存在本机，App 和浏览器各自独立。用「备份」导出含录音的 .toneleaf 文件，可在另一端导入。只把有权分享的录音交给他人。</p><p>拖动进度条或点音符，按 A 设起点。移动到终点后按 B，即可循环播放。点音符设 B 时会包含该音。进度条上的绿色区间按原曲时间标记。再次点循环或拖出选区可退出循环。</p><p>练习倍速同时适用于听原曲和听谱，导出保留全曲和设定的播放 BPM。换曲会重置选段和倍速。</p><p>钢琴、尼龙弦吉他、长笛采用 FluidR3 GM 音源。钢琴默认逐键识别，同时保留和弦与低音，结合前后旋律、同拍和弦和手指跨度估计左右手。上行看右手，下行看左手。分错时点音符可移动到另一行。双手 MIDI 分轨导出，选单手可单独试听和导出。</p><p>选择本机音频即可自动扒谱。建议先试清唱、口哨或独奏。自动识别大、小三和弦，证据不足的地方留空。钢琴模式适合钢琴独奏，无法从混音里单独分离钢琴。多出音符时试试“减少杂音”，漏音时选“保留弱音”，清唱可选“仅主旋律”。和弦名与吉他节奏仅供参考。吉他和长笛超出音域会移八度。</p><p>默认 1 = C、4/4 拍，修改简谱调号不改变播放音高，每格半拍。下划线表示半拍，短横线表示延长一拍，0 表示休止。修改播放 BPM 可让旋律和伴奏一起加速或减速，原曲速度只受练习倍速影响。原曲估速不准时可修改估速重新分拍。钢琴多音默认按实际识别时间播放。五线谱按 4/4 拍近似排版，可能合并过密的起音。点“对齐节拍”可把听谱和导出也对齐网格。</p><p>点“听谱”直接播放识别结果，点音符单独发声并可校音。吉他谱上方标出和弦名和按法，点图可试听。指法图从左至右为第 6 至第 1 弦，左侧数字表示起始品。换歌前请点「保存曲谱」。保存时会包含当前音频，请留意设备剩余空间。</p><p>本机 HTML 文件可直接离线打开。使用在线版时，首次联网等到“离线可用”，再用同一浏览器打开。手机可在 Safari 分享菜单或 Chrome 菜单添加到主屏幕，添加后联网打开一次。清除缓存后需重新联网。电脑也可直接下载离线版。</p><small>Basic Pitch © Spotify AB · TensorFlow.js © Google LLC · Apache 2.0</small><br><small>FluidR3 GM © Frank Wen · <a style="display:inline;padding:0" href="https://gleitz.github.io/midi-js-soundfonts/" target="_blank" rel="noopener">MIDI.js Soundfonts / gleitz</a> · <a style="display:inline;padding:0" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>。选取部分采样并在播放时移调、调音和混音。</small><button id="ok" class="primary">知道了</button></dialog>
 </main>
 <script>/**!
 Copyright (c) 2009-2026 Paul Rosen and Gregory Dyke
@@ -578,12 +751,12 @@ function chords(){
    const pos=(note.start-zero)/step
    for(let i=Math.max(0,Math.floor(pos+.055));i<bins.length&&zero+i*step<note.end;i++){
     const overlap=Math.min(note.end,zero+(i+1)*step)-Math.max(note.start,zero+i*step)
-    if(overlap>0)bins[i][note.n%12]+=overlap
+    if(overlap>0)bins[i][(note.n+transpose)%12]+=overlap
    }
   }
  }else for(const f of spectra){
   const bin=bins[Math.floor((f.t-zero)/step)]
-  if(bin)f.chroma.forEach((v,i)=>bin[i]+=v)
+  if(bin)f.chroma.forEach((v,i)=>bin[(i+transpose+12)%12]+=v)
  }
  harmony=bins.map((b,i)=>({start:zero+i*step,end:Math.min(buffer.duration,zero+(i+1)*step),...identify(b)}))
  const line=$('chords')
@@ -599,6 +772,7 @@ function chords(){
 }
 function playable(n){
  if(!n)return 0
+ n+=transpose
  const [lo,hi]=instrument==='flute'?[60,96]:instrument==='guitar'?[40,84]:[21,108]
  while(n<lo)n+=12
  while(n>hi)n-=12
@@ -894,7 +1068,7 @@ function updateHandControls(){
  if(poly&&selected>=0){
   const side=handOf(notes[selected])
   $('moveHand').textContent=side?'移到右手':'移到左手'
-  $('pitch').textContent=(side?'左手 · ':'右手 · ')+(notes[selected].n?nameOf(notes[selected].n):'休止')
+  $('pitch').textContent=(side?'左手 · ':'右手 · ')+(notes[selected].n?nameOf(playable(notes[selected].n)):'休止')
  }
 }
 function setPart(part){
@@ -909,12 +1083,12 @@ function moveHand(){
  if(!poly||selected<0)return
  stop();invalidate()
  const o=notes[selected]
- o.manualHand=1-handOf(o)
+ o.manualHand=1-handOf(o);edited()
  if(listenPart!==-1&&!notes.some(p=>p.n&&inPart(p)))listenPart=-1
  const y=$('sheet').scrollTop
  draw()
  $('sheet').scrollTop=y
- if(o.n)preview([o.n])
+ if(o.n)preview([playable(o.n)])
 }
 function handSuffix(){return !poly?'':listenPart===0?'-右手':listenPart===1?'-左手':'-双手'}
 let mono=[],pianoKeys=null,pianoState='idle',poly=false,loading=false
@@ -924,7 +1098,7 @@ function configurePiano(){
  $('pianoTools').hidden=!isPiano
  $('parts').hidden=instrument!=='guitar'
  const wantsKeys=isPiano&&choice!=='solo'
- const keys=wantsKeys&&pianoKeys?.filter(o=>o.score>=modeFloor[choice])
+ const keys=wantsKeys&&pianoKeys?.filter(o=>o.manual||o.manualHand!=null||o.score>=modeFloor[choice])
  poly=!!keys?.length
  notes=poly?keys:mono
  if(poly){
@@ -954,6 +1128,7 @@ function showTrack(resetTempo=false){
  selected=-1;last=-2
  $('edit').hidden=true
  invalidate()
+ syncStudio()
  if(loading||!buffer)return
  const waiting=wantsKeys&&(pianoState==='idle'||pianoState==='running')
  $('result').hidden=waiting||!notes.length
@@ -965,7 +1140,7 @@ function showTrack(resetTempo=false){
   return
  }
  if(!notes.length)return
- $('title').textContent=filename+' · '+notes.length+' 个音'
+ $('title').textContent=notes.length+' 个音 · '+time(buffer.duration)
  if(wasPoly!==poly)$('snap').checked=!poly
  if(resetTempo){
   sourceTempo=playTempo=$('reference').value=$('bpm').value=tempo()
@@ -974,7 +1149,7 @@ function showTrack(resetTempo=false){
  draw()
 }
 async function analysePiano(b,token){
- pianoState='running'
+ pianoState='running';syncStudio()
  statusText('正在准备钢琴多音识别…')
  try{
   const data=await pianoFrames(b,token)
@@ -986,7 +1161,7 @@ async function analysePiano(b,token){
   console.warn('Piano transcription unavailable',e)
   pianoState='failed'
  }
- statusText('')
+ statusText('');syncStudio()
  if(instrument==='piano'&&$('pianoMode').value!=='solo')showTrack(true)
 }
 function pianoTimeline(){
@@ -1025,7 +1200,7 @@ function pianoStaves(){
  const lastByKey=new Map()
  let end=0
  timeline.forEach((note,i)=>{
-  const n=note.n||note.base
+  const n=playable(note.n||note.base)
   const prev=lastByKey.get(n)
   let a=tick(note.start)
   if(prev){
@@ -1517,9 +1692,10 @@ function playbackEvents(){
 }
 function scoreSeconds(t){return Math.max(0,t-notes[0].start)*scale()}
 function statusText(s){$('message').hidden=!s;$('message').textContent=s}
-async function load(file){
+async function load(file,restore=null,part=null){
+ if(unsaved && !(await confirmAction('切换录音？','当前修改尚未保存，切换后会丢失。可先取消并保存曲谱。','仍然切换')))return false
  const token=++run
- stop();loading=true;statusText('正在读取音频…')
+ stop();loading=true;syncStudio();statusText('正在读取音频…')
  $('result').hidden=true;$('empty').hidden=false
  $('empty').querySelector('p').textContent='正在读取音频…'
  $('empty').querySelector('small').textContent='音频仅在本机处理'
@@ -1532,19 +1708,30 @@ async function load(file){
   statusText('正在准备乐器音色…')
   await prepareSamples()
   if(token!==run)return
+  if(restore)validateSession(restore,b.duration)
   const found=await detect(b,token)
   if(token!==run)return
   stop();buffer=b;mono=found;notes=found;listenPart=-1;pianoKeys=null;pianoState='idle';position=0;selected=-1;loading=false
   resetPractice()
-  filename=file?file.name.replace(/\.[^.]+$/,''):'林间小调'
+  initStudio(file,part)
+  filename=file?(file.name.replace(/\.[^.]+$/,'')||'未命名'):'林间小调'
   sourceTempo=playTempo=$('reference').value=$('bpm').value=tempo()
   $('snap').checked=true
   if(rawURL)URL.revokeObjectURL(rawURL)
   rawURL=file?URL.createObjectURL(file):wav(b.getChannelData(0),b.sampleRate)
-  statusText('');mode(false,false);showTrack()
+  statusText('');mode(false,false)
+  if(restore)restoreSession(restore)
+  else {
+   if(part==='vocals')chooseInstrument('num')
+   else showTrack()
+  }
+  syncStudio()
+  return true
 
  }catch(e){if(token===run){
   loading=false
+  syncStudio()
+  if(pianoState==='running')pianoState='idle'
   $('empty').querySelector('p').textContent='没有导入这段音频'
   if(buffer)showTrack()
   statusText(/^(请|建议|没有|音源)/.test(e.message)?e.message:'无法读取音频，请换用 MP3 或 WAV 文件')
@@ -1594,7 +1781,7 @@ function draw(){
   append(-1,0,tick(o.start))
   const next=timeline[i+1]
   const end=next&&next.start-o.end<unit*.6?next.start:o.end
-  append(i,o.n,Math.max(cursor+1,tick(end)))
+  append(i,playable(o.n),Math.max(cursor+1,tick(end)))
  })
  update()
 }
@@ -1732,8 +1919,8 @@ function auditionChord(c){
  stop();position=c.start;update()
  if(!c.label)return
  if(instrument==='piano'){
-  const keys=timeline.filter(o=>o.n&&inPart(o)&&o.start<c.end&&o.end>c.start+.03&&c.tones.some(n=>n%12===o.n%12))
-  const pitches=[...new Set(keys.map(o=>o.n))].sort((a,b)=>a-b)
+  const keys=timeline.filter(o=>o.n&&inPart(o)&&o.start<c.end&&o.end>c.start+.03&&c.tones.some(n=>n%12===playable(o.n)%12))
+  const pitches=[...new Set(keys.map(o=>playable(o.n)))].sort((a,b)=>a-b)
   if(poly&&!pitches.length)return
   preview(poly?pitches:c.tones,'piano')
  }else preview(guitarNotes(c.label),'guitar')
@@ -1861,7 +2048,7 @@ printTempo.id='printTempo'
 $('tools').append(printTempo)
 window.addEventListener('beforeprint',()=>{
  const key=$('keyWrap').hidden?'':'1 = '+$('tonic').selectedOptions[0].textContent+'　'
- printTempo.textContent=key+'4/4　♩ = '+playTempo
+ printTempo.textContent=filename+'　'+key+'4/4　BPM '+playTempo+(transpose?'　'+shiftText():'')
 })
 
 function play(){
@@ -1895,8 +2082,9 @@ function mode(raw,start=true){
 function change(action){
  stop();invalidate()
  const o=notes[selected]
+ o.manual=action!=='undo'
  o.n=action==='mute'?0:action==='undo'?o.base:Math.min(108,Math.max(21,(o.n||o.base)+(action==='lower'?-1:1)))
- position=offsetFor(selected);if(o.n)preview([playable(o.n)])
+ edited();position=offsetFor(selected);if(o.n)preview([playable(o.n)])
  draw()
 }
 function midi(){
@@ -1929,7 +2117,7 @@ function midi(){
  const parts=poly?(listenPart===-1?[0,1]:[listenPart]):[null]
  const data=new Uint8Array([77,84,104,100,0,0,0,6,0,parts.length===2?1:0,0,parts.length,1,224,...parts.flatMap(makeTrack)])
  const a=document.createElement('a')
- a.download=filename+'-'+instrument+handSuffix()+'.mid';a.href=URL.createObjectURL(new Blob([data],{type:'audio/midi'}))
+ a.download=exportName('.mid');a.href=URL.createObjectURL(new Blob([data],{type:'audio/midi'}))
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
 $('bothHands').onclick=()=>setPart(-1)
@@ -1977,20 +2165,974 @@ $('reference').onchange=e=>{cleanTempo(e.target);$('bpm').value=e.target.value;r
 $('resetTempo').onclick=()=>{$('bpm').value=beatBpm();retime(false)}
 $('snap').onchange=()=>retime(true)
 for(const id of ['lower','higher','mute','undo'])$(id).onclick=()=>change(id)
+// Local two-stem estimate. No model, microphone, network, or worker dependency.
+// The nearest-neighbour background estimate is inspired by Rafii & Pardo's
+// REPET-SIM. A separate, continuous-F0 harmonic mask protects held lead notes.
+// As with any music/foreground heuristic, a solo instrument can be the lead.
+async function separateStems(inputBuffer,{progress=()=>{},cancelled=()=>false}={}){
+ const {length,numberOfChannels,sampleRate}=inputBuffer
+ if(numberOfChannels!==1&&numberOfChannels!==2)throw Error('分离需要单声道或双声道音频')
+ function check(){
+  if(cancelled())throw new DOMException('已停止分离','AbortError')
+ }
+ check()
+ progress(0)
+ check()
+ const format={length,numberOfChannels,sampleRate}
+ const vocals=new AudioBuffer(format)
+ const stereo=numberOfChannels===2
+ const left=inputBuffer.getChannelData(0),right=stereo?inputBuffer.getChannelData(1):left
+ const lead=vocals.getChannelData(0)
+
+ // Hann analysis and synthesis, 75% overlap. Include all four windows at
+ // the very first and last sample; no unanalysed edges or block seams.
+ const N=2**Math.round(Math.log2(.088*sampleRate)),hop=N/4,hz=sampleRate/N
+ const frames=Math.ceil(length/hop)+3
+ const bins=Math.min(N/2,Math.ceil(8700/hz))
+ const radius=Math.min(frames,Math.round(6*sampleRate/hop))
+ const window=new Float32Array(N),bitrev=new Uint32Array(N)
+ const real=new Float32Array(N),imag=new Float32Array(N)
+ const cos=new Float32Array(N/2),sin=new Float32Array(N/2)
+ for(let j=0;j<N;j++){
+  const a=2*Math.PI*j/N
+  window[j]=.5-.5*Math.cos(a)
+  bitrev[j]=(bitrev[j>>1]>>1)|((j&1)*N/2)
+  if(j<N/2){cos[j]=Math.cos(a);sin[j]=Math.sin(a)}
+ }
+ // Complex FFT, with input already written in bit-reversed order.
+ function transform(sign){
+  for(let step=1;step<N;step*=2){
+   const stride=N/(step*2)
+   for(let j=0;j<N;j+=step*2){
+    for(let k=j,w=0;k<j+step;k++,w+=stride){
+     const l=k+step,c=cos[w],s=sign*sin[w]
+     const r=c*real[l]-s*imag[l],i=s*real[l]+c*imag[l]
+     real[l]=real[k]-r;imag[l]=imag[k]-i
+     real[k]+=r;imag[k]+=i
+    }
+   }
+  }
+ }
+ const bandCount=36
+ const band=new Uint8Array(bins),voiceBand=new Float32Array(bins)
+ const slope=x=>Math.min(1,Math.max(0,x))
+ for(let k=1;k<bins;k++){
+  const f=k*hz
+  band[k]=Math.min(bandCount-1,Math.floor(8*Math.log(1+f/100)))
+  voiceBand[k]=slope((f-65)/65)*slope((8700-f)/2500)
+ }
+ const vector=()=>new Float32Array(bins)
+ // Bounded ring: spectral lookahead is independent of song length.
+ const history=Array.from({length:Math.min(frames,radius*2+3)},()=>({
+  re:vector(),im:vector(),mag:vector(),center:vector(),bands:new Float32Array(bandCount)
+ }))
+ const frame=t=>history[t%history.length]
+ function analyse(t){
+  const offset=(t-3)*hop
+  const {re,im,mag,center,bands}=frame(t)
+  bands.fill(0)
+  // A complex FFT packs both mid and side. Use side energy as a spatial
+  // likelihood at each time-frequency bin, not as an output channel.
+  for(let j=0;j<N;j++){
+   const i=offset+j,p=bitrev[j]
+   if(i<0||i>=length){real[p]=imag[p]=0;continue}
+   const l=left[i],r=right[i],w=window[j]*.5
+   real[p]=(l+r)*w;imag[p]=(l-r)*w
+  }
+  transform(-1)
+  for(let k=1;k<bins;k++){
+   const a=re[k]=(real[k]+real[N-k])*.5
+   const b=im[k]=(imag[k]-imag[N-k])*.5
+   const c=(imag[k]+imag[N-k])*.5,d=(real[N-k]-real[k])*.5
+   const mid=a*a+b*b,side=c*c+d*d
+   mag[k]=Math.sqrt(mid)
+   center[k]=mid/(mid+15*side+1e-12)
+   // Bass and off-centre elements help match accompaniment when the
+   // vocalist is changing pitch above the same chord or drum pattern.
+   bands[band[k]]+=(mid+8*side)*(k*hz<190?4:1)
+  }
+  let norm=1e-15
+  for(let j=0;j<bandCount;j++){bands[j]=Math.sqrt(bands[j]);norm+=bands[j]}
+  norm=1/Math.sqrt(norm)
+  for(let j=0;j<bandCount;j++)bands[j]=Math.sqrt(bands[j])*norm
+ }
+ const similarity=new Float32Array(history.length),matches=[],scratch=new Float32Array(9)
+ const background=vector()
+ function repetitions(t){
+  const first=Math.max(0,t-radius),last=Math.min(frames-1,t+radius)
+  const gap=Math.min(Math.ceil(.65*sampleRate/hop),Math.max(1,Math.floor(frames/5)))
+  const spread=Math.max(1,Math.round(gap*.43))
+  const query=frame(t).bands
+  for(let s=first;s<=last;s++){
+   let value=0
+   if(Math.abs(t-s)>=gap){
+    const other=frame(s).bands
+    for(let j=0;j<bandCount;j++)value+=query[j]*other[j]
+   }
+   similarity[s-first]=value
+  }
+  matches.length=0
+  // Diverse matches: a held note must not claim all nearest neighbours.
+  while(matches.length<scratch.length){
+   let best=.22,index=-1
+   for(let i=0;i<=last-first;i++)if(similarity[i]>best){best=similarity[i];index=i}
+   if(index<0)break
+   matches.push(frame(first+index).mag)
+   similarity.fill(0,Math.max(0,index-spread),index+spread+1)
+  }
+  if(matches.length<3){background.fill(0);return}
+  const quantile=Math.floor((matches.length-1)*.43)
+  for(let k=1;k<bins;k++){
+   for(let j=0;j<matches.length;j++){
+    const v=matches[j][k]
+    let i=j
+    while(i&&scratch[i-1]>v){scratch[i]=scratch[i-1];i--}
+    scratch[i]=v
+   }
+   background[k]=scratch[quantile]
+  }
+ }
+
+ const foreground=vector(),salience=vector(),tonal=vector(),focus=vector()
+ let previousF0=0
+ function mask(t,out){
+  const {mag,center}=frame(t),before=frame(Math.max(0,t-1)).mag,after=frame(Math.min(frames-1,t+1)).mag
+  repetitions(t)
+  let energy=1e-12,sideEnergy=0
+  for(let k=1;k<bins;k++){
+   const power=mag[k]*mag[k]
+   const common=Math.min(mag[k],background[k])
+   const rest=mag[k]-common
+   foreground[k]=rest*rest/(rest*rest+1.8*common*common+1e-12)
+   // A transient is brief and broadband. Preserve a sustained or narrow
+   // partial, even when it moves over neighbouring bins (vibrato).
+   const adjacent=mag[Math.max(1,k-3)]+mag[Math.min(bins-1,k+3)]
+   const sustained=slope((before[k]+after[k])/(1.5*mag[k]+1e-8))
+   const narrow=slope(1-.55*adjacent/(mag[k]+1e-8))
+   tonal[k]=sustained+narrow*(1-sustained)
+   salience[k]=Math.sqrt(mag[k])*center[k]*(.2+.8*foreground[k])*
+    (.3+.7*narrow)*(.4+.6*sustained)*voiceBand[k]
+   energy+=power*voiceBand[k]
+   sideEnergy+=power*voiceBand[k]*(1-center[k])
+  }
+  // Search a sub-bin grid so upper partials stay aligned. The weak
+  // continuity prior follows a phrase without forcing a pitch through rests.
+  let best=0,f0=0
+  for(let p=83/hz;p<930/hz;p+=.25){
+   const base=salience[Math.round(p)]
+   let score=1.4*base
+   for(let h=2;h<=10;h++){
+    const k=Math.round(p*h)
+    if(k+1>=bins)break
+    const v=Math.max(salience[k],.85*salience[k-1],.85*salience[k+1])
+    score+=v/Math.sqrt(h)
+   }
+   score*=.68+.32*slope((p*hz-90)/90)
+   if(Math.abs(p-previousF0)<Math.max(1,.05*p))score*=1.15
+   if(score>best){best=score;f0=p}
+  }
+  previousF0=f0
+  focus.fill(0)
+  let captured=0
+  if(f0){
+   for(let h=1;h<=32&&h*f0<bins;h++){
+    const pos=f0*h,width=1.35+.008*pos
+    const last=Math.min(bins-1,Math.ceil(pos+2*width))
+    for(let k=Math.max(1,Math.floor(pos-2*width));k<=last;k++){
+     const x=(k-pos)/width
+     focus[k]=Math.max(focus[k],1/(1+x*x*x*x))
+    }
+   }
+   for(let k=1;k<bins;k++)captured+=focus[k]*mag[k]*mag[k]*center[k]*voiceBand[k]
+  }
+  // A loud panned instrument should not drown out a centred, held note.
+  const centerEnergy=Math.max(energy*.1,energy-sideEnergy)
+  const dominance=slope((captured/centerEnergy-.27)/.56)
+  const space=slope(sideEnergy/energy*4)
+  for(let k=1;k<bins;k++){
+   const fresh=foreground[k],harmonic=focus[k]
+   // A pitched lead can survive repetition; a new, centred component can
+   // survive without a strong fundamental (consonants, breath and reverb).
+   const retained=.16+.76*dominance
+   const pitch=harmonic*(retained+(1-retained)*fresh)
+   const novel=fresh*(.35+.47*space)*(.35+.65*tonal[k])
+   out[k]=voiceBand[k]*center[k]*(pitch+novel*(1-pitch))
+  }
+ }
+ function synthesize(t,prev,cur,next){
+  const {re,im}=frame(t)
+  real.fill(0);imag.fill(0)
+  for(let k=1;k<bins;k++){
+   // A short symmetric smoother reduces mask chatter without adding delay.
+   const gain=.7*cur[k]+.11*(prev[k]+next[k])+.04*(cur[k-1]+(cur[k+1]||0))
+   const a=bitrev[k],b=bitrev[N-k]
+   real[a]=real[b]=gain*re[k]
+   imag[a]=gain*im[k];imag[b]=-imag[a]
+  }
+  transform(1)
+  const offset=(t-3)*hop
+  const end=Math.min(N,length-offset)
+  for(let j=Math.max(0,-offset);j<end;j++)lead[j+offset]+=real[j]*window[j]/(1.5*N)
+ }
+
+ let prev=vector(),cur=vector(),next=vector(),read=0
+ let stamp=performance.now()
+ async function yieldUI(fraction){
+  progress(fraction)
+  await new Promise(resolve=>setTimeout(resolve,0))
+  check()
+  stamp=performance.now()
+ }
+ for(let t=0;t<frames;t++){
+  check()
+  while(read<frames&&read<=t+radius){
+   analyse(read++)
+   if(performance.now()-stamp>=20)await yieldUI((.3*read+.65*t)/frames)
+  }
+  mask(t,next)
+  if(t) synthesize(t-1,prev,cur,next)
+  else cur.set(next)
+  const swap=prev;prev=cur;cur=next;next=swap
+  if(performance.now()-stamp>=20)await yieldUI((.3*read+.65*(t+1))/frames)
+ }
+ synthesize(frames-1,prev,cur,cur)
+ // Release lookahead before allocating the other full-length buffer.
+ history.length=matches.length=0
+ check()
+ const backing=new AudioBuffer(format)
+ // Keep the entire off-centre stereo image in the remainder. Subtract
+ // from the original samples for exact timing and additive reconstruction.
+ for(let c=0;c<numberOfChannels;c++){
+  const raw=inputBuffer.getChannelData(c),source=vocals.getChannelData(c),rest=backing.getChannelData(c)
+  for(let i=0;i<length;i+=65536){
+   const end=Math.min(length,i+65536)
+   if(c)source.set(lead.subarray(i,end),i)
+   for(let j=i;j<end;j++)rest[j]=raw[j]-lead[j]
+   if(performance.now()-stamp>=20)await yieldUI(.95+.05*(c+i/length)/numberOfChannels)
+  }
+ }
+ check()
+ progress(1)
+ return {vocals,backing}
+}
+
+// A second, half-window-shifted pass of the bundled Basic Pitch model.
+// The piano view already uses this model: compare a different context with
+// the recorded spectrum, not two votes from nominally independent models.
+async function reviewNotes({buffer,notes,poly,token,progress=()=>{},cancelled=()=>false}){
+ const stale=()=>cancelled()||token!==run
+ if(stale())return []
+ progress(0)
+ if(stale())return []
+ const graph=await (bpReady||=startPiano().catch(e=>{bpReady=null;throw e}))
+ const sr=22050,hop=256,step=hop/sr,width=43844,skip=15,take=142
+ const blockSize=12*take,total=Math.ceil(buffer.duration/step)
+ const input=new Float32Array(width),hits=[],suggestions=[]
+ const clamp=x=>Math.min(1,Math.max(0,x))
+ const rows=notes.map((o,index)=>({o,index,protected:!o.n||o.manual||o.edited||
+  o.manualHand!=null||o.base!=null&&o.n!==o.base})).sort((a,b)=>a.o.start-b.o.start)
+ let cursor=0
+
+ // Resample only the current block (~20 seconds plus context). Never retain
+ // full-song PCM or full-song frame/attack matrices for the second pass.
+ async function audioSlice(first,last){
+  const offline=new OfflineAudioContext(1,last-first,sr)
+  const src=offline.createBufferSource()
+  src.buffer=buffer;src.connect(offline.destination);src.start(0,first/sr)
+  return (await offline.startRendering()).getChannelData(0)
+ }
+
+ // Hann-windowed Goertzel projection onto one fundamental. Fraction is the
+ // share of local mean-square signal explained by a sine at that frequency.
+ const hann=new Float32Array(Math.ceil(sr*.2))
+ let hannSize=0
+ function measure(pcm,start,end,n){
+  const first=Math.max(0,Math.round((start+.016)*sr))
+  const last=Math.min(pcm.length,Math.round(Math.min(start+.20,end)*sr))
+  if(last-first<sr*.065)return null
+  if(hannSize!==last-first){
+   hannSize=last-first
+   for(let j=0;j<hannSize;j++)hann[j]=.5-.5*Math.cos(2*Math.PI*j/hannSize)
+  }
+  const a=2*Math.cos(2*Math.PI*440*2**((n-69)/12)/sr)
+  let y=0,z=0,power=0,weight=0
+  for(let j=first;j<last;j++){
+   const w=hann[j-first]
+   const x=pcm[j],next=w*x+a*y-z
+   z=y;y=next
+   power+=w*x*x;weight+=w
+  }
+  const line=Math.max(0,2*(y*y+z*z-a*y*z)/(weight*weight))
+  return {line,share:clamp(line*weight/(power||1)),rms:Math.sqrt(power/weight)}
+ }
+
+ async function scan(start,stop){
+  // Additional context keeps attacks on either side of the split usable.
+  // Window centers are displaced by 71 frames from the initial transcription.
+  const origin=start-take/2,count=Math.min(total,stop+take)-origin
+  const first=Math.max(0,(origin-skip)*hop),last=Math.min(Math.ceil(buffer.duration*sr),(origin+count+skip+1)*hop)
+  const pcm=await audioSlice(first,last)
+  const frames=new Float32Array(count*88),attacks=new Float32Array(count*88)
+  for(let i=0;i<count;i+=take){
+   if(stale())return
+   const from=(origin+i-skip)*hop-first
+   input.fill(0)
+   input.set(pcm.subarray(Math.max(0,from),from+width),Math.max(0,-from))
+   const result=tf.tidy(()=>graph.execute(tf.tensor3d(input,[1,width,1]),['Identity_1','Identity_2']))
+   try{
+    for(const [j,dest] of [frames,attacks].entries()){
+     const values=await result[j].data(),length=Math.min(take,count-i)
+     dest.set(values.subarray(skip*88,(skip+length)*88),i*88)
+    }
+   }finally{tf.dispose(result)}
+   progress(.96*(start+(stop-start)*Math.min(1,(i+take)/count))/total)
+   await new Promise(resolve=>setTimeout(resolve,0))
+  }
+  if(stale())return
+  const tone=(o,n)=>measure(pcm,o.start-first/sr,o.end-first/sr,n)
+  function evidence(o){
+   const at=Math.round(o.start/step)-origin+1,key=o.n-21
+   let attack=0,sustain=0,size=0
+   for(let j=Math.max(0,at-5);j<Math.min(count,at+6);j++)
+    attack=Math.max(attack,attacks[j*88+key])
+   const end=Math.min(count,at+13,Math.round(o.end/step)-origin)
+   for(let j=at+1;j<end;j++){sustain+=frames[j*88+key];size++}
+   return {attack,sustain:sustain/(size||1)}
+  }
+
+  // A low network score alone is never a reason to erase a note.
+  for(;cursor<rows.length&&rows[cursor].o.start<stop*step;cursor++){
+   const row=rows[cursor],o=row.o
+   if(row.protected||o.n<21||o.n>108||o.end-o.start<.09)continue
+   const {attack,sustain}=evidence(o)
+   if(attack>.47||sustain>.20)continue
+   const wave=tone(o,o.n)
+   if(!wave||wave.share>.016&&wave.rms>.00015)continue
+   // A delayed onset may follow a quiet start. Require the *whole* note
+   // to be quiet for a silence deletion, not just the spectral probe.
+   let silent=wave.rms<.00015&&o.end-o.start<=.8&&o.end*sr<=last
+   if(silent)for(let j=Math.max(0,Math.round(o.start*sr)-first);j<o.end*sr-first;j++){
+    if(Math.abs(pcm[j])>.001){silent=false;break}
+   }
+   row.weak={attack,sustain,silent,...wave}
+  }
+
+  // Basic Pitch onset, sustained activation and independent acoustic support
+  // must all agree. Reject unresolved semitones and weak accompaniment.
+  const candidates=decodePiano({frames,attacks,count,duration:count*step})
+  for(const key of candidates){
+   if(key.attack<.65||key.score<.42||key.end-key.start<.125)continue
+   const frame=Math.round(key.start/step)+origin
+   if(frame<(start===0?-1:start)||frame>=stop)continue
+   const o={start:Math.max(0,frame*step),end:Math.min(buffer.duration,key.end+origin*step),n:key.n}
+   const {attack,sustain}=evidence(o)
+   if(sustain<.43)continue
+   const wave=tone(o,o.n)
+   if(!wave||wave.rms<.0007||wave.share<(poly ? .075 : .4))continue
+   const neighbor=Math.max(tone(o,o.n-1).line,tone(o,o.n+1).line)
+   const clarity=wave.line/(wave.line+neighbor)
+   if(clarity<.72)continue
+   // A mean of bounded evidence terms, not a calibrated probability.
+   const strength=(attack+sustain+Math.sqrt(wave.share)+clarity)/4
+   hits.push({...o,strength,line:wave.line})
+  }
+ }
+
+ for(let start=0;start<total;start+=blockSize){
+  if(stale())return []
+  await scan(start,Math.min(total,start+blockSize))
+ }
+ if(stale())return []
+ progress(.98)
+
+ // Sweep in source time. A manual rest, changed pitch or hand assignment
+ // protects the associated sounding interval from new or competing notes.
+ const tolerance=.065
+ let next=0,active=[]
+ for(const h of hits){
+  while(next<rows.length&&rows[next].o.start<=h.start+tolerance)active.push(rows[next++])
+  active=active.filter(row=>row.o.end>=h.start-tolerance)
+  h.near=active.filter(({o})=>Math.abs(o.start-h.start)<=tolerance)
+  h.held=active.filter(({o})=>o.end>h.start+.025)
+  h.floor=h.start
+  if(!poly)for(const row of active)h.floor=Math.max(h.floor,row.o.end)
+  h.covered=active.some(({o})=>o.n===h.n&&(o.end>h.start||Math.abs(o.start-h.start)<=tolerance))
+  h.blocked=active.some(row=>row.protected&&(row.o.end>h.start||Math.abs(row.o.start-h.start)<=tolerance))
+  if(!h.blocked)for(const row of h.near){
+   if(h.n===row.o.n)row.confirmed=true
+   if(h.covered)row.covered=true
+   else row.alternatives=(row.alternatives||0)+1
+  }
+  h.next=next
+ }
+ const add=(index,from,to,start,end,reason,score)=>{
+  suggestions.push({index,from,to,start,end,reason,confidence:clamp(score)})
+ }
+ for(const [i,h] of hits.entries()){
+  if(h.covered||h.blocked)continue
+  const weak=h.near.filter(row=>row.weak)
+  // Avoid harmonic overtones, ambiguous chord substitutions and double claims.
+  if(h.held.some(({o})=>[12,19,24,28,31,36].includes(h.n-o.n)&&!weak.some(row=>row.o===o)))continue
+  if(!poly&&[hits[i-1],hits[i+1]].some(other=>other&&Math.abs(other.start-h.start)<tolerance))continue
+  if(weak.length){
+   if(weak.length!==1)continue
+   const row=weak[0],{o,index,weak:w}=row
+   if(row.alternatives!==1||h.line<w.line*6)continue
+   const relief=1-w.line/h.line
+   const db=Math.round(10*Math.log10(h.line/Math.max(1e-16,w.line)))
+   const difference=db>30?'30 dB 以上':'约 '+db+' dB'
+   const reason='模型听到另一个音持续发声。起音附近，建议音的基频能量比原音高出 '+difference+'。'
+   add(index,o.n,h.n,o.start,o.end,reason,(h.strength+relief)/2)
+   continue
+  }
+  if(!poly&&(h.near.length||h.held.length))continue
+  const start=h.floor
+  let end=h.end
+  // Clamp the candidate to open space, never shorten another note.
+  for(let j=h.next;j<rows.length&&rows[j].o.start<end;j++){
+   const o=rows[j].o
+   if(!poly||o.n===h.n){end=o.start;break}
+  }
+  if(!poly&&hits[i+1])end=Math.min(end,hits[i+1].start)
+  if(end-start<.125)continue
+  add(-1,0,h.n,start,end,'模型检出独立起音，录音基频清晰，谱中缺少对应音符。',h.strength)
+ }
+ for(const row of rows){
+  const {o,index,weak:w}=row
+  if(!w||row.alternatives||row.confirmed||w.attack>.27||w.sustain>.1)continue
+  if(!w.silent&&(!row.covered||w.share>.002))continue
+  const reason=w.silent?'这段录音近乎静音，模型也未检出该音的起音或延音。':
+    '同一时刻有其他清晰的音，这个音缺少独立起音和基频。'
+  const support=w.silent?0:Math.sqrt(w.share)
+  add(index,o.n,0,o.start,o.end,reason,1-(w.attack+w.sustain+support)/3)
+ }
+ if(stale())return []
+ progress(1)
+ return suggestions.sort((a,b)=>a.start-b.start||a.index-b.index)
+}
+
+// Keep the source pitches immutable during global transposition. All displays
+// and exports pass through playable(); the original recording never does.
+let transpose=0, recording=null, scoreID=null, unsaved=false, noticeTimer
+let mix=null, stemCache=null, stemURL='', working=false, installEvent
+const shiftText=()=>transpose?(transpose>0?'+':'')+transpose+' 半音':'原调'
+const safeName=name=>name.replace(/[\\/:*?"<>|\x00-\x1F]/g,'_').slice(0,100)||'拾音'
+const exportName=ext=>safeName(filename)+'-'+instrument+handSuffix()+(transpose?'-'+shiftText():'')+ext
+function notice(msg){
+ clearTimeout(noticeTimer)
+ $('notice').textContent=msg
+ $('notice').hidden=false
+ noticeTimer=setTimeout(()=>$('notice').hidden=true,3600)
+}
+function confirmAction(title,text,action){
+ return new Promise(resolve=>{
+  const d=$('confirmBox')
+  $('confirmTitle').textContent=title
+  $('confirmText').textContent=text
+  $('confirmOK').textContent=action
+  d.returnValue='no'
+  d.onclose=()=>resolve(d.returnValue==='yes')
+  d.showModal()
+ })
+}
+document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close())
+function entry(container,title,detail){
+ const el=document.createElement('div'),b=document.createElement('strong'),hint=document.createElement('small'),nav=document.createElement('nav')
+ el.className='entry'
+ b.textContent=title;hint.textContent=detail
+ el.append(b,hint,nav);container.append(el)
+ return (label,action,style='')=>{
+  const btn=document.createElement('button')
+  btn.textContent=label;btn.className=style;btn.onclick=action
+  nav.append(btn);return btn
+ }
+}
+function downloadBlob(blob,name){
+ const a=document.createElement('a')
+ a.download=safeName(name.replace(/\.[^.]+$/,''))+name.slice(name.lastIndexOf('.'))
+ a.href=URL.createObjectURL(blob)
+ document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function syncStudio(){
+ document.body.classList.toggle('hasSong',!!buffer&&!loading)
+ $('studio').hidden=!buffer||loading
+ $('songName').textContent=filename||'未命名'
+ $('saveSong').classList.toggle('dirty',unsaved)
+ $('saveSong').querySelector('span').textContent=scoreID?(unsaved?'保存修改':'已保存'):'保存曲谱'
+ const busy=working||loading||pianoState==='running'
+ $('openLibrary').disabled=busy
+ $('saveSong').disabled=$('reviewSong').disabled=busy||!notes.length
+ $('splitSong').disabled=busy
+ $('shiftNow').textContent=transpose?((transpose>0?'+':'')+transpose):'原调'
+ $('shiftNow').setAttribute('aria-label',shiftText()+'，点按还原')
+ $('shiftUp').disabled=busy||!notes.length||transpose>=12
+ $('shiftDown').disabled=busy||!notes.length||transpose<=-12
+ $('shiftNow').disabled=busy||!notes.length
+ $('shiftHint').hidden=!transpose
+ $('shiftHint').textContent='移调 '+shiftText()+' · 跟随谱面试听与导出，录音保持原调'
+}
+function edited(){
+ const changed=o=>o.n!==o.base||o.manualHand!=null||o.added
+ unsaved=!!scoreID||transpose!==0||mono.some(changed)||!!pianoKeys?.some(changed)
+ syncStudio()
+}
+function initStudio(file,part){
+ recording=file||null
+ if(!part){mix=null;stemCache=null}
+ scoreID=null;transpose=0;unsaved=false
+ $('tonic').value='0'
+ $('sheet').scrollTop=0
+}
+function changeKey(n){
+ const next=Math.min(12,Math.max(-12,n))
+ if(next===transpose)return
+ const resume=playing&&!original,y=$('sheet').scrollTop
+ if(!original)stop()
+ $('tonic').value=String((Number($('tonic').value)+next-transpose+24)%12)
+ transpose=next
+ invalidate();draw();edited()
+ $('sheet').scrollTop=y
+ if(resume)play()
+}
+$('shiftDown').onclick=()=>changeKey(transpose-1)
+$('shiftUp').onclick=()=>changeKey(transpose+1)
+$('shiftNow').onclick=()=>changeKey(0)
+$('installApp').onclick=()=>$('installBox').showModal()
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('installApp').hidden=true
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();installEvent=e;$('installNow').hidden=false
+})
+$('installNow').onclick=async()=>{
+ if(!installEvent)return
+ const ev=installEvent;installEvent=null;$('installNow').hidden=true
+ await ev.prompt()
+ if((await ev.userChoice).outcome==='accepted')$('installBox').close()
+}
+window.addEventListener('appinstalled',()=>$('installApp').hidden=true)
+
+async function job(title,task){
+ if(working)return
+ const token=run
+ let cancel=false
+ const cancelled=()=>cancel||token!==run
+ const progress=v=>{
+  $('jobMeter').value=v
+  $('jobPercent').textContent=cancel?'正在停止…':Math.floor(v*100)+'%'
+ }
+ const abort=()=>{cancel=true;progress($('jobMeter').value)}
+ working=true;stop();syncStudio()
+ $('jobTitle').textContent=title
+ $('cancelJob').onclick=abort
+ $('jobBox').oncancel=e=>{e.preventDefault();abort()}
+ progress(0);$('jobBox').showModal()
+ try{
+  const out=await task({token,cancelled,progress})
+  if(!cancelled())return out
+ }catch(e){
+  if(!cancelled()&&e.name!=='AbortError')notice(e.message?.startsWith('请')?e.message:title+'未完成，请尝试较短的音频。')
+ }finally{
+  working=false
+  $('jobBox').close()
+  syncStudio()
+  if(cancel)notice('已取消，原谱未改动')
+ }
+}
+
+// Convert planar PCM to interleaved little-endian WAV in bounded blocks.
+function stemFile(b,name){
+ const channels=b.numberOfChannels,rate=b.sampleRate,count=b.length
+ const header=new ArrayBuffer(44),view=new DataView(header)
+ const write=(pos,x)=>view.setUint32(pos,x,true)
+ const tag=(pos,str)=>{for(const ch of str)view.setUint8(pos++,ch.charCodeAt(0))}
+ tag(0,'RIFF');write(4,36+2*channels*count);tag(8,'WAVEfmt ');write(16,16)
+ view.setUint16(20,1,true);view.setUint16(22,channels,true)
+ write(24,rate);write(28,rate*channels*2)
+ view.setUint16(32,channels*2,true);view.setUint16(34,16,true)
+ tag(36,'data');write(40,2*channels*count)
+ const parts=[header],tracks=Array.from({length:channels},(_,c)=>b.getChannelData(c))
+ for(let i=0;i<count;i+=32768){
+  const len=Math.min(32768,count-i)
+  const block=new Int16Array(len*channels)
+  for(let j=0;j<len;j++)for(let c=0;c<channels;c++)
+   block[j*channels+c]=Math.round(32767*Math.max(-1,Math.min(1,tracks[c][i+j])))
+  parts.push(block)
+ }
+ return new File(parts,safeName(name)+'.wav',{type:'audio/wav'})
+}
+function stopStem(){
+ const el=$('stemPlayer')
+ el.pause();el.removeAttribute('src');el.load();el.hidden=true
+ if(stemURL)URL.revokeObjectURL(stemURL)
+ stemURL=''
+}
+$('splitBox').onclose=stopStem
+function splitView(){
+ const rows=$('stemRows')
+ rows.replaceChildren()
+ $('startSplit').hidden=!!stemCache
+ $('stemTip').textContent=stemCache?'「扒谱」将这条音轨作为新曲打开，原混音仍可在这里切回。':'音频只在本机处理。长录音需要更多时间和内存。'
+ if(stemCache){
+  for(const [key,label] of [['mix','原混音'],['vocals','人声'],['backing','伴奏']]){
+   const file=key==='mix'?mix.file:stemCache[key]
+   const current=key==='mix'&&mix.isSample?!recording:file===recording
+   const add=entry(rows,label,time(mix.duration)+(current?' · 当前音轨':''))
+   add('试听',()=>{
+    stopStem()
+    const el=$('stemPlayer')
+    el.hidden=false;el.src=stemURL=URL.createObjectURL(file)
+    el.play().catch(()=>$('stemTip').textContent='请点播放器的播放按钮试听。')
+   })
+   if(key!=='mix')add('下载 WAV',()=>downloadBlob(file,file.name))
+   if(!current)add('用此轨扒谱',async()=>{
+    $('splitBox').close()
+    await load(key==='mix'&&mix.isSample?null:file,null,key)
+   },'mainAction')
+  }
+ }
+ $('splitBox').showModal()
+}
+$('splitSong').onclick=()=>{stop();splitView()}
+$('startSplit').onclick=async()=>{
+ $('splitBox').close()
+ const result=await job('正在分离人声和伴奏',async info=>{
+  const src=buffer
+  if(src.numberOfChannels>2)throw Error('请选择单声道或立体声音频')
+  // For long clips keep both channels but downsample the intermediate
+  // buffers, limiting peak memory and matching the vocal analysis band.
+  let b=src
+  if(src.sampleRate>24000&&src.duration>120){
+   const mixer=new OfflineAudioContext(src.numberOfChannels,Math.round(22050*src.duration),22050)
+   const input=mixer.createBufferSource()
+   input.buffer=src;input.connect(mixer.destination);input.start()
+   b=await mixer.startRendering()
+  }
+  const stems=await separateStems(b,info)
+  if(info.cancelled())return
+  return {
+   mix:{file:recording||stemFile(src,filename),isSample:!recording,duration:src.duration},
+   vocals:stemFile(stems.vocals,filename.slice(0,96)+'-人声'),
+   backing:stemFile(stems.backing,filename.slice(0,96)+'-伴奏')
+  }
+ })
+ if(!result)return
+ mix=result.mix;stemCache={vocals:result.vocals,backing:result.backing}
+ splitView()
+}
+
+let reviewItems=[],reviewUndo=[]
+function drawReview(){
+ const remaining=reviewItems.filter(x=>!x.done)
+ $('reviewSummary').textContent=reviewItems.length?
+  '还有 '+remaining.length+' 处待核对。音名按录音原调显示。请听过再决定。':
+  '复听完成，没有足够证据建议改动。手动校过的音已保留，仍可点谱面自行调整。'
+ const el=$('suggestions')
+ el.replaceChildren()
+ $('undoReview').disabled=!reviewUndo.length
+ const label=n=>n?nameOf(n):'休止'
+ for(const item of remaining){
+  const desc=item.index===-1?'补入 '+label(item.to):label(item.from)+' → '+label(item.to)
+  const add=entry(el,markerTime(item.start)+'　'+desc,item.reason)
+  add('听录音',()=>{
+   const start=Math.max(0,item.start-.08)
+   const part=ctx.createBuffer(1,Math.max(1,Math.round(Math.min(2,item.end+.16-start,buffer.duration-start)*buffer.sampleRate)),buffer.sampleRate)
+   const first=Math.floor(start*buffer.sampleRate),out=part.getChannelData(0)
+   for(let c=0;c<buffer.numberOfChannels;c++){
+    const source=buffer.getChannelData(c)
+    for(let i=0;i<out.length;i++)out[i]+=(source[first+i]||0)/buffer.numberOfChannels
+   }
+   stop();clip=wav(out,buffer.sampleRate);playClip(clip,0,false)
+  })
+  if(item.from)add('原音',()=>preview([item.from]))
+  if(item.to)add('建议音',()=>preview([item.to]))
+  add('采纳',()=>applyReview(item),'mainAction')
+  add('跳过',()=>{item.done=true;drawReview()})
+ }
+}
+function updateAfterReview(){
+ stop();closeEditor();invalidate()
+ showTrack();edited();drawReview()
+}
+function applyReview(item){
+ if(item.done)return
+ const source=poly?pianoKeys:mono
+ const hidden=poly&&!item.target&&source.find(o=>o.n===item.to&&!o.manual&&Math.abs(o.start-item.start)<.065&&!notes.includes(o))
+ const target=item.target||hidden||{n:item.to,base:item.to,start:item.start,end:item.end,score:1,gain:.62,added:true}
+ const prev=(item.target||hidden)&&{...target}
+ if(hidden){target.score=1;target.added=true}
+ if(!prev){
+  source.push(target)
+  source.sort((a,b)=>a.start-b.start||a.n-b.n)
+ }
+ target.manual=true;target.n=item.to
+ item.done=true
+ reviewUndo.push({item,target,source,prev})
+ updateAfterReview()
+}
+$('undoReview').onclick=()=>{
+ const change=reviewUndo.pop()
+ if(!change)return
+ const {target,prev,item,source}=change
+ if(prev){
+  for(const k of Object.keys(target))delete target[k]
+  Object.assign(target,prev)
+ }else source.splice(source.indexOf(target),1)
+ item.done=false
+ updateAfterReview()
+}
+$('reviewBox').onclose=()=>{stop();reviewItems=[];reviewUndo=[]}
+$('reviewSong').onclick=async()=>{
+ const suggestions=await job('AI 正在复听录音',info=>reviewNotes({buffer,notes,poly,...info}))
+ if(!suggestions)return
+ reviewItems=suggestions.map(item=>({...item,target:notes[item.index]}))
+ reviewUndo=[];drawReview();$('reviewBox').showModal()
+}
+
+$('detailToggle').onclick=()=>{
+ const open=document.body.classList.toggle('optionsOpen')
+ $('detailToggle').setAttribute('aria-expanded',String(open))
+ $('detailToggle').textContent=open?'收起':'节拍与说明'
+}
+// A saved session includes practice settings, not just pitches.
+for(const id of ['reference','bpm','pianoMode','tonic','pattern','snap','speed','backing']){
+ $(id).addEventListener('change',()=>{if(scoreID)edited()})
+}
+for(const id of ['bothHands','leftHand','rightHand','markA','markB','repeat','clearRange','resetTempo',...Object.keys(labels)]){
+ $(id).addEventListener('click',()=>{if(scoreID)edited()})
+}
+
+// Metadata lives separately: searching a library never loads the audio payloads.
+function libraryDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('toneleaf-private-scores',1)
+  req.onupgradeneeded=()=>{
+   for(const store of ['index','scores'])req.result.createObjectStore(store)
+  }
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+  req.onblocked=()=>reject(Error('请关闭其他拾音页面再试。'))
+ })
+}
+async function libraryTx(stores,mode,fn){
+ const db=await libraryDB()
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction(stores,mode)
+   tx.onabort=()=>reject(tx.error||Error('曲谱库写入失败'))
+   tx.oncomplete=()=>resolve(request?.result)
+   let request
+   try{request=fn(name=>tx.objectStore(name))}catch(e){tx.abort();reject(e)}
+  })
+ }finally{db.close()}
+}
+const listSongs=()=>libraryTx(['index'],'readonly',get=>get('index').getAll())
+const getSong=id=>libraryTx(['scores'],'readonly',get=>get('scores').get(id))
+const newId=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('')
+async function storeSong(state,data,id=newId()){
+ const meta={id,name:state.name,modified:Date.now(),duration:state.duration,instrument:state.instrument,size:data.byteLength}
+ await libraryTx(['index','scores'],'readwrite',get=>{
+  get('scores').put({state,data},id)
+  get('index').put(meta,id)
+ })
+ return id
+}
+function sessionState(name){
+ return {
+  version:1,name,duration:buffer.duration,mono,pianoKeys,instrument,listenPart,
+  part:$('pianoMode').value,pattern:$('pattern').value,backing:$('backing').checked,
+  snap:$('snap').checked,tonic:$('tonic').value,speed:$('speed').value,
+  sourceTempo,playTempo,transpose,practice:{...practice},
+  type:recording?.type||'audio/wav',demo:!recording
+ }
+}
+function validateSession(s,duration){
+ const bad=()=>{throw Error('请选择完整的拾音曲谱备份。')}
+ const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
+ const range=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b
+ const choice=(id,n)=>Array.from($(id).options).some(o=>o.value===n)
+ if(!s||s.version!==1||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||
+    !range(s.duration,.01,600)||!range(duration,.01,600)||Math.abs(s.duration-duration)>.25||
+    !Object.hasOwn(labels,s.instrument)||!int(s.listenPart,-1,1)||!choice('pianoMode',s.part)||
+    !choice('pattern',s.pattern)||!choice('tonic',s.tonic)||!choice('speed',s.speed)||
+    !int(s.sourceTempo,40,220)||!int(s.playTempo,40,220)||!int(s.transpose,-12,12)||
+    typeof s.type!=='string'||s.type.length>100||!s.practice||
+    [s.snap,s.backing,s.demo,s.practice.enabled].some(b=>typeof b!=='boolean'))bad()
+ const {a,b,enabled}=s.practice
+ if(a!==null&&!range(a,0,duration+1)||b!==null&&(!range(b,0,duration+1)||a===null||b-a<minimumLoop)||enabled&&b===null)bad()
+ for(const rows of [s.mono,s.pianoKeys??[]]){
+  if(!Array.isArray(rows)||rows.length>Math.min(50000,200+Math.ceil(duration*110)))bad()
+  let last=-1,burst=0
+  for(const o of rows){
+   if(!o||typeof o!=='object'||!range(o.start,0,duration+.1)||!range(o.end,o.start+.00001,duration+.15)||o.start<last||
+     !int(o.n,0,127)||!int(o.base,1,127)||o.gain!=null&&!range(o.gain,0,2)||o.score!=null&&!range(o.score,-2,3)||
+     o.release!=null&&!range(o.release,o.start,duration+.15)||o.manualHand!=null&&!int(o.manualHand,0,1)||
+     o.hand!=null&&!int(o.hand,0,1))bad()
+   burst=o.start-last<.001?burst+1:1
+   if(burst>40)bad()
+   last=o.start
+  }
+ }
+ if(s.pianoKeys!==null&&!Array.isArray(s.pianoKeys))bad()
+ if(!s.mono.length&&!s.pianoKeys?.length)bad()
+ if(!s.mono.length&&(s.instrument!=='piano'||s.part==='solo'))bad()
+}
+function restoreSession(s){
+ filename=s.name;transpose=s.transpose
+ mono=s.mono;pianoKeys=s.pianoKeys
+ pianoState=pianoKeys?'ready':'idle'
+ for(const [id,v] of Object.entries({pianoMode:s.part,pattern:s.pattern,tonic:s.tonic,speed:s.speed,reference:s.sourceTempo,bpm:s.playTempo}))$(id).value=v
+ $('backing').checked=s.backing
+ sourceTempo=s.sourceTempo;playTempo=s.playTempo;listenPart=s.listenPart
+ const {a,b,enabled}=s.practice
+ Object.assign(practice,{a,b,enabled})
+ position=practice.a??0
+ chooseInstrument(s.instrument)
+ $('snap').checked=s.snap
+ draw()
+}
+function messageIn(id,error){
+ const e=$(id)
+ e.hidden=!error
+ e.textContent=error?(error.name==='QuotaExceededError'?'本机空间不足，请备份并清理曲谱后重试。':
+   /^请/.test(error.message)?error.message:'无法读写曲谱库。请确认存储权限和剩余空间，或在 Safari 中打开。'):''
+}
+let saving=false
+async function saveScore(copy){
+ if(saving||!$('saveName').reportValidity())return
+ const name=$('saveName').value.trim()
+ if(!name){messageIn('saveError',Error('请输入曲名。'));return}
+ saving=true;$('saveBox').querySelector('[data-close]').disabled=true;$('confirmSave').disabled=$('saveCopy').disabled=true
+ messageIn('saveError')
+ try{
+  const state=sessionState(name)
+  validateSession(state,buffer.duration)
+  const data=recording?await recording.arrayBuffer():new ArrayBuffer(0)
+  scoreID=await storeSong(state,data,copy?undefined:scoreID||undefined)
+  filename=name;unsaved=false;syncStudio()
+  $('saveBox').close();notice('已保存到本机曲谱库')
+ }catch(e){messageIn('saveError',e)}
+ finally{saving=false;$('saveBox').querySelector('[data-close]').disabled=false;$('confirmSave').disabled=$('saveCopy').disabled=false}
+}
+$('saveSong').onclick=()=>{
+ stop();messageIn('saveError')
+ $('saveName').value=filename.slice(0,100)
+ $('saveCopy').hidden=!scoreID
+ $('saveBox').showModal()
+}
+$('saveForm').onsubmit=e=>{e.preventDefault();saveScore(false)}
+$('saveBox').oncancel=e=>{if(saving)e.preventDefault()}
+$('saveCopy').onclick=()=>saveScore(true)
+
+// .toneleaf = 4-byte JSON length, UTF-8 session, original audio bytes.
+// Accept data only. Never navigate to a user-supplied URL or evaluate markup.
+function backupFile({state,data}){
+ const json=new TextEncoder().encode(JSON.stringify(state))
+ const header=new DataView(new ArrayBuffer(4))
+ header.setUint32(0,json.byteLength,true)
+ return new Blob([header,json,data],{type:'application/octet-stream'})
+}
+function audioFor({state,data}){
+ if(state.demo)return null
+ const type=/^audio\/[\w.+-]+$/i.test(state.type)?state.type:'audio/wav'
+ return new File([data],safeName(state.name),{type})
+}
+async function readPack(file){
+ if(file.size<9||file.size>98*1024*1024)throw Error('请选择不超过 98 MB 的拾音曲谱备份。')
+ const len=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0,true)
+ if(!len||len>18*1024*1024||len+4>file.size||file.size-4-len>80*1024*1024)throw Error('请选择有效的拾音曲谱备份。')
+ let state
+ try{
+  state=JSON.parse(await file.slice(4,4+len).text())
+  validateSession(state,state.duration)
+ }catch{throw Error('请选择完整的拾音曲谱备份。')}
+ const data=await file.slice(4+len).arrayBuffer()
+ if(state.demo?data.byteLength!==0||state.duration!==8:data.byteLength===0)throw Error('请检查备份内的音频。')
+ if(!state.demo){
+  audio()
+  try{const decoded=await ctx.decodeAudioData(data.slice(0));validateSession(state,decoded.duration)}
+  catch{throw Error('请检查备份内的音频是否完整。')}
+ }
+ return {state,data}
+}
+let rows=[]
+function displaySongs(){
+ const list=$('songList'),filter=$('searchSongs').value.trim().toLowerCase()
+ list.replaceChildren()
+ for(const row of rows.filter(r=>r.name.toLowerCase().includes(filter))){
+  const sub=[labels[row.instrument],time(row.duration),new Date(row.modified).toLocaleDateString('zh-CN')].join(' · ')
+  const add=entry(list,row.name,sub)
+  async function action(op){
+   try{
+    messageIn('libError')
+    if(op==='delete'){
+     if(!await confirmAction('删除这份曲谱？',row.name+' 的本机曲谱和保存的录音将一起删除。','删除'))return
+     await libraryTx(['index','scores'],'readwrite',get=>{
+      get('index').delete(row.id);get('scores').delete(row.id)
+     })
+     if(scoreID===row.id){scoreID=null;syncStudio()}
+     await refreshLibrary()
+     return
+    }
+    const stored=await getSong(row.id)
+    if(!stored)throw Error('请重新打开曲谱库。')
+    if(op==='backup'){
+     downloadBlob(backupFile(stored),row.name+'.toneleaf')
+     return
+    }
+    $('library').close()
+    if(await load(audioFor(stored),stored.state)){scoreID=row.id;syncStudio()}
+   }catch(e){messageIn('libError',e)}
+  }
+  add('继续练习',()=>action('open'),'mainAction')
+  add('备份',()=>action('backup'))
+  add('删除',()=>action('delete'),'danger')
+ }
+ if(!list.childElementCount){
+  const tip=document.createElement('p')
+  tip.textContent=filter?'没找到这首曲子。':'还没有保存的曲谱。选一首歌或试试示例，再点「保存曲谱」。'
+  list.append(tip)
+ }
+ $('libUsage').textContent=rows.length+' 首 · 音频 '+(rows.reduce((a,r)=>a+r.size,0)/1048576).toFixed(1)+' MB'
+}
+async function refreshLibrary(){
+ try{
+  rows=(await listSongs()).sort((a,b)=>b.modified-a.modified)
+  displaySongs()
+ }catch(e){messageIn('libError',e)}
+}
+$('openLibrary').onclick=()=>{
+ stop();$('searchSongs').value='';$('songList').replaceChildren()
+ messageIn('libError');$('library').showModal();refreshLibrary()
+}
+$('searchSongs').oninput=displaySongs
+$('importPack').onclick=()=>$('packFile').click()
+$('packFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ $('importPack').disabled=true;messageIn('libError')
+ try{
+  const {state,data}=await readPack(file)
+  await storeSong(state,data)
+  $('searchSongs').value=''
+  await refreshLibrary()
+ }catch(err){messageIn('libError',err)}
+ finally{$('importPack').disabled=false}
+}
+
 for(const id of Object.keys(labels))$(id).onclick=()=>chooseInstrument(id)
  chooseInstrument('piano')
  let resizeTimer
  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(notes.length)draw()},200)})
 $('listenFile').onclick=()=>{
- const a=document.createElement('a');a.href=scoreURL();a.download=filename+'-'+instrument+handSuffix()+'.wav';a.click()
+ const a=document.createElement('a');a.href=scoreURL();a.download=exportName('.wav');a.click()
 }
 $('print').onclick=()=>{stop();window.print()}
 $('midi').onclick=midi
 function ready(){$('state').textContent='✓ 离线可用'}
-if(location.protocol==='file:'){ready();$('save').hidden=true}
+if(location.protocol==='file:'||window.ToneLeafNative){ready();$('save').hidden=true;$('installApp').hidden=true}
 else if('serviceWorker' in navigator){
  $('manifest').href='./app.webmanifest';$('icon').href='./icon.svg';$('apple').href='./icon.png'
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(ready).catch(()=>{$('state').textContent='请下载离线版'})}
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(ready).catch(()=>{$('state').textContent='请下载离线版'})}
 </script></html>
 
 <!--

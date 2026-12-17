@@ -1,20 +1,16 @@
 {
-  "name": "拾音 ToneLeaf 自动扒谱",
+  "id": "./",
+  "name": "拾音 ToneLeaf · 扒谱与练习",
   "short_name": "拾音",
+  "lang": "zh-CN",
+  "description": "本地扒谱、人声分离、移调和个人曲谱库",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f3f6f4",
   "theme_color": "#133f37",
   "icons": [
-    {
-      "src": "./icon.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
+    {"src":"./icon.png","sizes":"512x512","type":"image/png"},
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml"}
   ]
 }
