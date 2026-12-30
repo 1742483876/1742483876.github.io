@@ -1,0 +1,1199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>冰川邮差 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#282c5c66,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="冰川邮差。滑动冰面或按方向键，一滑到尽头。收齐信封，停在红邮筒上即过关。黄色停步，薄冰会破，紫门传送后停。过关收道具，可以提示、修冰或补步。少绕路且不用道具和撤回可得巧解。没步数扣一颗心，三颗用完才结束。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+(()=>{
+  'use strict';
+  const send=(type,arg)=>{
+    if(parent===window)return;
+    try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
+  };
+  let last='',started=false,ended=false,again=false;
+  const wire=window.SnackTrial={
+    prepare(level,continued,numbered=true){
+      if(started&&!ended)send('leave');
+      again=started&&ended&&(!numbered||String(level)===last)&&!continued;
+      last=String(level);started=false;ended=false;
+      send('ready')
+    },
+    play(){if(!started&&!ended){started=true;send('play',again)}},
+    pause(v){send('pause',!!v)},
+    finish(){if(started&&!ended){ended=true;send('finish')}},
+    leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    home(){send('home')},
+    audible(){return send('audio')!==false}
+  };
+  for(const kind of ['keydown','pointerdown','pointermove','pointerup']){
+    addEventListener(kind,e=>{if(kind!=='pointermove'||e.buttons||e.pointerType==='touch')send('input')},{capture:true,passive:true})
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send('hidden')});
+  if(parent===window){
+    const id="floe";
+    if(id)location.replace('../#'+id)
+  }else wire.loaded=()=>send('loaded');
+})();
+
+(()=>{'use strict';const mods={"./run":function(module,require){
+'use strict';
+const {pencil,clamp,rng,shuffle}=require('./draw');
+const paint=require('./paint');
+const themes=[
+ ['#ffdc73','#e49b35','#fff7ac'],['#62dfc4','#177c83','#cef9d5'],
+ ['#ff8fb3','#9d497b','#ffded5'],['#a897ff','#5b46c1','#e5defe'],['#ffbf52','#b35230','#ffed90']
+];
+function emblem(d,x,y,k,i,locked=false) {
+ const {at,end,path,glint,o,r,I,line,star,heart}=d,[a,b,c]=locked?['#d3c9c2','#998885','#fffbed']:themes[i+1];
+ at(x,y,k);path([-14,6,-19,29,-7,25,0,32,7,25,19,29,14,6],b,I,2);
+ o(0,2,21,b,I,2.1);o(0,0,20,a,I,2);o(0,0,15.5,b,c,2);
+ if(locked){o(0,-3,5,null,c,2.8);r(-7,-2,14,12,3,c);o(0,3,1.7,b)}
+ else if(i===0)path([-9,8,'Q',-14,-6,10,-10,'Q',14,10,-9,8],c),line([-9,8,4,-4],a,2.5);
+ else if(i===1)heart(0,1,9,c,c,1.5);
+ else if(i===2){path([-11,0,0,-13,11,0,0,13],a,c,1.7);glint(0,0,8,c)}
+ else{path([-11,5,-12,-7,-5,-2,0,-11,5,-2,12,-7,10,6],c);r(-10,7,20,3,1,c)}
+ if(!locked)glint(-14,-14,4.7,'#fff');end()
+}
+function createRun(def,io){
+ const {id,ink,accent,prizes}=def,c=io.ctx,d=pencil(c,ink);
+ const {I,tx,r,e,o,grad,rectBtn,star,heart,at,end,line,path,glint}=d;
+ const key='yeyou.4.save.run.'+id, ivory='#fff9e9';
+ let book={best:0,mask:0,skin:0,depth:0},savable=!!io.save;
+ try{
+   const raw=JSON.parse(io.load(key)||'{}');
+   for(let k in book)if(Number.isSafeInteger(raw[k])&&raw[k]>=0)book[k]=raw[k];
+   book.mask&=15;if(book.skin>4||!(book.mask&(1<<(book.skin-1))))book.skin=0
+ }catch{}
+ const storage=book.bag={};
+ try{const b=JSON.parse(io.load(key)||'{}').bag;
+   for(let k of (def.tools||[]))storage[k]=Number.isInteger(b?.[k])?clamp(b[k],0,3):0
+ }catch{for(let k of (def.tools||[]))storage[k]=0}
+ function count(item){return storage[item]||0}
+ function pick(item,n=1){
+    if(!Object.prototype.hasOwnProperty.call(storage,item))throw Error('未配置道具 '+item);
+    if(count(item)>=3)return false;
+    storage[item]=Math.min(3,count(item)+n);save();return true
+ }
+ function spend(item){
+    if(!count(item))return false;
+    storage[item]--;save();return true
+ }
+ function pack(rows,y=728){
+   const w=354/rows.length;
+   rows.forEach(([key,label,fn,active,desc],i)=>{
+     const x=195+(i-(rows.length-1)/2)*w,qty=count(key),hi=!!active;
+     const bg=hi?'#9ff9ea':qty?'#ffdd72':'#f9f2dc';
+     rectBtn(x,y,w-7,40,bg,hi?'#468d90':'#b39866',I,13,1.7);
+     const status=hi?(typeof active==='string'?active:'已开'):'×'+qty;
+     tx(label+' '+status,x,y+.5,15.1,hi||qty?I:'#75675a',800,'center',w-16);
+     target(x,y,w-2,48,label,()=>{
+       if(active)return s.tell(desc||label+'正在生效');
+       if(!count(key))return s.tell('还没捡到'+label+' · '+desc,1.45);
+       if(!s.active&&!def.useBeforeStart)return s.tell('出发后点一下使用 · '+desc,1.25);
+       if(fn()===false)return;
+       spend(key);play('spark');pulse(x,y-18,9)
+     })
+   })
+ }
+ function save(){try{if(io.save)io.save(key,JSON.stringify(book))}catch{savable=false}}
+ let scene,mode='',back='',buttons=[],held,delay=0,alive=false,score=0,depth=0,stamp=0,age=0,
+ clock=0,localBest=0,bursts=[],message='',toast=0,flag='',flagTimer=0,gained=[],title='',detail='',banner='',fresh=0;
+ const play=snd=>{if(io.sound)io.sound(snd)};
+ const pulse=(x,y,num=10,palette=[themes[book.skin][0],themes[book.skin][2],'#fff173','#ffffff'])=>{
+   for(let j=0;j<num;j++){
+     const a=j*2.3999,s=38+Math.random()*124;
+     bursts.push({x,y,t:0,vx:Math.sin(a)*s,vy:Math.cos(a)*s-45,r:2+j%4,c:palette[j%palette.length]})
+   }
+   if(bursts.length>128)bursts.splice(0,bursts.length-128)
+ };
+ function award(i,yes=true){
+   if(!yes||!alive||book.mask & 1<<i)return;
+   book.mask|=1<<i;gained.push(i);
+   if(!book.skin||book.skin===i)book.skin=i+1;
+   save(); flag='获得 · '+prizes[i][0];flagTimer=1.9;play('spark');pulse(195,101,16)
+ }
+ function start(){
+    if(!alive&&!mode){alive=true;io.trial.play()}
+ }
+ function cancel(){if(held==='board'&&scene&&scene.input)scene.input('cancel',0,0);held=null}
+ function change(m){
+    cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
+ }
+ function begin(){
+   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
+   bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
+   io.trial.prepare('long',false,false);
+   s.rand=rng(stamp);s.seed=stamp;scene=def.create(s);
+ }
+ function finish(t='本局结算',explain=''){
+    if(mode==='end'||!alive)return;
+    title=t;detail=explain||scene.summary();alive=false;
+    book.best=Math.max(score,book.best);book.depth=Math.max(book.depth,depth);save();
+    io.trial.finish();change('end');play(score>localBest?'win':'lose')
+ }
+ function target(x,y,w,h,label,fn,down=false){
+   buttons.push({x,y,w,h,fn,label,down})
+ }
+ function btn(x,y,w,h,label,fn,col='#ffe074',size=17,instant=false){
+    const fill=fn?col:'#e7ded3';
+    rectBtn(x,y,w,h,fill,fn?I:'#ae9e94',I,Math.min(16,.4*h),1.9);
+    tx(label,x,y+1,size,fn?I:'#917976',850,'center',w-10);
+    target(x,y,w+3,h+7,label,fn||(()=>{}),instant)
+ }
+ function stats(items,y=113,fill=ivory){
+   r(17,y-33,356,66,21,fill,I,2.1);
+   for(let j=0;j<items.length;j++){
+     const dx=356/items.length,x=17+(j+.5)*dx,[k,v,col]=items[j];
+     if(j)line([x-dx/2,y-18,x-dx/2,y+18],I+'36',1.35);
+     tx(k,x,y-13,13.6,I,690,'center',dx-9);
+     tx(v,x,y+11,21,col||I,880,'center',dx-9)
+   }
+ }
+ function ribbon(caption,x=195,y=175,w=348,color=I,fg=ivory){
+    r(x-w/2,y-17,w,34,17,color);tx(caption,x,y,15.4,fg,770,'center',w-17)
+ }
+ function lives(x,y,count,max=3,size=10){
+    for(let j=0;j<max;j++)heart(x+(j-(max-1)/2)*(2*size+6),y,size,j<count?'#ff6974':'#c8bec0',I,1.6)
+ }
+ const s={
+  count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
+  add(n){score+=Math.max(0,Math.round(n));if(score>book.best){book.best=score;save()}},
+  progress(n){depth=n;if(depth>book.depth){book.depth=n;save()}},
+  tell(m,t=1.35){message=m;toast=t},
+  get active(){return alive},get score(){return score},get age(){return age},get t(){return clock},
+  get style(){return themes[book.skin]},get skin(){return book.skin}
+ };
+ function menu(m){back=mode;change(m)}
+ function dismiss(){change(back);back=''}
+ function pause(){if(mode==='')change('pause')}
+ function top(){
+   const hue=themes[book.skin][0];
+   r(13,12,246,48,22,ivory,I,2.2);
+   emblem(d,40,32,.69,Math.max(0,book.skin-1),!book.mask);
+   tx('奖品 '+prizes.filter((p,i)=>book.mask&1<<i).length+'/4',63,36,16.4,I,840,'left',84);
+   r(145,18,107,36,17,book.skin?hue:accent);
+   tx(book.skin?prizes[book.skin-1][0]:'无尽挑战',198.5,36,15,I,840,'center',96);
+   target(135,35,254,58,'奖品',()=>menu('prize'));
+   for(const j of [0,1]){
+     const x=294+j*57;
+     o(x,35,23,ivory,I,2.1);
+     if(j){r(x-8,26,6,18,2,I);r(x+2,26,6,18,2,I)}else tx('?',x,36,25,I,900);
+     target(x,35,54,56,j?'暂停':'玩法',j?pause:()=>menu('help'))
+   }
+   if(flagTimer>0){r(13,12,246,48,21,'#ffdd78',I,2.1);emblem(d,42,33,.68,gained[gained.length-1]);tx(flag,153,36,16,I,900,'center',181)}
+ }
+ function screen(){
+  buttons=[];r(0,0,390,780,0,'#1211289c');
+  const sheet=(name,y,h)=>{
+    r(23,y+6,344,h,31,I);r(23,y,344,h,31,ivory,I,2.6);
+    r(106,y-14,178,31,15,accent,I,2.2);tx(def.title+'  ·  无尽',195,y+2,14.3,I,820,'center',164);
+    tx(name,195,y+56,26,I,900,'center',303)
+  };
+  if(mode==='pause'){
+   sheet('休息一下',185,411);
+   tx('本局 '+score+' 分   ·   最高 '+book.best+' 分',195,286,16);
+   btn(195,345,274,52,'继续游戏',()=>change(''),accent,19);
+   btn(122,414,129,46,'奖品册',()=>menu('prize'),ivory);
+   btn(268,414,129,46,'玩法',()=>menu('help'),ivory);
+   btn(195,480,274,46,alive?'结算本局':'重新开始',alive?()=>finish():begin,'#ffdd80');
+   btn(195,545,274,44,'返回大厅',io.trial.home,ivory)
+  }else if(mode==='help'){
+   sheet('怎么玩',135,503);
+   def.help.forEach((row,i)=>{
+     const y=255+i*54;o(59,y,13,accent,I,1.7);tx(i+1,59,y+1,14.4);
+     tx(row,83,y,16,I,680,'left',261)
+   });
+   btn(195,585,274,53,'知道了',dismiss,accent);
+  }else if(mode==='prize'){
+    sheet('我的奖品',112,556);
+    tx('达成条件自动领取，点选可以佩戴',195,206,15,I,690);
+    for(const [i,[name,hint]] of prizes.entries()){
+      const y=269+i*75,owned=book.mask&1<<i,selected=i+1===book.skin;
+      r(43,y-32,304,64,15,selected?themes[i+1][2]:owned?'#fff0ce':'#eae5db',selected?I:'#cabda9',1.6);
+      emblem(d,76,y-3,.9,i,!owned);tx(name,110,y-10,17,I,880,'left',148);
+      tx(selected?'佩戴中':owned?'佩戴':'待解锁',332,y-10,14,owned?I:'#806f5e',740,'right',72);
+      tx(hint,110,y+13,13.9,owned?I:'#6e615a',650,'left',221);
+      target(195,y,302,66,name,()=>{if(owned){book.skin=selected?0:i+1;save();play('coin')}})
+    }
+    tx(!savable?'本次会话有效':def.cosmetic||'佩戴可改变徽章和庆祝特效，记录留在本机',195,555,14,I,680,'center',304);
+    btn(195,610,273,48,'返回',dismiss,accent)
+  }else if(mode==='end'){
+    sheet(title,147,491);
+    tx(score+' 分',195,267,39,I,900,'center',305);
+    tx((score>localBest?'刷新纪录  ·  ':'')+'本机最高 '+book.best+' 分',195,313,16,I);
+    tx(detail,195,349,15.5,I,680,'center',308);
+    const items=gained.length?gained:prizes.map((_,i)=>i).filter(i=>book.mask&1<<i);
+    if(items.length)items.forEach((n,i)=>emblem(d,195+(i-(items.length-1)/2)*59,403,.87,n));
+    else tx('打开奖品册，看看下一个目标',195,405,15,I);
+    btn(195,480,279,52,'再来一局',begin,accent,20);
+    btn(120,549,129,45,gained.length?'新奖品 '+gained.length:'奖品册',()=>menu('prize'),'#ffda76');
+    btn(269,549,129,45,'回大厅',io.trial.home,ivory);
+    tx(savable?'奖品和最高分保存在这个浏览器':'浏览器未开放本机存储',195,606,13.7,I,640)
+  }
+ }
+ function update(dt){
+    delay=Math.max(0,delay-dt);
+    if(mode)return;
+    clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
+    if(scene.update)scene.update(dt);
+    for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
+    bursts=bursts.filter(p=>p.t<.6)
+ }
+ function draw(){
+   buttons=[];c.save();c.lineJoin=c.lineCap='round';c.save();
+   scene.draw();c.restore();
+   for(const p of bursts){c.globalAlpha=1-p.t/.6;glint(p.x,p.y,p.r,p.c)}c.globalAlpha=1;
+   top();if(toast>0)ribbon(message,195,173,342);
+   if(mode)screen();c.restore()
+ }
+ const inside=(b,x,y)=>Math.abs(x-b.x)<=b.w*.5&&Math.abs(y-b.y)<=b.h*.5;
+ function input(type,x,y){
+   if(type==='cancel'){cancel();return}
+   if(type==='down'){
+     if(held||delay>0)return;
+     const b=buttons.slice().reverse().find(b=>inside(b,x,y));
+     if(b){held=b;if(b.down)b.fn();return}
+     if(mode||y<=66||x<0||x>390||y>780)return;
+     held='board';if(scene.input)scene.input(type,x,y)
+   }else if(held==='board'){
+     if(type==='up')held=null;
+     if(!mode&&scene.input)scene.input(type,x,y)
+   }else if(type==='up'&&held){
+     const b=held;held=null;
+     if(!b.down&&inside(b,x,y)){play('tap');b.fn()}
+   }
+ }
+ begin();
+ return {input,update,draw,pause,key(k){if(k==='Escape'){if(!mode)pause();else if(mode==='pause')change('');else if(mode==='help'||mode==='prize')dismiss()}else if(!mode&&scene.key)scene.key(k)},
+ state(){return {id,mode,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
+}
+module.exports={createRun,emblem};
+
+
+},
+"./draw":function(module,require){
+'use strict';
+// Shared vector drawing. Each game uses its own palette and original shapes.
+const tau = Math.PI * 2,
+  sin = Math.sin,
+  cos = Math.cos;
+const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+function rng(seed) {
+  let t = seed | 0;
+  return () => {
+    t = (Math.imul(1664525, t) + 1013904223) >>> 0;
+    return t / 4294967296;
+  };
+}
+function shuffle(a, r = Math.random) {
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pencil(c, I = '#422a2b') {
+  function style(fill, stroke, w = 2) {
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.stroke();
+    }
+  }
+  function r(x, y, w, h, k, f, b, t) {
+    k = Math.min(Math.abs(w) / 2, Math.abs(h) / 2, k);
+    c.beginPath();
+    c.moveTo(x + k, y);
+    c.lineTo(x + w - k, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + k);
+    c.lineTo(x + w, y + h - k);
+    c.quadraticCurveTo(x + w, y + h, x + w - k, y + h);
+    c.lineTo(x + k, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - k);
+    c.lineTo(x, y + k);
+    c.quadraticCurveTo(x, y, x + k, y);
+    c.closePath();
+    style(f, b, t);
+  }
+  function e(x, y, w, h, f, b, t) {
+    if (w <= 0 || h <= 0) return;
+    c.beginPath();
+    c.save();
+    c.translate(x, y);
+    c.scale(w, h);
+    c.arc(0, 0, 1, 0, tau);
+    c.restore();
+    style(f, b, t);
+  }
+  function o(x, y, k, f, b, t) {
+    if (k <= 0) return;
+    c.beginPath();
+    c.arc(x, y, k, 0, tau);
+    style(f, b, t);
+  }
+  function arc(x, y, k, s, h, b, t) {
+    c.beginPath();
+    c.arc(x, y, k, s, h);
+    style(null, b, t);
+  }
+  function path(a, f, b, t, close = true) {
+    c.beginPath();
+    c.moveTo(a[0], a[1]);
+    for (let i = 2; i < a.length;) {
+      let v = a[i++];
+      if (v === 'Q') {
+        c.quadraticCurveTo(a[i++], a[i++], a[i++], a[i++]);
+      } else if (v === 'B') {
+        c.bezierCurveTo(a[i++], a[i++], a[i++], a[i++], a[i++], a[i++]);
+      } else c.lineTo(v, a[i++]);
+    }
+    if (close) c.closePath();
+    style(f, b, t);
+  }
+  function line(a, col = I, t = 2) {
+    path(a, null, col, t, false);
+  }
+  function at(x, y, k = 1, ang = 0, ys = k) {
+    c.save();
+    c.translate(x, y);
+    if (ang) c.rotate(ang);
+    c.scale(k, ys);
+  }
+  function end() {
+    c.restore();
+  }
+  function fade(v) {
+    c.globalAlpha = clamp(v, 0, 1);
+  }
+  function grad(y, z, ...s) {
+    let g = c.createLinearGradient(0, y, 0, z);
+    s.forEach((col, i) => g.addColorStop(i / (s.length - 1), col));
+    return g;
+  }
+  function tx(a, x, y, n, b = I, w = 800, al = 'center', max = 360, stroke = null, t = 3) {
+    c.font = w + ' ' + n + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    c.textBaseline = 'middle';
+    c.textAlign = al;
+    if (stroke) {
+      c.lineWidth = t;
+      c.strokeStyle = stroke;
+      c.strokeText(String(a), x, y, max);
+    }
+    c.fillStyle = b;
+    c.fillText(String(a), x, y, max);
+  }
+  function rectBtn(x, y, w, h, f, shade, b = I, k = 16, t = 2.3) {
+    r(x - w / 2, y - h / 2 + 4, w, h, k, shade, b, t);
+    r(x - w / 2, y - h / 2, w, h, k, f, b, t);
+    r(x - w / 2 + 4, y - h / 2 + 3, w - 8, h - 9, k - 3, null, 'rgba(255,255,255,.4)', 1.6);
+  }
+  function glint(x, y, k, f = '#fff6c4') {
+    path(
+      [
+        x,
+        y - k,
+        x + k * 0.29,
+        y - k * 0.28,
+        x + k * 0.87,
+        y,
+        x + k * 0.25,
+        y + k * 0.25,
+        x,
+        y + k,
+        x - k * 0.25,
+        y + k * 0.28,
+        x - k * 0.87,
+        y,
+        x - k * 0.26,
+        y - k * 0.28,
+      ],
+      f
+    );
+  }
+  function star(x, y, k, f = '#ffcf4e', b = I, t = 2, angle = 0) {
+    let v = [];
+    for (let i = 0; i < 10; i++) {
+      let a = (i * Math.PI) / 5 + angle - Math.PI / 2,
+        z = i % 2 ? k * 0.57 : k;
+      v.push(x + z * cos(a), y + z * sin(a));
+    }
+    path(v, f, b, t);
+  }
+  function heart(x, y, k, f = '#ff6969', b = I, t = 2) {
+    at(x, y, k / 12);
+    path([0, 10, -10, 1, 'B', -19, -8, -6, -17, 0, -7, 'B', 6, -17, 19, -8, 10, 1, 0, 10], f, b, t);
+    e(-5, -5, 2.6, 1.5, '#fff4e6');
+    end();
+  }
+  function cloud(x, y, k = 1, col = '#fff8ed') {
+    at(x, y, k);
+    path(
+      [
+        -48,
+        0,
+        'Q',
+        -47,
+        -16,
+        -30,
+        -16,
+        'Q',
+        -20,
+        -45,
+        4,
+        -34,
+        'Q',
+        16,
+        -28,
+        16,
+        -18,
+        'Q',
+        36,
+        -25,
+        41,
+        -6,
+        'Q',
+        52,
+        -5,
+        53,
+        1,
+        'Q',
+        17,
+        5,
+        -48,
+        0,
+      ],
+      col
+    );
+    end();
+  }
+  function cat(x, y, k = 1, mood = 'smile', a = 0, col = '#fff5df') {
+    at(x, y, k, a);
+    const h = '#633832',
+      f = '#ec9044';
+    path(
+      [
+        -40,
+        -10,
+        -39,
+        -43,
+        'Q',
+        -38,
+        -50,
+        -32,
+        -46,
+        -13,
+        -32,
+        'Q',
+        0,
+        -36,
+        14,
+        -32,
+        34,
+        -46,
+        'Q',
+        40,
+        -49,
+        40,
+        -40,
+        41,
+        -9,
+        'B',
+        61,
+        37,
+        -60,
+        40,
+        -40,
+        -10,
+      ],
+      col,
+      h,
+      3.4
+    );
+    path([-38, -14, -36, -43, -15, -30, 'Q', -17, -17, -38, -14], f);
+    path([-33, -24, -34, -37, -23, -29], '#ffb5a0');
+    path([18, -30, 36, -43, 38, -18, 'Q', 25, -20, 18, -30], '#6d4b3d');
+    path([27, -28, 35, -37, 35, -24], '#ffa18d');
+    for (let s of [-1, 1]) {
+      if (mood === 'yay') line([s * 22, -4, 'Q', s * 16, -12, s * 11, -4], h, 3.3);
+      else {
+        e(s * 16, -5, 3.6, 5.2, h);
+        o(s * 16 - 1, -7, 1.25, '#fff');
+      }
+      e(25 * s, 6, 7, 3.6, '#ffb499');
+      line([s * 33, 1, 49 * s, -1], h, 2);
+      line([34 * s, 7, 47 * s, 12], h, 1.9);
+    }
+    path([-3, 0, 3, 0, 0, 3], '#ed9382', h, 1.4);
+    if (mood === 'oops') e(0, 8, 3, 3.6, h);
+    else {
+      if (mood === 'yay') path([-6, 6, 'Q', 0, 21, 6, 6], '#f89576', h, 1.8);
+      line([-8, 4, 'Q', -5, 9, 0, 4, 'Q', 4, 9, 8, 4], h, 2.25);
+    }
+    end();
+  }
+  function face(x, y, k = 1, ink = I) {
+    at(x, y, k);
+    o(-6, 0, 1.8, ink);
+    o(6, 0, 1.8, ink);
+    line([-2, 3, 'Q', 0, 6, 2, 3], ink, 1.5);
+    end();
+  }
+  function ripple(x, y, k, col) {
+    e(x, y, k, k * 0.25, null, col, 2);
+    e(x, y, k * 0.73, k * 0.14, null, col, 1.2);
+  }
+  return {
+    c,
+    I,
+    r,
+    e,
+    o,
+    arc,
+    path,
+    line,
+    at,
+    end,
+    tx,
+    fade,
+    grad,
+    rectBtn,
+    glint,
+    star,
+    heart,
+    cloud,
+    cat,
+    face,
+    ripple,
+    rng,
+    shuffle,
+    clamp,
+    sin,
+    cos,
+    tau,
+  };
+}
+module.exports = { pencil, rng, shuffle, clamp };
+
+},
+"./paint":function(module,require){
+'use strict';
+function inkFor(c) {
+  function paint(fill, stroke, width) {
+    if (fill) { c.fillStyle=fill; c.fill() }
+    if (stroke) { c.strokeStyle=stroke; c.lineWidth=width||2; c.stroke() }
+  }
+  function box(x,y,w,h,r,fill,stroke,width) {
+    r=Math.min(r,w/2,h/2)
+    c.beginPath(); c.moveTo(x+r,y)
+    c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r)
+    c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h)
+    c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r)
+    c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y)
+    c.closePath(); paint(fill,stroke,width)
+  }
+  function dot(x,y,r,fill,stroke,width) {
+    c.beginPath(); c.arc(x,y,r,0,2*Math.PI); paint(fill,stroke,width)
+  }
+  function oval(x,y,rx,ry,fill,stroke,width) {
+    c.save(); c.translate(x,y); c.scale(rx,ry); c.beginPath(); c.arc(0,0,1,0,Math.PI*2); c.restore(); paint(fill,stroke,width)
+  }
+  function path(pts,fill,stroke,width,closed=true) {
+    c.beginPath(); pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+    if(closed)c.closePath(); paint(fill,stroke,width)
+  }
+  function line(x,y,x2,y2,color,width=2) {path([[x,y],[x2,y2]],null,color,width,false)}
+  function text(str,x,y,size,color,weight=700,align='center',maxWidth) {
+    c.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+    c.textBaseline='middle'; c.textAlign=align; c.fillStyle=color
+    if(maxWidth && c.measureText(String(str)).width>maxWidth){
+      c.save(); c.translate(x,y); c.scale(maxWidth/c.measureText(String(str)).width,1); c.fillText(String(str),0,0); c.restore()
+    }else c.fillText(String(str),x,y)
+  }
+  return {box,dot,oval,path,line,text}
+}
+module.exports=inkFor
+
+},
+"./floe":function(module,require){
+'use strict';
+const graphics=require('./floeArt'),{dirs,names,countBits,voyage}=require('./skate');
+const {relay}=require('./relay');
+function board(s,h){
+ const {b,solution,fallback}=voyage(h.level,h.rand,s.shuffle),gfx=graphics(s);
+ const {r,tx,e,at,end,o,line,glint,star,grad,I}=s.d;
+ const unit=Math.min(344/b.side,81),spot=i=>[195+(i%b.side-(b.side-1)/2)*unit,379+((i/b.side|0)-(b.side-1)/2)*unit];
+ const remaining=()=>b.total-countBits(st.mail);
+ let st=b.start,limit=solution.length+Math.max(3,Math.ceil(solution.length*(h.level<6?.75:.36))),history=[],slide=null,press=null,
+  lead=1,hint='',timer=0,heals=0,moves='',sign='',dashes=0,recent=[],useBridge=false;
+ const intro=b.tiles.includes('O')?'紫门会传送到另一端，落地停住':b.tiles.includes('!')?'裂冰离开后破碎，黄垫能刹车':b.tiles.includes('*')?'黄色垫子会刹住，换个方向再滑':'上下左右滑，收齐信封到红邮筒';
+ const keys=['L','U','D','R'],chars=['左','上','下','右'];
+ function go(dir){
+   if(!h.alive||slide||!dir)return;
+   const {track,next}=b.slide(st,dir);
+   if(!track.length){s.tell('这边有阻挡，换个方向吧',.81);return}
+   s.start();s.play('tap');history.push(st);
+   moves+=dir;hint='';timer=0;
+   if(dirs[dir][0])lead=dirs[dir][0];
+   slide={dir,next,t:0,path:[st.p,...track],dur:.13+.057*track.length};
+ }
+ function update(dt){
+   timer-=dt;
+   if(!slide)return;
+   slide.t+=dt;
+   if(slide.t<slide.dur)return;
+   const title=slide.dir,prior=st;st=slide.next;slide=null;
+   if(st.mail!==prior.mail){s.play('coin');s.pulse(...spot(st.p),10)}
+   if(b.tiles[st.p]==='O'){dashes++;s.pulse(...spot(st.p),10);s.play('spark')}
+   if(b.goal(st)){h.done(b.total*7+Math.max(0,limit-moves.length)*3+dashes*2,moves.length<=solution.length+1);return}
+   if(moves.length>=limit){h.lose('步数用完啦');return}
+   if(!remaining())s.tell('已经收齐，滑向红邮筒',1.2);
+   else if(st.holes!==prior.holes&&!b.solve(st,limit-moves.length,1500))s.tell('留意碎冰，可撤回或修冰',1.4)
+ }
+ function input(type,x,y){
+   if(type==='cancel'){press=null;return}
+   if(type==='down'){press=!slide&&y>182&&y<582?[x,y]:null;return}
+   if(!press||type!=='up')return;
+   const [u,v]=press;press=null;
+   if(Math.hypot(x-u,y-v)>16){go(Math.abs(x-u)>Math.abs(y-v)?x>u?'R':'L':y>v?'D':'U');return}
+   const [px,py]=spot(st.p);
+   if(Math.abs(x-px)<unit*.47&&Math.abs(y-py)>unit*.5)go(y>py?'D':'U');
+   else if(Math.abs(y-py)<unit*.47&&Math.abs(x-px)>unit*.5)go(x>px?'R':'L');
+   else s.tell('在冰面上向一个方向划动',1.05)
+ }
+ function undo(){
+   if(slide||!history.length||!h.alive)return false;
+   if(b.tiles[st.p]==='O')dashes--;
+   st=history.pop();moves=moves.slice(0,-1);hint='';return true
+ }
+ function use(i){
+   if(i===0){
+     const way=b.solve(st,limit-moves.length,4200);
+     if(!way){s.tell('步数内没找到解法，先撤回或加步');return false}
+     hint=way[0];timer=5;s.tell('下一步向'+names[hint]+'滑')
+   }else if(i===1){
+     if(!st.holes){s.tell('冰面完整，留到破碎后用');return false}
+     // Repaired ice changes stopping points. Keep the old board if repair blocks every route.
+     const next={...st,holes:0};
+     if(!b.solve(next,limit-moves.length+1,3500)){s.tell('补冰会挡路，道具留着');return false}
+     st=next;history=[];limit++;heals++;s.tell('冰面修好，多一步');hint=''
+   }else{limit+=4;s.tell('热茶补充 4 步')}
+ }
+ function draw(){
+   const w=b.side*unit,t=s.t;
+   gfx.bind(s.c,t,{unit,b,state:st,lead,remaining,history,limit,level:h.level});gfx.world();
+   r(195-w/2-5,379-w/2-5,w+10,w+16,18,'#428dc2',I,2.3);
+   for(let i=0;i<b.tiles.length;i++){
+     const [x,y]=spot(i);
+     gfx.floorTile(x,y,i);
+     if(b.tiles[i]==='#')gfx.rock(x,y,i%3);
+     else if(b.tiles[i]==='E')gfx.mailbox(x,y,st.p===i);
+     else if(b.tiles[i]==='M'&&!(st.mail&b.letters[i]))gfx.letter(x,y,i);
+     else if(b.tiles[i]==='O'){
+       at(x,y,unit/62,1.2*s.t);o(0,0,22,'#d288ff',I,2.3);o(0,0,17,'#8552cc','#fff6ff',2.2);
+       e(0,0,12,8,null,'#f0d8ff',2);star(0,0,7,'#effaff');glint(0,-20,6,'#fff');end()
+     }
+   }
+   let [x,y]=spot(st.p),rotation=0;
+   if(slide){
+     const {path,t,dur}=slide,u=t/dur*(path.length-1),j=Math.floor(u),f=u-j,a=spot(path[j]),b2=spot(path[j+1]);
+     if(b.tiles[path[j]]==='O'&&b.tiles[path[j+1]]==='O'){
+       [x,y]=f<.5?a:b2;rotation=f*Math.PI*2
+     }else{
+       x=a[0]*(1-f)+b2[0]*f;y=a[1]*(1-f)+b2[1]*f-Math.sin(Math.PI*f)*3;
+       line([a[0],a[1]+8,x,y+8],'#fffcd6',6);rotation=Math.sin(Math.PI*t/dur)*.16*lead
+     }
+   }
+   gfx.penguin(x,y,rotation);
+   if(timer>0&&hint)for(let j of b.slide(st,hint).track){let [u,v]=spot(j);glint(u,v,7,'#ff9c36')}
+   tx(!s.active?'滑动冰面或点方向键':'薄冰碎后不能再经过  ·  集齐再投递',195,572,14.3,'#fff9da',750,'center',350);
+   for(let i=0;i<4;i++){
+     let k=keys[i],active=hint===k&&timer>0;
+     s.btn(62+88.7*i,607,79,37,['← 左','↑ 上','↓ 下','→ 右'][i],()=>go(k),active?'#ffe76d':'#dbf9fc',16)
+   }
+ }
+ return {draw,input,update,key(k){go(({ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'})[k])},status:()=>[countBits(st.mail)+' / '+b.total+' 封',['剩余步数',limit-moves.length],intro],
+ use,active:i=>i===0&&!!hint&&timer>0,busy:()=>!!slide,undo,state:()=>({tiles:b.tiles,st,solution,limit,fallback,moves,sliding:!!slide,heals,dashes,hint})};
+}
+module.exports=relay({id:'floe',title:'冰川邮差',ink:'#282c5c',accent:'#9adffe',sky:['#a5c2ff','#feedd8','#5471be'],board,
+ titles:['薄冰叶','浆果信','水晶邮票','北极邮差'],
+ items:[['way','指南针','提示下一步'],['fix','修冰','修好薄冰多一步'],['tea','热茶','多走 4 步']],
+ help:['滑动冰面或按方向键，一滑到尽头。','收齐信封，停在红邮筒上即过关。','黄色停步，薄冰会破，紫门传送后停。','过关收道具，可以提示、修冰或补步。','少绕路且不用道具和撤回可得巧解。','没步数扣一颗心，三颗用完才结束。']});
+
+},
+"./floeArt":function(module,require){
+'use strict';
+const TAU=Math.PI*2, PI=Math.PI;
+module.exports=function(api){
+  let unit,b,state,lead,remaining,history,limit,level;
+  function bind(ctx,tm,props){c=ctx; time=tm;({unit,b,state,lead,remaining,history,limit,level}=props)}
+  const {box,dot,oval,path,line,text}=api.ink
+  const ink='#292c59', cream='#fffcf2', white='#fff', red='#fa4b59'
+  let c, time
+  function placeAt(x,y,scale=1,angle=0) {
+    c.save(); c.translate(x,y); c.scale(scale,scale); c.rotate(angle)
+  }
+  function gradient(start,end,...colors) {
+    const g=c.createLinearGradient(0,start,0,end)
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+    return g
+  }
+  function shine(x,y,r,color=white) {
+    path([[x,y-r],[x+r*.27,y-r*.26],[x+r*.87,y],[x+r*.27,y+r*.26],
+      [x,y+r],[x-r*.27,y+r*.26],[x-r*.87,y],[x-r*.27,y-r*.26]],color)
+  }
+  function mountain(x,y,w,h,tone) {
+    path([[x-w,y],[x-.35*w,y-.78*h],[x-.19*w,y-.81*h],[x,y-h],[x+w,y]],tone)
+    path([[x,y-h],[x+w,y],[x+.18*w,y],[x+.23*w,y-.27*h]],'#9f8ed6')
+    path([[x-.71*w,y-.36*h],[x-.35*w,y-.78*h],[x-.19*w,y-.81*h],[x,y-h],
+      [x+.53*w,y-.47*h],[x+.29*w,y-.56*h],[x+.21*w,y-.44*h],
+      [x+.02*w,y-.65*h],[x-.1*w,y-.52*h],[x-.19*w,y-.59*h]],'#fff6fd')
+  }
+  function world() {
+    c.fillStyle=gradient(0,194,'#6963c7','#bf9de9','#ffbad4','#ffe2ab')
+    c.fillRect(0,0,390,205)
+    for(let i=0;i<28;i++) {
+      shine((i*107+19)%384,(i*41+7)%152,1.9+Math.sin(i*7+time)*1.25)
+    }
+    const sunY=170+2*Math.sin(time*.3)
+    dot(282,sunY,45,'rgba(255,241,182,.24)')
+    dot(282,sunY,35,'rgba(255,233,171,.44)')
+    dot(282,sunY,26,'#fff4c3')
+    for(let i=0;i<5;i++) {
+      const x = (i*197+time*3+168)%514-62, y = 86+i*17
+      oval(x,y,37,2.6,'#fff1e4')
+      oval(x+9,y+4,14,1.3,'#ffede3')
+    }
+    mountain(62,209,112,85,'#d6c0eb')
+    mountain(361,209,75,91,'#cbb7ea')
+    mountain(220,209,74,50,'#e2c2e6')
+    mountain(-10,210,96,70,'#acb2e7')
+    mountain(115,207,62,49,'#c6b7f2')
+    mountain(303,209,61,42,'#c5baeb')
+    c.fillStyle=gradient(202,780,'#8ecaf1','#647dd3','#4252a7','#332d72')
+    c.fillRect(0,204,390,576)
+    for(let i=0;i<85;i++) {
+      const x = (i*183 + 8*Math.sin(i+time*.65))%392
+      const y = 216+(i*73%566), w=7+i*41%20
+      if (y<537 && x>16 && x<366) continue
+      line(x-w,y,x+w,y,'rgba(171,228,255,.23)',2.6)
+      if(i%4===0)shine(x+2,y-1,3+2*Math.sin(i+time*2),'#adfaff')
+    }
+    for(let i=0;i<25;i++) {
+      const y=135+(i*231+time*13)%646
+      const x=(i*79+8*Math.sin(i+time*.8))%390
+      if(y<187 || y>552 || x<15 || x>375)
+        dot(x,y,1.1+i%3*.62,'rgba(255,255,255,.78)')
+    }
+  }
+  function envelope(x,y,scale,angle=0) {
+    placeAt(x,y,scale,angle)
+    box(-21,-15,42,30,5,'#ffe184',ink,2.8)
+    path([[-19,11],[0,-3],[19,11]],null,'#d48b45',1.9,false)
+    path([[-20,-10],[0,4],[20,-10],[18,-13],[-18,-13]],cream)
+    path([[-20,-10],[0,4],[20,-10]],null,'#935037',2.3,false)
+    dot(0,2,5.7,red,'#a23251',1.7)
+    dot(-1.5,.5,1.5,'#ffcd9a')
+    c.restore()
+  }
+  function letter(x,y,index) {
+    const float=Math.sin(time*3+index)*2.1
+    placeAt(x,y,unit/80)
+    oval(0,18,19,5,'rgba(46,108,175,.25)')
+    dot(0,-2,27,'rgba(255,255,225,.46)')
+    shine(21,-17-float*.4,5.6+float,'#fb9c31')
+    shine(-22,8+float*.4,4.7-float,'#fff')
+    envelope(0,-2+float,.98,-.18+float*.021)
+    c.restore()
+  }
+  function mailbox(x,y,occupied) {
+    if(occupied) placeAt(x+unit*.26,y-unit*.19,unit/149)
+    else placeAt(x,y,unit/82)
+    const ready=!remaining()
+    if(ready){
+      dot(0,0,31+Math.sin(time*5)*2,'#fff18d')
+      for(let j=0;j<5;j++)shine(31*Math.cos(j*TAU/5+time),31*Math.sin(j*TAU/5+time),5,'#fff')
+    }
+    oval(0,26,26,6,'rgba(46,108,175,.31)')
+    box(-6,6,12,20,3,'#ba6e62',ink,3)
+    box(-14,22,28,6,3,'#ffe0a6',ink,2.6)
+    box(-20,-24,40,41,8,'#c83261',ink,3)
+    box(-20,-23,33,40,8,red,ink,2.3)
+    box(-23,-27,40,8,4,cream,ink,2.4)
+    box(-14,-15,22,5,2,ink)
+    envelope(-3,4,.43)
+    line(19,-2,19,-29,ink,3.6)
+    path([[19,-30],[32,-26],[19,-22]],'#ffd445',ink,2)
+    dot(19,-2,4,'#ffcb4b',ink,2.2)
+    c.restore()
+  }
+  function penguin(x,y,angle) {
+    const bob=Math.sin(time*3.7)*1.5
+    placeAt(x,y,unit/81)
+    oval(0,28,24,5,'rgba(46,108,175,.34)')
+    c.translate(0,bob)
+    c.rotate(angle)
+    c.scale(lead,1)
+    oval(-10,24,9,5,'#ffbc45',ink,2.4)
+    oval(11,24,9,5,'#ffbc45',ink,2.4)
+    path([[-16,5],[-32,3+bob],[-36,14+bob],[-22,12],[-15,15]],'#f84551',ink,2.2)
+    oval(0,8,20.5,19,'#464572',ink,3)
+    oval(4,12,14,12,cream)
+    path([[16,4],[28,11],[25,16],[13,12]],'#464572',ink,2.4)
+    line(-12,21,9,4,'#a8554b',3.5)
+    box(-21,5,39,7,4,'#ff5850',ink,2.2)
+    box(-26,8,21,16,4,'#dd3e50',ink,2)
+    box(-26,8,21,8,3,'#ff6e52',ink,2)
+    dot(-15,16,2.3,'#ffc74f')
+    oval(1,-7,23.5,21.5,'#444d85',ink,3)
+    oval(4,-4,19,15.1,cream)
+    const blink=(time%4)<3.83 ? 1 : .12
+    for(const z of [-1,1]) {
+      oval(4+z*8.5,-6,2.65,4*blink,ink)
+      if (blink===1) dot(3.5+z*8.5,-7.5,.9,white)
+      oval(4+z*13,1.5,3.8,2,'#ffb1a4')
+    }
+    path([[-1,-1],[4,-3.6],[10,-1.2],[4,2.8]],'#ffbc45','#a95845',1.6)
+    placeAt(-4,-25,1,-.16)
+    oval(0,-2,19,8,'#ff5c57',ink,2.6)
+    box(-17,-1,38,7,4,'#a83458',ink,2)
+    line(-10,-7,-4,-8.2,'#ffb995',2)
+    dot(5,-2,4.3,'#ffdb52',ink,1.7)
+    c.restore()
+    c.restore()
+  }
+  function rock(x,y,flip) {
+    placeAt(x,y,unit/79)
+    c.scale(flip?1:-1,1)
+    oval(1,23,34,7,'rgba(47,92,185,.27)')
+    path([[-31,12],[-25,-13],[-9,-28],[5,-29],[22,-18],[32,13],[24,24],
+      [4,29],[-22,24]],'#9096e1','#454687',2.7)
+    path([[-30,12],[-12,-9],[-16,14],[-21,23]],'#c5e4ff')
+    path([[-16,14],[-12,-9],[3,3],[4,27]],'#9ab4e9')
+    path([[3,3],[11,-8],[21,-15],[24,23],[4,27]],'#6468b7')
+    path([[21,-15],[30,13],[24,23]],'#4a56a7')
+    path([[-29,-7],[-21,-18],[-12,-28],[8,-31],[23,-18],[29,-6],
+      [16,-8],[10,1],[1,-5],[-11,3],[-21,-6]],'#effeff','#454687',2.4)
+    path([[-19,-13],[-10,-24],[6,-26],[17,-17],[2,-13]],'#b6e2ff')
+    line(-12,-23,-3,-24,'#fff',3)
+    c.restore()
+  }
+  function floorTile(x,y,i) {
+    placeAt(x,y,unit/80)
+    const shade='#60a7dd', type=b.tiles[i], hole=b.fragile[i] & state.holes
+    if(hole) {
+      box(-39,-39,78,78,10,'#35468e')
+      box(-36,-32,72,68,9,'#4972b5')
+      for(let j=0;j<4;j++) {
+        const d=Math.sin(time+j)*4
+        path([[d-18+j*6,-26+j*14],[d+3+j*6,-26+j*14],[d-4+j*6,-21+j*14]],'#8cdbf6')
+      }
+    } else {
+      box(-39,-39,78,78,9,shade)
+      box(-39,-39,78,74,9,white)
+      box(-37,-35,74,70,8,(i*19%7)<3?'#b3edf8':'#bdeff8')
+      path([[-35,3],[3,-34],[26,-34],[-35,25]],'rgba(255,255,255,.37)')
+      path([[-34,30],[31,-34],[34,-30],[-30,32]],'rgba(255,255,255,.45)')
+      line(-32,-31,-19,-31,white,2.7)
+      if(i%6===3)shine(22,21+Math.sin(time*.66),4,'#f7ffff')
+      if(type==='*') {
+        dot(0,3,27,'#dc8d24',ink,2.6)
+        dot(0,-1,27,'#ffc23e',ink,2.6)
+        dot(0,-1,20,'#ffe876','#fff9c7',2)
+        box(-10,-12,7,22,2,'#994c34')
+        box(3,-12,7,22,2,'#994c34')
+      }
+      if(type==='!') {
+        box(-36,-35,72,69,8,'#d4d3ff','#8182cf',1.8)
+        const cracks=[[[-26,-34],[-7,-14],[-13,-7],[5,8],[-3,16],[13,33]],
+          [[-13,-7],[6,-10],[8,-18],[33,-23]], [[-1,14],[-14,15],[-30,26]]]
+        for(const pts of cracks) {
+          path(pts,null,white,7,false)
+          path(pts,null,'#5154ab',3.6,false)
+        }
+      }
+    }
+    c.restore()
+  }
+
+  return {bind,world,letter,mailbox,rock,penguin,floorTile,shine}
+}
+
+},
+"./skate":function(module,require){
+'use strict'
+
+// Routes are read row-by-row. S starts, E delivers, M is a letter,
+// # is a rock, * a yellow brake, and ! thin ice that breaks on departure.
+const routes = [
+  ['初雪港', '..E./.#.M/.#../S.M.'],
+  ['向阳坡', 'S..#/..M./##../E..M'],
+  ['海鸥湾', '.S#E/M..M/#.../....'],
+  ['绕礁口', '..../.#../..EM/SM.#'],
+  ['风铃岛', '...M./E..#./..S.#/.#M../#....'],
+  ['珊瑚岬', '#.#M./...../.S.../..##./E.M..'],
+  ['小黄垫', '...#E/#..#./.M.M*/.S#.M/.....'],
+  ['松果滩', '.S..#/.M.E#/...*./##.M./....M'],
+  ['晴空驿', '.#.../.M*.#/M..../..#.#/.E.SM'],
+  ['白鲸谷', '.S##./M#.../..M../....#/..E*M'],
+  ['星砂丘', '..#E./...#./M..S./#*M../#.M..'],
+  ['钟声港', '.*.##/.M..M/#E.../..S../M...#'],
+  ['薄冰湾', '#..!./.S!.#/...M./...M./E#.M.'],
+  ['燕尾礁', 'S!..!/M..#./.#E../....#/.MM..'],
+  ['小浪屿', '.!M../..!.#/..#../M.ME./..S.#'],
+  ['蓝鲸背', '!.M../..M.!/..MS./.E##./...#.'],
+  ['断桥渡', '..##S/...M./!.#../M..M!/E....'],
+  ['风车角', '...##./...EMM/#.##.!/S..!../....#*/.#M...'],
+  ['回声塔', '##..M./M..##./*#.S../M.!E../!#.#../......'],
+  ['灯船夜', '...!../*M..E!/S#..../....#M/#.##../##..M.'],
+  ['漂流站', 'M#..../..#.../#M#..#/..#.!./*.E#.S/M.!...'],
+  ['雾凇岭', 'E#..M!/...#M./...M../S!#.*./##.!.M/..*#.#'],
+  ['极光角', 'M..*#./.#..#./#...../...M*./.S!!M#/#EM.!#'],
+  ['天际线', '..*M../.M.##E/M.#.!./#.#M.!/.S##*./...!..']
+]
+const dirs = { L: [-1, 0], U: [0, -1], D: [0, 1], R: [1, 0] }
+const names = { L: '左', U: '上', R: '右', D: '下' }
+const countBits = n => { let sum = 0; for (;n;n &= n-1) sum++; return sum }
+
+function readBoard(rows) {
+  const side = rows.length, tiles = rows.join('')
+  let total = 0, cracks = 0
+  const letters = [], fragile = [], portals=[]
+  for (let i = 0; i < tiles.length; i++) {
+    if (tiles[i] === 'M') letters[i] = 1 << total++
+    if (tiles[i]==='O') portals.push(i)
+    if (tiles[i] === '!') fragile[i] = 1 << cracks++
+  }
+  const start = { p:tiles.indexOf('S'), mail:0, holes:0 }
+  const goal = s => s.p === tiles.indexOf('E') && s.mail === (1 << total)-1
+  function slide(s, dir) {
+    const [dx,dy] = dirs[dir]
+    const next = { p:s.p, mail:s.mail, holes:s.holes }
+    const track = []
+    while (true) {
+      const x = next.p % side + dx, y = Math.floor(next.p / side) + dy
+      const index = y*side + x
+      if (x < 0 || x >= side || y < 0 || y >= side || tiles[index] === '#' ||
+          (next.holes & fragile[index])) break
+      next.holes |= fragile[next.p] || 0
+      next.p = index
+      next.mail |= letters[index] || 0
+      track.push(index)
+      if(tiles[index]==='O'&&portals.length===2){next.p=portals[0]===index?portals[1]:portals[0];track.push(next.p);break}
+      if (tiles[index] === '*' || goal(next)) break
+    }
+    return { track, next }
+  }
+  // Each complete swipe costs one move. Distinguish all combinations of
+  // location, remaining letters and broken tiles when looking for a route.
+  function solve(s, budget, cap=4800) {
+    const queue = [[s,'']], seen = new Set()
+    for (let i=0; i<queue.length; i++) {
+      const [state,path] = queue[i]
+      if (goal(state)) return path
+      const id = ((state.holes << total) + state.mail)*side*side + state.p
+      if (path.length >= budget || seen.has(id)) continue
+      if(seen.size>=cap)return null
+      seen.add(id)
+      for (const dir of Object.keys(dirs)) {
+        const {next} = slide(state,dir)
+        if (next.p !== state.p) queue.push([next,path+dir])
+      }
+    }
+    return null
+  }
+  return {side,tiles,letters,fragile,total,start,slide,goal,solve}
+}
+
+
+function voyage(level,rand,shuffle){
+ const side=level<3?4:level<7?5:level<13?6:7,
+  need=level===1?1:level<5?2:level<10?3:level<18?4:5,
+  thin=level<5?0:Math.min(4,Math.floor(level/4)),
+  brakes=level<3?0:level<8?1:2, portals=level>=9&&level%4!==0?2:0;
+ const length=Math.min(15,level+2),required=level===1?2:level<4?3:Math.min(12,4+Math.floor(level/2));
+ const rows=arr=>Array.from({length:side},(_,j)=>arr.slice(side*j,side*j+side).join(''));
+ let best=null,bestCost=0;
+ for(let i=0;i<39;i++){
+  const pool=shuffle(Array.from({length:side*side},(_,j)=>j),rand),a=pool.map(()=>'.');
+  a[pool.pop()]='S';
+  for(let [ch,m] of [['#',Math.floor(a.length*(.11+.087*rand()))],['*',brakes],['!',thin],['O',portals]])
+   for(let j=0;j<m;j++)a[pool.pop()]=ch;
+  const u=readBoard(rows(a));
+  let state=u.start,path='',visited=[],landing=-1,seen=new Set();
+  for(let j=0;j<length+12;j++){
+    const opts=shuffle(Object.keys(dirs),rand).map(dir=>({dir,...u.slide(state,dir)})).filter(r=>r.track.length);
+    if(!opts.length)break;
+    const c=opts.find(r=>!seen.has(r.next.p+','+r.next.holes))||opts[0];
+    seen.add(c.next.p+','+c.next.holes);
+    state=c.next;path+=c.dir;
+    for(const cell of c.track)if(a[cell]==='.'&&!visited.includes(cell))visited.push(cell);
+    if(a[state.p]==='.'&&path.length>=length&&visited.length>need){landing=state.p;break}
+  }
+  if(landing<0)continue;
+  a[landing]='E';let choice=shuffle(visited.filter(p=>p!==landing),rand);
+  for(let j=0;j<need;j++)a[choice[j]]='M';
+  const b=readBoard(rows(a)),solution=b.solve(b.start,path.length,2250);
+  if(!solution)continue;
+  const cost=solution.length;
+  if(!best||cost>bestCost){bestCost=cost;best={b,solution,fallback:false}}
+  if(cost>=required)break
+ }
+ if(best)return best;
+ const from=side===4?0:side===5?6:17;
+ const board=routes[from+Math.floor(rand()*(side===4?4:side===5?10:7))][1].split('/');
+ if(rand()<.5)board.reverse();if(rand()<.5)for(let i=0;i<board.length;i++)board[i]=board[i].split('').reverse().join('');
+ const b=readBoard(board),solution=b.solve(b.start,44);if(!solution)throw Error('missing ice path');
+ return {b,solution,fallback:true}
+}
+module.exports={dirs,names,readBoard,voyage,countBits};
+
+},
+"./relay":function(module,require){
+'use strict';
+// A relay remains a single trial across solved boards and retried boards.
+function relay(def){
+ const tools=def.items.map(v=>v[0]);
+ function create(s){
+  const {r,tx,I,o,grad,cloud,line,star,glint}=s.d;
+  let n=1,hp=3,streak=0,peak=0,bonus=0,misses=0,used=0,clean=0,board,seed=0,perks=[],
+    swap='',wait=0,reason='',last='',prompt=0,undo=0,ever=0;
+  const info={
+    get level(){return n},get seed(){return seed},get alive(){return !swap},
+    get streak(){return streak},get bonus(){return bonus},get retries(){return misses},markUsed(){used++},get hearts(){return hp},
+    get rand(){return rand},
+    earn(points){bonus+=points},
+    done(amount,extra=true){
+      if(swap)return;s.start();streak++;peak=Math.max(peak,streak);
+      const precise=!used&&!misses&&extra;
+      if(precise)clean++;
+      let award=Math.round(amount+bonus+(precise?8:0)+Math.min(16,2*streak));
+      if(!perks.length)perks=s.shuffle(tools.map((_,i)=>i),s.rand);
+      const id=perks.pop(),got=s.pick(tools[id]);if(!got)award+=5;
+      const heal=hp<3&&streak%4===0;if(heal)hp++;
+      s.add(award);s.progress(n);
+      s.award(0,n>=2);s.award(1,clean>=3);s.award(2,peak>=6);s.award(3,n>=14);
+      s.pulse(195,337,20);s.play('win');
+      last='第 '+n+' 关  +'+award;
+      reason=(got?def.items[id][1]+'入袋':'背包满  ·  加赠 5 分')+(heal?'  ·  恢复一心':precise?'  ·  巧解 +8':'');
+      swap='won';wait=1.01
+    },
+    lose(why){
+      if(swap||!s.active)return;
+      hp--;misses++;streak=0;s.play('down');
+      if(!hp){s.finish(why,summary());return}
+      swap='lost';reason='扣一颗心，重试同一关';last=why;wait=1.26
+    }
+  };
+  const summary=()=> (n-1)+' 关  ·  最长 '+peak+' 连胜  ·  巧解 '+clean+' 次';
+  let rand;
+  function begin(retry){
+    if(!retry){
+      // Do not feed adjacent states of the same generator back into another copy.
+      // Board N has an independent stream, including on a retry with a different inventory.
+      const a=(s.seed^Math.imul(n,0x9e3779b1))>>>0;
+      const b=Math.imul(a^(a>>>15),0x21f0aaad);
+      seed=(b^(b>>>16))>>>0;misses=0
+    }
+    rand=s.rng(seed);swap='';prompt=0;used=bonus=0;undo=1;ever=0;
+    board=def.board(s,info);
+  }
+  begin(false);
+  function input(k,x,y){if(swap)return;if(k==='down')prompt=0;board.input?.(k,x,y)}
+  function update(dt){
+    prompt=Math.max(0,prompt-dt);
+    if(swap){wait-=dt;if(wait<=0){let again=swap==='lost';if(!again)n++;begin(again)}return}
+    board.update?.(dt)
+  }
+  function draw(){
+    const [a,b,c]=def.sky;
+    r(0,0,390,780,0,grad(15,780,a,b,c));
+    if(board.background)board.background();
+    else for(let i=0;i<5;i++)cloud((s.t*11+139*i)%563-80,186+(i*103)%458,.6,'#fffbee80');
+    const layout=board.layout||'normal';
+    board.draw();
+    const count=board.status();
+    if(layout==='normal'){
+     s.stats([['第 '+n+' 关',count[0]],count[1],['分数',s.score]],113);
+     s.ribbon(count[2],195,174,349,I,'#fff8dd')
+    }
+    if(board.bar)board.bar({n,hp,score:s.score,streak,clean});
+    else{
+     r(14,637,362,54,18,'#fffbf0ea',I,1.8);
+     s.lives(67,664,hp,3,10);
+     if(board.undo)s.btn(178,663,116,35,undo?'撤回一次':'已撤回',undo&&!swap?()=>{
+       if(!board.undo())return s.tell('还不能撤回');
+       used++;undo--;s.play('tap')
+     }:null,'#fff0b5',14);
+     else tx(streak+' 连胜',171,663,15.4);
+     if(board.refuse)tx(board.refuse(),302,664,14,I,760,'center',123);
+     else s.btn(305,663,116,35,prompt?'确定扣心？':'重试 −1 心',swap?null:()=>{
+       if(!s.active)return s.tell('先试一试，重试会扣心');
+       if(prompt){prompt=0;info.lose('重新挑战')}else prompt=1.9
+     },prompt?'#ffaf94':'#ffe5d5',14)
+    }
+    s.pack(def.items.map(([key,label,desc],i)=>[key,label,()=>{
+      if(swap||board.busy?.()){s.tell('稍等一下再用');return false}
+      if(board.use(i)===false)return false;
+      used++
+    },board.active?.(i)??false,desc]));
+    if(swap){
+      const col=swap==='won'?'#fff2a8':'#ffdbd6';
+      r(49,332,292,97,24,I);r(49,327,292,97,24,col,I,2.3);
+      tx(last,195,359,24,I,900,'center',253);
+      tx(reason,195,395,15.8,I,780,'center',265)
+    }
+  }
+  return {draw,input,summary,update,key(k){if(!swap)board.key?.(k)},state:()=>({n,hp,streak,peak,misses,clean,undo,used,bonus,swap,seed,...board.state()})}
+ }
+ return {...def,tools,create,prizes:[[def.titles[0],'本局通过 2 关'],[def.titles[1],'本局累计巧解 3 次'],[def.titles[2],'本局连续过 6 关'],[def.titles[3],'本局通过 14 关']]}
+}
+module.exports={relay};
+
+}},seen={};function require(name){if(!seen[name]){const m=seen[name]={exports:{}};mods[name](m,require)}return seen[name].exports}
+const def=require('./floe');
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const trial=window.SnackTrial;
+const textSafety=()=>{try{const k='yeyou.4.tmp.'+def.id;localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch{return false}};
+const saved=textSafety();
+const synth=name=>{try{if(trial.audible()&&parent!==window&&typeof parent.nightInput==='function')parent.nightInput(window,'sfx',name)}catch{}};
+function fit(){
+ const size=canvas.getBoundingClientRect(),scale=Math.min(3,Math.max(1,devicePixelRatio||1));
+ canvas.width=Math.max(1,Math.round(size.width*scale));canvas.height=canvas.width*2;
+ ctx.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
+}
+fit();
+const game=require('./run').createRun(def,{trial,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
+ save:saved?(k,v)=>localStorage.setItem(k,v):null});
+let pointer=null,last=0;
+const scaled=e=>{
+ const rect=canvas.getBoundingClientRect();return [(e.clientX-rect.left)*390/rect.width,(e.clientY-rect.top)*780/rect.height]
+};
+const cancel=()=>{if(pointer!==null){pointer=null;game.input('cancel',0,0)}};
+canvas.addEventListener('pointerdown',e=>{
+ if(pointer!==null||e.button!==0||document.hidden)return;
+ e.preventDefault();pointer=e.pointerId;
+ try{canvas.setPointerCapture(pointer)}catch{}
+ game.input('down',...scaled(e))
+});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer)game.input('move',...scaled(e))});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===pointer){pointer=null;game.input('up',...scaled(e))}});
+for(const k of ['pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{if(e.pointerId===pointer)cancel()});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Escape'].includes(e.key)){
+  e.preventDefault();game.key(e.key)
+ }
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancel();if(game.state().active)game.pause()}last=0
+});
+window.addEventListener('pagehide',()=>{cancel();last=0});
+addEventListener('resize',()=>{fit();game.draw();last=0});
+function paint(time){
+ if(!document.hidden){const dt=last?Math.min(.067,Math.max(0,(time-last)*.001)):0;last=time;
+  const steps=Math.max(1,Math.ceil(dt*60));for(let k=0;k<steps;k++)game.update(dt/steps);game.draw()}
+ requestAnimationFrame(paint)
+}
+game.draw();trial.loaded?.();requestAnimationFrame(paint);
+
+})();</script></body></html>

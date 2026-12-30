@@ -1,0 +1,2354 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>饭团请出列 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#52312666,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="饭团请出列。点一个餐点，沿箭头出列，不能穿人。相同三份消除。特餐多得 6 分。绿色牌子转向，凑一组解一层锁。后面只剩四格，记得留住加盘道具。过关送道具，不用道具和撤回可得巧解。盘满或无路扣心，用完三心才结算。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+(()=>{
+  'use strict';
+  const send=(type,arg)=>{
+    if(parent===window)return;
+    try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
+  };
+  let last='',started=false,ended=false,again=false;
+  const wire=window.SnackTrial={
+    prepare(level,continued,numbered=true){
+      if(started&&!ended)send('leave');
+      again=started&&ended&&(!numbered||String(level)===last)&&!continued;
+      last=String(level);started=false;ended=false;
+      send('ready')
+    },
+    play(){if(!started&&!ended){started=true;send('play',again)}},
+    pause(v){send('pause',!!v)},
+    finish(){if(started&&!ended){ended=true;send('finish')}},
+    leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    home(){send('home')},
+    audible(){return send('audio')!==false}
+  };
+  for(const kind of ['keydown','pointerdown','pointermove','pointerup']){
+    addEventListener(kind,e=>{if(kind!=='pointermove'||e.buttons||e.pointerType==='touch')send('input')},{capture:true,passive:true})
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send('hidden')});
+  if(parent===window){
+    const id="rice";
+    if(id)location.replace('../#'+id)
+  }else wire.loaded=()=>send('loaded');
+})();
+
+(()=>{'use strict';const mods={"./run":function(module,require){
+'use strict';
+const {pencil,clamp,rng,shuffle}=require('./draw');
+const paint=require('./paint');
+const themes=[
+ ['#ffdc73','#e49b35','#fff7ac'],['#62dfc4','#177c83','#cef9d5'],
+ ['#ff8fb3','#9d497b','#ffded5'],['#a897ff','#5b46c1','#e5defe'],['#ffbf52','#b35230','#ffed90']
+];
+function emblem(d,x,y,k,i,locked=false) {
+ const {at,end,path,glint,o,r,I,line,star,heart}=d,[a,b,c]=locked?['#d3c9c2','#998885','#fffbed']:themes[i+1];
+ at(x,y,k);path([-14,6,-19,29,-7,25,0,32,7,25,19,29,14,6],b,I,2);
+ o(0,2,21,b,I,2.1);o(0,0,20,a,I,2);o(0,0,15.5,b,c,2);
+ if(locked){o(0,-3,5,null,c,2.8);r(-7,-2,14,12,3,c);o(0,3,1.7,b)}
+ else if(i===0)path([-9,8,'Q',-14,-6,10,-10,'Q',14,10,-9,8],c),line([-9,8,4,-4],a,2.5);
+ else if(i===1)heart(0,1,9,c,c,1.5);
+ else if(i===2){path([-11,0,0,-13,11,0,0,13],a,c,1.7);glint(0,0,8,c)}
+ else{path([-11,5,-12,-7,-5,-2,0,-11,5,-2,12,-7,10,6],c);r(-10,7,20,3,1,c)}
+ if(!locked)glint(-14,-14,4.7,'#fff');end()
+}
+function createRun(def,io){
+ const {id,ink,accent,prizes}=def,c=io.ctx,d=pencil(c,ink);
+ const {I,tx,r,e,o,grad,rectBtn,star,heart,at,end,line,path,glint}=d;
+ const key='yeyou.4.save.run.'+id, ivory='#fff9e9';
+ let book={best:0,mask:0,skin:0,depth:0},savable=!!io.save;
+ try{
+   const raw=JSON.parse(io.load(key)||'{}');
+   for(let k in book)if(Number.isSafeInteger(raw[k])&&raw[k]>=0)book[k]=raw[k];
+   book.mask&=15;if(book.skin>4||!(book.mask&(1<<(book.skin-1))))book.skin=0
+ }catch{}
+ const storage=book.bag={};
+ try{const b=JSON.parse(io.load(key)||'{}').bag;
+   for(let k of (def.tools||[]))storage[k]=Number.isInteger(b?.[k])?clamp(b[k],0,3):0
+ }catch{for(let k of (def.tools||[]))storage[k]=0}
+ function count(item){return storage[item]||0}
+ function pick(item,n=1){
+    if(!Object.prototype.hasOwnProperty.call(storage,item))throw Error('未配置道具 '+item);
+    if(count(item)>=3)return false;
+    storage[item]=Math.min(3,count(item)+n);save();return true
+ }
+ function spend(item){
+    if(!count(item))return false;
+    storage[item]--;save();return true
+ }
+ function pack(rows,y=728){
+   const w=354/rows.length;
+   rows.forEach(([key,label,fn,active,desc],i)=>{
+     const x=195+(i-(rows.length-1)/2)*w,qty=count(key),hi=!!active;
+     const bg=hi?'#9ff9ea':qty?'#ffdd72':'#f9f2dc';
+     rectBtn(x,y,w-7,40,bg,hi?'#468d90':'#b39866',I,13,1.7);
+     const status=hi?(typeof active==='string'?active:'已开'):'×'+qty;
+     tx(label+' '+status,x,y+.5,15.1,hi||qty?I:'#75675a',800,'center',w-16);
+     target(x,y,w-2,48,label,()=>{
+       if(active)return s.tell(desc||label+'正在生效');
+       if(!count(key))return s.tell('还没捡到'+label+' · '+desc,1.45);
+       if(!s.active&&!def.useBeforeStart)return s.tell('出发后点一下使用 · '+desc,1.25);
+       if(fn()===false)return;
+       spend(key);play('spark');pulse(x,y-18,9)
+     })
+   })
+ }
+ function save(){try{if(io.save)io.save(key,JSON.stringify(book))}catch{savable=false}}
+ let scene,mode='',back='',buttons=[],held,delay=0,alive=false,score=0,depth=0,stamp=0,age=0,
+ clock=0,localBest=0,bursts=[],message='',toast=0,flag='',flagTimer=0,gained=[],title='',detail='',banner='',fresh=0;
+ const play=snd=>{if(io.sound)io.sound(snd)};
+ const pulse=(x,y,num=10,palette=[themes[book.skin][0],themes[book.skin][2],'#fff173','#ffffff'])=>{
+   for(let j=0;j<num;j++){
+     const a=j*2.3999,s=38+Math.random()*124;
+     bursts.push({x,y,t:0,vx:Math.sin(a)*s,vy:Math.cos(a)*s-45,r:2+j%4,c:palette[j%palette.length]})
+   }
+   if(bursts.length>128)bursts.splice(0,bursts.length-128)
+ };
+ function award(i,yes=true){
+   if(!yes||!alive||book.mask & 1<<i)return;
+   book.mask|=1<<i;gained.push(i);
+   if(!book.skin||book.skin===i)book.skin=i+1;
+   save(); flag='获得 · '+prizes[i][0];flagTimer=1.9;play('spark');pulse(195,101,16)
+ }
+ function start(){
+    if(!alive&&!mode){alive=true;io.trial.play()}
+ }
+ function cancel(){if(held==='board'&&scene&&scene.input)scene.input('cancel',0,0);held=null}
+ function change(m){
+    cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
+ }
+ function begin(){
+   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
+   bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
+   io.trial.prepare('long',false,false);
+   s.rand=rng(stamp);s.seed=stamp;scene=def.create(s);
+ }
+ function finish(t='本局结算',explain=''){
+    if(mode==='end'||!alive)return;
+    title=t;detail=explain||scene.summary();alive=false;
+    book.best=Math.max(score,book.best);book.depth=Math.max(book.depth,depth);save();
+    io.trial.finish();change('end');play(score>localBest?'win':'lose')
+ }
+ function target(x,y,w,h,label,fn,down=false){
+   buttons.push({x,y,w,h,fn,label,down})
+ }
+ function btn(x,y,w,h,label,fn,col='#ffe074',size=17,instant=false){
+    const fill=fn?col:'#e7ded3';
+    rectBtn(x,y,w,h,fill,fn?I:'#ae9e94',I,Math.min(16,.4*h),1.9);
+    tx(label,x,y+1,size,fn?I:'#917976',850,'center',w-10);
+    target(x,y,w+3,h+7,label,fn||(()=>{}),instant)
+ }
+ function stats(items,y=113,fill=ivory){
+   r(17,y-33,356,66,21,fill,I,2.1);
+   for(let j=0;j<items.length;j++){
+     const dx=356/items.length,x=17+(j+.5)*dx,[k,v,col]=items[j];
+     if(j)line([x-dx/2,y-18,x-dx/2,y+18],I+'36',1.35);
+     tx(k,x,y-13,13.6,I,690,'center',dx-9);
+     tx(v,x,y+11,21,col||I,880,'center',dx-9)
+   }
+ }
+ function ribbon(caption,x=195,y=175,w=348,color=I,fg=ivory){
+    r(x-w/2,y-17,w,34,17,color);tx(caption,x,y,15.4,fg,770,'center',w-17)
+ }
+ function lives(x,y,count,max=3,size=10){
+    for(let j=0;j<max;j++)heart(x+(j-(max-1)/2)*(2*size+6),y,size,j<count?'#ff6974':'#c8bec0',I,1.6)
+ }
+ const s={
+  count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
+  add(n){score+=Math.max(0,Math.round(n));if(score>book.best){book.best=score;save()}},
+  progress(n){depth=n;if(depth>book.depth){book.depth=n;save()}},
+  tell(m,t=1.35){message=m;toast=t},
+  get active(){return alive},get score(){return score},get age(){return age},get t(){return clock},
+  get style(){return themes[book.skin]},get skin(){return book.skin}
+ };
+ function menu(m){back=mode;change(m)}
+ function dismiss(){change(back);back=''}
+ function pause(){if(mode==='')change('pause')}
+ function top(){
+   const hue=themes[book.skin][0];
+   r(13,12,246,48,22,ivory,I,2.2);
+   emblem(d,40,32,.69,Math.max(0,book.skin-1),!book.mask);
+   tx('奖品 '+prizes.filter((p,i)=>book.mask&1<<i).length+'/4',63,36,16.4,I,840,'left',84);
+   r(145,18,107,36,17,book.skin?hue:accent);
+   tx(book.skin?prizes[book.skin-1][0]:'无尽挑战',198.5,36,15,I,840,'center',96);
+   target(135,35,254,58,'奖品',()=>menu('prize'));
+   for(const j of [0,1]){
+     const x=294+j*57;
+     o(x,35,23,ivory,I,2.1);
+     if(j){r(x-8,26,6,18,2,I);r(x+2,26,6,18,2,I)}else tx('?',x,36,25,I,900);
+     target(x,35,54,56,j?'暂停':'玩法',j?pause:()=>menu('help'))
+   }
+   if(flagTimer>0){r(13,12,246,48,21,'#ffdd78',I,2.1);emblem(d,42,33,.68,gained[gained.length-1]);tx(flag,153,36,16,I,900,'center',181)}
+ }
+ function screen(){
+  buttons=[];r(0,0,390,780,0,'#1211289c');
+  const sheet=(name,y,h)=>{
+    r(23,y+6,344,h,31,I);r(23,y,344,h,31,ivory,I,2.6);
+    r(106,y-14,178,31,15,accent,I,2.2);tx(def.title+'  ·  无尽',195,y+2,14.3,I,820,'center',164);
+    tx(name,195,y+56,26,I,900,'center',303)
+  };
+  if(mode==='pause'){
+   sheet('休息一下',185,411);
+   tx('本局 '+score+' 分   ·   最高 '+book.best+' 分',195,286,16);
+   btn(195,345,274,52,'继续游戏',()=>change(''),accent,19);
+   btn(122,414,129,46,'奖品册',()=>menu('prize'),ivory);
+   btn(268,414,129,46,'玩法',()=>menu('help'),ivory);
+   btn(195,480,274,46,alive?'结算本局':'重新开始',alive?()=>finish():begin,'#ffdd80');
+   btn(195,545,274,44,'返回大厅',io.trial.home,ivory)
+  }else if(mode==='help'){
+   sheet('怎么玩',135,503);
+   def.help.forEach((row,i)=>{
+     const y=255+i*54;o(59,y,13,accent,I,1.7);tx(i+1,59,y+1,14.4);
+     tx(row,83,y,16,I,680,'left',261)
+   });
+   btn(195,585,274,53,'知道了',dismiss,accent);
+  }else if(mode==='prize'){
+    sheet('我的奖品',112,556);
+    tx('达成条件自动领取，点选可以佩戴',195,206,15,I,690);
+    for(const [i,[name,hint]] of prizes.entries()){
+      const y=269+i*75,owned=book.mask&1<<i,selected=i+1===book.skin;
+      r(43,y-32,304,64,15,selected?themes[i+1][2]:owned?'#fff0ce':'#eae5db',selected?I:'#cabda9',1.6);
+      emblem(d,76,y-3,.9,i,!owned);tx(name,110,y-10,17,I,880,'left',148);
+      tx(selected?'佩戴中':owned?'佩戴':'待解锁',332,y-10,14,owned?I:'#806f5e',740,'right',72);
+      tx(hint,110,y+13,13.9,owned?I:'#6e615a',650,'left',221);
+      target(195,y,302,66,name,()=>{if(owned){book.skin=selected?0:i+1;save();play('coin')}})
+    }
+    tx(!savable?'本次会话有效':def.cosmetic||'佩戴可改变徽章和庆祝特效，记录留在本机',195,555,14,I,680,'center',304);
+    btn(195,610,273,48,'返回',dismiss,accent)
+  }else if(mode==='end'){
+    sheet(title,147,491);
+    tx(score+' 分',195,267,39,I,900,'center',305);
+    tx((score>localBest?'刷新纪录  ·  ':'')+'本机最高 '+book.best+' 分',195,313,16,I);
+    tx(detail,195,349,15.5,I,680,'center',308);
+    const items=gained.length?gained:prizes.map((_,i)=>i).filter(i=>book.mask&1<<i);
+    if(items.length)items.forEach((n,i)=>emblem(d,195+(i-(items.length-1)/2)*59,403,.87,n));
+    else tx('打开奖品册，看看下一个目标',195,405,15,I);
+    btn(195,480,279,52,'再来一局',begin,accent,20);
+    btn(120,549,129,45,gained.length?'新奖品 '+gained.length:'奖品册',()=>menu('prize'),'#ffda76');
+    btn(269,549,129,45,'回大厅',io.trial.home,ivory);
+    tx(savable?'奖品和最高分保存在这个浏览器':'浏览器未开放本机存储',195,606,13.7,I,640)
+  }
+ }
+ function update(dt){
+    delay=Math.max(0,delay-dt);
+    if(mode)return;
+    clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
+    if(scene.update)scene.update(dt);
+    for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
+    bursts=bursts.filter(p=>p.t<.6)
+ }
+ function draw(){
+   buttons=[];c.save();c.lineJoin=c.lineCap='round';c.save();
+   scene.draw();c.restore();
+   for(const p of bursts){c.globalAlpha=1-p.t/.6;glint(p.x,p.y,p.r,p.c)}c.globalAlpha=1;
+   top();if(toast>0)ribbon(message,195,173,342);
+   if(mode)screen();c.restore()
+ }
+ const inside=(b,x,y)=>Math.abs(x-b.x)<=b.w*.5&&Math.abs(y-b.y)<=b.h*.5;
+ function input(type,x,y){
+   if(type==='cancel'){cancel();return}
+   if(type==='down'){
+     if(held||delay>0)return;
+     const b=buttons.slice().reverse().find(b=>inside(b,x,y));
+     if(b){held=b;if(b.down)b.fn();return}
+     if(mode||y<=66||x<0||x>390||y>780)return;
+     held='board';if(scene.input)scene.input(type,x,y)
+   }else if(held==='board'){
+     if(type==='up')held=null;
+     if(!mode&&scene.input)scene.input(type,x,y)
+   }else if(type==='up'&&held){
+     const b=held;held=null;
+     if(!b.down&&inside(b,x,y)){play('tap');b.fn()}
+   }
+ }
+ begin();
+ return {input,update,draw,pause,key(k){if(k==='Escape'){if(!mode)pause();else if(mode==='pause')change('');else if(mode==='help'||mode==='prize')dismiss()}else if(!mode&&scene.key)scene.key(k)},
+ state(){return {id,mode,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
+}
+module.exports={createRun,emblem};
+
+
+},
+"./draw":function(module,require){
+'use strict';
+// Shared vector drawing. Each game uses its own palette and original shapes.
+const tau = Math.PI * 2,
+  sin = Math.sin,
+  cos = Math.cos;
+const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+function rng(seed) {
+  let t = seed | 0;
+  return () => {
+    t = (Math.imul(1664525, t) + 1013904223) >>> 0;
+    return t / 4294967296;
+  };
+}
+function shuffle(a, r = Math.random) {
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pencil(c, I = '#422a2b') {
+  function style(fill, stroke, w = 2) {
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.stroke();
+    }
+  }
+  function r(x, y, w, h, k, f, b, t) {
+    k = Math.min(Math.abs(w) / 2, Math.abs(h) / 2, k);
+    c.beginPath();
+    c.moveTo(x + k, y);
+    c.lineTo(x + w - k, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + k);
+    c.lineTo(x + w, y + h - k);
+    c.quadraticCurveTo(x + w, y + h, x + w - k, y + h);
+    c.lineTo(x + k, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - k);
+    c.lineTo(x, y + k);
+    c.quadraticCurveTo(x, y, x + k, y);
+    c.closePath();
+    style(f, b, t);
+  }
+  function e(x, y, w, h, f, b, t) {
+    if (w <= 0 || h <= 0) return;
+    c.beginPath();
+    c.save();
+    c.translate(x, y);
+    c.scale(w, h);
+    c.arc(0, 0, 1, 0, tau);
+    c.restore();
+    style(f, b, t);
+  }
+  function o(x, y, k, f, b, t) {
+    if (k <= 0) return;
+    c.beginPath();
+    c.arc(x, y, k, 0, tau);
+    style(f, b, t);
+  }
+  function arc(x, y, k, s, h, b, t) {
+    c.beginPath();
+    c.arc(x, y, k, s, h);
+    style(null, b, t);
+  }
+  function path(a, f, b, t, close = true) {
+    c.beginPath();
+    c.moveTo(a[0], a[1]);
+    for (let i = 2; i < a.length;) {
+      let v = a[i++];
+      if (v === 'Q') {
+        c.quadraticCurveTo(a[i++], a[i++], a[i++], a[i++]);
+      } else if (v === 'B') {
+        c.bezierCurveTo(a[i++], a[i++], a[i++], a[i++], a[i++], a[i++]);
+      } else c.lineTo(v, a[i++]);
+    }
+    if (close) c.closePath();
+    style(f, b, t);
+  }
+  function line(a, col = I, t = 2) {
+    path(a, null, col, t, false);
+  }
+  function at(x, y, k = 1, ang = 0, ys = k) {
+    c.save();
+    c.translate(x, y);
+    if (ang) c.rotate(ang);
+    c.scale(k, ys);
+  }
+  function end() {
+    c.restore();
+  }
+  function fade(v) {
+    c.globalAlpha = clamp(v, 0, 1);
+  }
+  function grad(y, z, ...s) {
+    let g = c.createLinearGradient(0, y, 0, z);
+    s.forEach((col, i) => g.addColorStop(i / (s.length - 1), col));
+    return g;
+  }
+  function tx(a, x, y, n, b = I, w = 800, al = 'center', max = 360, stroke = null, t = 3) {
+    c.font = w + ' ' + n + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    c.textBaseline = 'middle';
+    c.textAlign = al;
+    if (stroke) {
+      c.lineWidth = t;
+      c.strokeStyle = stroke;
+      c.strokeText(String(a), x, y, max);
+    }
+    c.fillStyle = b;
+    c.fillText(String(a), x, y, max);
+  }
+  function rectBtn(x, y, w, h, f, shade, b = I, k = 16, t = 2.3) {
+    r(x - w / 2, y - h / 2 + 4, w, h, k, shade, b, t);
+    r(x - w / 2, y - h / 2, w, h, k, f, b, t);
+    r(x - w / 2 + 4, y - h / 2 + 3, w - 8, h - 9, k - 3, null, 'rgba(255,255,255,.4)', 1.6);
+  }
+  function glint(x, y, k, f = '#fff6c4') {
+    path(
+      [
+        x,
+        y - k,
+        x + k * 0.29,
+        y - k * 0.28,
+        x + k * 0.87,
+        y,
+        x + k * 0.25,
+        y + k * 0.25,
+        x,
+        y + k,
+        x - k * 0.25,
+        y + k * 0.28,
+        x - k * 0.87,
+        y,
+        x - k * 0.26,
+        y - k * 0.28,
+      ],
+      f
+    );
+  }
+  function star(x, y, k, f = '#ffcf4e', b = I, t = 2, angle = 0) {
+    let v = [];
+    for (let i = 0; i < 10; i++) {
+      let a = (i * Math.PI) / 5 + angle - Math.PI / 2,
+        z = i % 2 ? k * 0.57 : k;
+      v.push(x + z * cos(a), y + z * sin(a));
+    }
+    path(v, f, b, t);
+  }
+  function heart(x, y, k, f = '#ff6969', b = I, t = 2) {
+    at(x, y, k / 12);
+    path([0, 10, -10, 1, 'B', -19, -8, -6, -17, 0, -7, 'B', 6, -17, 19, -8, 10, 1, 0, 10], f, b, t);
+    e(-5, -5, 2.6, 1.5, '#fff4e6');
+    end();
+  }
+  function cloud(x, y, k = 1, col = '#fff8ed') {
+    at(x, y, k);
+    path(
+      [
+        -48,
+        0,
+        'Q',
+        -47,
+        -16,
+        -30,
+        -16,
+        'Q',
+        -20,
+        -45,
+        4,
+        -34,
+        'Q',
+        16,
+        -28,
+        16,
+        -18,
+        'Q',
+        36,
+        -25,
+        41,
+        -6,
+        'Q',
+        52,
+        -5,
+        53,
+        1,
+        'Q',
+        17,
+        5,
+        -48,
+        0,
+      ],
+      col
+    );
+    end();
+  }
+  function cat(x, y, k = 1, mood = 'smile', a = 0, col = '#fff5df') {
+    at(x, y, k, a);
+    const h = '#633832',
+      f = '#ec9044';
+    path(
+      [
+        -40,
+        -10,
+        -39,
+        -43,
+        'Q',
+        -38,
+        -50,
+        -32,
+        -46,
+        -13,
+        -32,
+        'Q',
+        0,
+        -36,
+        14,
+        -32,
+        34,
+        -46,
+        'Q',
+        40,
+        -49,
+        40,
+        -40,
+        41,
+        -9,
+        'B',
+        61,
+        37,
+        -60,
+        40,
+        -40,
+        -10,
+      ],
+      col,
+      h,
+      3.4
+    );
+    path([-38, -14, -36, -43, -15, -30, 'Q', -17, -17, -38, -14], f);
+    path([-33, -24, -34, -37, -23, -29], '#ffb5a0');
+    path([18, -30, 36, -43, 38, -18, 'Q', 25, -20, 18, -30], '#6d4b3d');
+    path([27, -28, 35, -37, 35, -24], '#ffa18d');
+    for (let s of [-1, 1]) {
+      if (mood === 'yay') line([s * 22, -4, 'Q', s * 16, -12, s * 11, -4], h, 3.3);
+      else {
+        e(s * 16, -5, 3.6, 5.2, h);
+        o(s * 16 - 1, -7, 1.25, '#fff');
+      }
+      e(25 * s, 6, 7, 3.6, '#ffb499');
+      line([s * 33, 1, 49 * s, -1], h, 2);
+      line([34 * s, 7, 47 * s, 12], h, 1.9);
+    }
+    path([-3, 0, 3, 0, 0, 3], '#ed9382', h, 1.4);
+    if (mood === 'oops') e(0, 8, 3, 3.6, h);
+    else {
+      if (mood === 'yay') path([-6, 6, 'Q', 0, 21, 6, 6], '#f89576', h, 1.8);
+      line([-8, 4, 'Q', -5, 9, 0, 4, 'Q', 4, 9, 8, 4], h, 2.25);
+    }
+    end();
+  }
+  function face(x, y, k = 1, ink = I) {
+    at(x, y, k);
+    o(-6, 0, 1.8, ink);
+    o(6, 0, 1.8, ink);
+    line([-2, 3, 'Q', 0, 6, 2, 3], ink, 1.5);
+    end();
+  }
+  function ripple(x, y, k, col) {
+    e(x, y, k, k * 0.25, null, col, 2);
+    e(x, y, k * 0.73, k * 0.14, null, col, 1.2);
+  }
+  return {
+    c,
+    I,
+    r,
+    e,
+    o,
+    arc,
+    path,
+    line,
+    at,
+    end,
+    tx,
+    fade,
+    grad,
+    rectBtn,
+    glint,
+    star,
+    heart,
+    cloud,
+    cat,
+    face,
+    ripple,
+    rng,
+    shuffle,
+    clamp,
+    sin,
+    cos,
+    tau,
+  };
+}
+module.exports = { pencil, rng, shuffle, clamp };
+
+},
+"./paint":function(module,require){
+'use strict';
+function inkFor(c) {
+  function paint(fill, stroke, width) {
+    if (fill) { c.fillStyle=fill; c.fill() }
+    if (stroke) { c.strokeStyle=stroke; c.lineWidth=width||2; c.stroke() }
+  }
+  function box(x,y,w,h,r,fill,stroke,width) {
+    r=Math.min(r,w/2,h/2)
+    c.beginPath(); c.moveTo(x+r,y)
+    c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r)
+    c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h)
+    c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r)
+    c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y)
+    c.closePath(); paint(fill,stroke,width)
+  }
+  function dot(x,y,r,fill,stroke,width) {
+    c.beginPath(); c.arc(x,y,r,0,2*Math.PI); paint(fill,stroke,width)
+  }
+  function oval(x,y,rx,ry,fill,stroke,width) {
+    c.save(); c.translate(x,y); c.scale(rx,ry); c.beginPath(); c.arc(0,0,1,0,Math.PI*2); c.restore(); paint(fill,stroke,width)
+  }
+  function path(pts,fill,stroke,width,closed=true) {
+    c.beginPath(); pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+    if(closed)c.closePath(); paint(fill,stroke,width)
+  }
+  function line(x,y,x2,y2,color,width=2) {path([[x,y],[x2,y2]],null,color,width,false)}
+  function text(str,x,y,size,color,weight=700,align='center',maxWidth) {
+    c.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+    c.textBaseline='middle'; c.textAlign=align; c.fillStyle=color
+    if(maxWidth && c.measureText(String(str)).width>maxWidth){
+      c.save(); c.translate(x,y); c.scale(maxWidth/c.measureText(String(str)).width,1); c.fillText(String(str),0,0); c.restore()
+    }else c.fillText(String(str),x,y)
+  }
+  return {box,dot,oval,path,line,text}
+}
+module.exports=inkFor
+
+},
+"./rice":function(module,require){
+'use strict';
+const {relay}=require('./relay'),{ABC,FOODS,decode,options,served,clear,exists,locked,state,play,find}=require('./dish');
+const menus=require('./menus'),tools=require('./cook');
+const pools=[[],[],[],[],[],[],[],[]];
+menus.forEach((m,i)=>{
+ const size=m[2].replace(/[.0-3]/g,'').length;
+ const group=m[5]===4?7:size===9?0:size===15?1:size<=18?2:size<=24?3:size<=27?4:size<=30?5:6;
+ pools[group].push(i)
+});
+function remix(data,flat,map){
+ const [w,h,t,proof,seals=[],cap=5]=data;
+ const spin=flat%4,mirror=flat>=4,width=spin%2?h:w,height=spin%2?w:h;
+ const out=Array(t.length).fill('.');
+ function cell(id){
+   let x=id%w,y=id/w|0,W=w,H=h;
+   if(mirror)x=w-1-x;
+   for(let i=0;i<spin;i++)[x,y,W,H]=[H-1-y,x,H,W];
+   return y*width+x
+ }
+ function direction(d){return (spin+(mirror?4-d:d))%4}
+ for(let i=0;i<t.length;i++){
+   const letter=t[i],k=ABC.indexOf(letter);
+   out[cell(i)]=letter==='.'?'.':k<0?String(direction(+letter)):ABC[4*map[k>>2]+direction(k%4)];
+ }
+ const l=decode([width,height,out.join(''),[...proof].map(i=>ABC[cell(ABC.indexOf(i))]).join(''),seals.map(([id,v])=>[cell(id),v]),cap]);
+ return l
+}
+function puzzle(n,rand,shuffle){
+ const k=n<=2?n-1:n<=4?2:n<=6?3:n<=8?4:n<=11?5:n<=14?6:n%3===1?6:7;
+ const pool=pools[k],id=pool[Math.floor(rand()*pool.length)],map=shuffle([0,1,2,3,4,5,6,7],rand);
+ const first=menus[id][2].split('').find(ch=>ABC.includes(ch));const idx=ABC.indexOf(first)>>2,where=map.indexOf(0);[map[idx],map[where]]=[map[where],map[idx]];
+ const tile=Math.floor(rand()*8);
+ const l=remix(menus[id],tile,map);
+ const types=shuffle(Array.from(new Set(l.items.map(b=>b.food))),rand);
+ const test=state(l);
+ for(let q of l.sol)if(!play(l,test,q))throw Error('invalid dish route '+id);
+ if(test.mask||test.tray.length)throw Error('dish left');
+ return {id,l,k,favorite:types[Math.floor(rand()*types.length)],tile}
+}
+function board(s,h){
+ const {l,id,k,favorite,tile}=puzzle(h.level,h.rand,s.shuffle);
+ const kitchen=tools(s.c),{r,o,tx,I,at,end,line,glint,e,star,grad,path}=s.d;
+ const dim=Math.min(346/l.w,338/l.h,91),coord=(x,y)=>[195+(x-(l.w-1)/2)*dim,370+(y-(l.h-1)/2)*dim];
+ const pos=i=>coord(i%l.w,i/l.w|0);
+ const width=dim*l.w,height=dim*l.h;
+ let now=state(l),prior=[],hot=-1,bad=-1,remaining=0,boost=0,extra=false,mode='',pause=0,alive=0,
+  flight=null,liked=0,chain=0,reward=0,special=favorite;
+ function slots(i){return [195+(i-(now.cap-1)*.5)*50,590]}
+ const stuck=()=>now.tray.length>=now.cap||!options(l,now.mask,served(now)).length;
+ function choose(i){
+   if(!h.alive||flight)return;
+   const piece=l.map[i];
+   if(!piece||!exists(now.mask,i))return;
+   if(locked(now,piece)){s.tell('再凑 '+locked(now,piece)+' 组，解开封条');bad=i;remaining=.4;return}
+   if(!clear(now.mask,piece)){bad=i;remaining=.47;s.tell('箭头前还有餐点挡路',.75);return}
+   s.start();
+   const save={now:{...now,moves:now.moves.slice()},liked,chain,reward,special};
+   const before=served(now);
+   if(!play(l,now,i))return;
+   prior.push(save);hot=-1;s.play('tap');
+   const plate=piece.food,match=served(now)>before;
+   if(match){
+     chain++;const bonus=plate===special?6:0;
+     if(bonus){
+       liked++;const remain=l.items.filter(b=>exists(now.mask,b.id));
+       if(remain.length)special=remain[(piece.id+now.moves.length)%remain.length].food
+     }
+     const plus=3+bonus+(chain>1?chain:0);reward+=plus;
+     s.tell(FOODS[plate]+(bonus?' · 特餐':' · 三份出列')+'  +'+plus,.8);
+     s.pulse(195,592,14);s.play('coin')
+   }else chain=0;
+   const dest=slots(match?Math.floor(now.cap/2):now.tray.indexOf(plate));
+   let track=[pos(i),...piece.path.map(([x,y])=>coord(x,y)).map(([x,y])=>[s.clamp(x,23,367),s.clamp(y,215,534)]),dest];
+   flight={track,t:0,plate};
+ }
+ function update(dt){
+   remaining-=dt;boost-=dt;
+   if(!flight)return;
+   flight.t+=dt;
+   if(flight.t<.235)return;
+   flight=null;
+   if(!now.mask){h.done(l.items.length+reward,liked>=1);return}
+   if(stuck())h.lose(now.tray.length>=now.cap?'餐盘满了':'出路被锁住了')
+ }
+ function input(t,x,y){
+   if(t!=='down'||Math.abs(x-195)>=width/2||Math.abs(y-370)>=height/2)return;
+   choose(Math.floor((x-195+width/2)/dim)+Math.floor((y-370+height/2)/dim)*l.w)
+ }
+ function back(q=1){
+   if(flight||!prior.length||!h.alive)return false;
+   let prev=prior.splice(Math.max(0,prior.length-q))[0];
+   ({now,liked,chain,reward,special}=prev);now.cap=l.capacity+(extra?1:0);hot=-1;return true
+ }
+ function use(i){
+   if(!i){
+     let moves=now.moves.every((i,k)=>i===l.sol[k])?l.sol.slice(now.moves.length):find(l,now,4000);
+     if(!moves?.length){s.tell('没有找到可靠的一步，可撤回或加盘');return false}
+     hot=moves[0];boost=6;s.tell('点亮了下一份 '+FOODS[l.map[hot].food]);return
+   }
+   if(i===1){
+     if(!back(3)){s.tell('还没有走过的步骤');return false}
+     s.tell('已回到前三步内');return
+   }
+   extra=true;now.cap++;s.tell('这一关多一格餐盘')
+ }
+ function draw(){
+   const t=s.t,w=dim-4;
+   const bx=195-width/2,by=370-height/2;
+   r(bx-6,by-4,width+12,height+14,16,'#a46038',I,2);
+   r(bx-6,by-8,width+12,height+14,16,grad(by,by+height,'#fbd69a','#d79a63'),I,2);
+   for(let i=0;i<l.w*l.h;i++){
+     const [u,v]=pos(i);
+     r(u-w/2,v-w/2,w,w,10,'#c785535b');
+     if(l.signs[i]!=null){r(u-w*.36,v-w*.36,w*.72,w*.72,10,'#6acfb3',I,1.6);kitchen.arrow(u,v,l.signs[i],w*.218,'#155e5c','#f4fff2')}
+   }
+   for(let p of l.items){
+    if(!exists(now.mask,p.id))continue;
+    let [u,v]=pos(p.id),lock=locked(now,p),lit=boost>0&&hot===p.id,shake=remaining>0&&bad===p.id?Math.sin(remaining*57)*3:0;
+    at(u+shake,v,1);
+    r(-w/2,-w/2+2,w,w,10,'#ac754c',I,1.7);
+    r(-w/2,-w/2,w,w,10,lit?'#afefbf':lock?'#e5c1ac':'#fff5d8',lit?'#166e49':I,lit?3.2:1.6);
+    kitchen.food(p.food,-w*.05,w*.045,w/84);
+    o(w*.269,-w*.285,w*.192,lit?'#72efaa':'#fff',I,1.6);
+    kitchen.arrow(w*.269,-w*.285,p.dir,w*.122,I);
+    if(lit)glint(-w*.35,-w*.35,9+2*Math.sin(7*t),'#fff56c');
+    if(lock){
+     r(-w*.49,w*.01,w*.98,w*.41,8,'#a74348',I,1.5);tx('锁 '+lock,0,w*.21,Math.min(17,dim*.246),'#fff8ce',840,'center',w-4)
+    }
+    end()
+   }
+   r(20,557,350,66,17,'#ad6846',I,2);
+   for(let i=0;i<now.cap;i++){
+     let [x,y]=slots(i);
+     r(x-22,y-23,44,46,10,i>=l.capacity?'#99f8d7':'#ffe6b9',I,1.7);
+     if(i<now.tray.length)kitchen.food(now.tray[i],x,y,.61)
+   }
+   if(flight){
+     let {track,plate}=flight,f=(track.length-1)*flight.t/.235,i=Math.floor(f),a=track[i],b=track[i+1],v=f-i;
+     let x=a[0]+(b[0]-a[0])*v,y=a[1]+(b[1]-a[1])*v;
+     o(x,y,23,'#fffdd4ed',I,1.4);kitchen.food(plate,x,y,.64)
+   }
+ }
+ return {input,draw,update,busy:()=>!!flight,undo:()=>back(),use,active:i=>i===2&&extra||i===0&&boost>0&&hot!==-1,
+ status:()=>[served(now)+' / '+l.items.length/3+' 组',['本关特餐',FOODS[special],I],
+   !s.active?'点餐点，沿箭头出列  ·  凑齐三份消除':now.tray.length===now.cap-1?'只余一格，优先凑成三份':Object.keys(l.signs).length?'绿牌转向，凑一组三份解一层锁':'同款三份消除  ·  特餐额外加 6 分'],
+ state:()=>({l,id,tile,special,now,hot,extra,liked,reward,moving:!!flight,spots:Array.from({length:l.w*l.h},(_,i)=>pos(i))})}
+}
+module.exports=relay({id:'rice',title:'饭团请出列',ink:'#523126',accent:'#ffd377',sky:['#ffa476','#ffe1ae','#fac997'],board,
+ titles:['海苔君','樱花卷','紫米团','金饭勺'],items:[['route','路标','亮出可靠的下一步'],['rewind','倒带','回退最多三步'],['tray','加盘','本关多一格']],
+ help:['点一个餐点，沿箭头出列，不能穿人。','相同三份消除。特餐多得 6 分。','绿色牌子转向，凑一组解一层锁。','后面只剩四格，记得留住加盘道具。','过关送道具，不用道具和撤回可得巧解。','盘满或无路扣心，用完三心才结算。']});
+module.exports.puzzle=puzzle;module.exports.remix=remix;
+
+},
+"./relay":function(module,require){
+'use strict';
+// A relay remains a single trial across solved boards and retried boards.
+function relay(def){
+ const tools=def.items.map(v=>v[0]);
+ function create(s){
+  const {r,tx,I,o,grad,cloud,line,star,glint}=s.d;
+  let n=1,hp=3,streak=0,peak=0,bonus=0,misses=0,used=0,clean=0,board,seed=0,perks=[],
+    swap='',wait=0,reason='',last='',prompt=0,undo=0,ever=0;
+  const info={
+    get level(){return n},get seed(){return seed},get alive(){return !swap},
+    get streak(){return streak},get bonus(){return bonus},get retries(){return misses},markUsed(){used++},get hearts(){return hp},
+    get rand(){return rand},
+    earn(points){bonus+=points},
+    done(amount,extra=true){
+      if(swap)return;s.start();streak++;peak=Math.max(peak,streak);
+      const precise=!used&&!misses&&extra;
+      if(precise)clean++;
+      let award=Math.round(amount+bonus+(precise?8:0)+Math.min(16,2*streak));
+      if(!perks.length)perks=s.shuffle(tools.map((_,i)=>i),s.rand);
+      const id=perks.pop(),got=s.pick(tools[id]);if(!got)award+=5;
+      const heal=hp<3&&streak%4===0;if(heal)hp++;
+      s.add(award);s.progress(n);
+      s.award(0,n>=2);s.award(1,clean>=3);s.award(2,peak>=6);s.award(3,n>=14);
+      s.pulse(195,337,20);s.play('win');
+      last='第 '+n+' 关  +'+award;
+      reason=(got?def.items[id][1]+'入袋':'背包满  ·  加赠 5 分')+(heal?'  ·  恢复一心':precise?'  ·  巧解 +8':'');
+      swap='won';wait=1.01
+    },
+    lose(why){
+      if(swap||!s.active)return;
+      hp--;misses++;streak=0;s.play('down');
+      if(!hp){s.finish(why,summary());return}
+      swap='lost';reason='扣一颗心，重试同一关';last=why;wait=1.26
+    }
+  };
+  const summary=()=> (n-1)+' 关  ·  最长 '+peak+' 连胜  ·  巧解 '+clean+' 次';
+  let rand;
+  function begin(retry){
+    if(!retry){
+      // Do not feed adjacent states of the same generator back into another copy.
+      // Board N has an independent stream, including on a retry with a different inventory.
+      const a=(s.seed^Math.imul(n,0x9e3779b1))>>>0;
+      const b=Math.imul(a^(a>>>15),0x21f0aaad);
+      seed=(b^(b>>>16))>>>0;misses=0
+    }
+    rand=s.rng(seed);swap='';prompt=0;used=bonus=0;undo=1;ever=0;
+    board=def.board(s,info);
+  }
+  begin(false);
+  function input(k,x,y){if(swap)return;if(k==='down')prompt=0;board.input?.(k,x,y)}
+  function update(dt){
+    prompt=Math.max(0,prompt-dt);
+    if(swap){wait-=dt;if(wait<=0){let again=swap==='lost';if(!again)n++;begin(again)}return}
+    board.update?.(dt)
+  }
+  function draw(){
+    const [a,b,c]=def.sky;
+    r(0,0,390,780,0,grad(15,780,a,b,c));
+    if(board.background)board.background();
+    else for(let i=0;i<5;i++)cloud((s.t*11+139*i)%563-80,186+(i*103)%458,.6,'#fffbee80');
+    const layout=board.layout||'normal';
+    board.draw();
+    const count=board.status();
+    if(layout==='normal'){
+     s.stats([['第 '+n+' 关',count[0]],count[1],['分数',s.score]],113);
+     s.ribbon(count[2],195,174,349,I,'#fff8dd')
+    }
+    if(board.bar)board.bar({n,hp,score:s.score,streak,clean});
+    else{
+     r(14,637,362,54,18,'#fffbf0ea',I,1.8);
+     s.lives(67,664,hp,3,10);
+     if(board.undo)s.btn(178,663,116,35,undo?'撤回一次':'已撤回',undo&&!swap?()=>{
+       if(!board.undo())return s.tell('还不能撤回');
+       used++;undo--;s.play('tap')
+     }:null,'#fff0b5',14);
+     else tx(streak+' 连胜',171,663,15.4);
+     if(board.refuse)tx(board.refuse(),302,664,14,I,760,'center',123);
+     else s.btn(305,663,116,35,prompt?'确定扣心？':'重试 −1 心',swap?null:()=>{
+       if(!s.active)return s.tell('先试一试，重试会扣心');
+       if(prompt){prompt=0;info.lose('重新挑战')}else prompt=1.9
+     },prompt?'#ffaf94':'#ffe5d5',14)
+    }
+    s.pack(def.items.map(([key,label,desc],i)=>[key,label,()=>{
+      if(swap||board.busy?.()){s.tell('稍等一下再用');return false}
+      if(board.use(i)===false)return false;
+      used++
+    },board.active?.(i)??false,desc]));
+    if(swap){
+      const col=swap==='won'?'#fff2a8':'#ffdbd6';
+      r(49,332,292,97,24,I);r(49,327,292,97,24,col,I,2.3);
+      tx(last,195,359,24,I,900,'center',253);
+      tx(reason,195,395,15.8,I,780,'center',265)
+    }
+  }
+  return {draw,input,summary,update,key(k){if(!swap)board.key?.(k)},state:()=>({n,hp,streak,peak,misses,clean,undo,used,bonus,swap,seed,...board.state()})}
+ }
+ return {...def,tools,create,prizes:[[def.titles[0],'本局通过 2 关'],[def.titles[1],'本局累计巧解 3 次'],[def.titles[2],'本局连续过 6 关'],[def.titles[3],'本局通过 14 关']]}
+}
+module.exports={relay};
+
+},
+"./dish":function(module,require){
+// 每块餐盘沿自己的轨道离开。格子的依赖关系在进入关卡时一次算好。
+// 关卡字符串每格一字符，数字 0-3 是转向牌，点是空位，其他是菜品和方向。
+'use strict';
+const ABC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const XY = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+];
+const FOODS = ['饭团', '鲜虾', '玉子烧', '青瓜卷', '草莓', '布丁', '紫薯包', '小章鱼'];
+function routes(w, h, signs) {
+  const cells = w * h,
+    all = [];
+  for (let id = 0; id < cells; id++) {
+    let paths = [];
+    for (let d = 0; d < 4; d++) {
+      let dir = d,
+        x = id % w,
+        y = Math.floor(id / w),
+        indexes = [],
+        path = [],
+        turns = 0;
+      do {
+        x += XY[dir][0];
+        y += XY[dir][1];
+        if (x < 0 || y < 0 || x >= w || y >= h) {
+          path.push([x, y]);
+          break;
+        }
+        const at = y * w + x;
+        if (at === id || ++turns > cells) {
+          path = null;
+          break;
+        }
+        if (signs[at] != null) {
+          if ((signs[at] + 2) % 4 === dir) {
+            path = null;
+            break;
+          }
+          if (dir !== signs[at]) path.push([x, y]);
+          dir = signs[at];
+        } else indexes.push(at);
+      } while (true);
+      paths.push(path ? { indexes, path } : null);
+    }
+    all.push(paths);
+  }
+  return all;
+}
+function decode(data) {
+  const [w, h, txt, sol, seals = [], capacity = 5] = data;
+  if (txt.length !== w * h) throw Error('bad length');
+  let signs = {},
+    mask = 0,
+    items = [];
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if ('0123'.indexOf(ch) >= 0) signs[i] = Number(ch);
+    else if (ch !== '.') {
+      let p = ABC.indexOf(ch);
+      if (p < 0 || p >= 32) throw Error('unknown dish');
+      mask += Math.pow(2, i);
+      items.push({ id: i, x: i % w, y: Math.floor(i / w), food: Math.floor(p / 4), dir: p % 4 });
+    }
+  }
+  const all = routes(w, h, signs),
+    map = {};
+  items.forEach((t) => {
+    const road = all[t.id][t.dir];
+    if (!road) throw Error('bad path');
+    t.path = road.path;
+    t.blocks = road.indexes;
+    t.bit = Math.pow(2, t.id);
+    map[t.id] = t;
+    t.low = 0;
+    t.high = 0;
+    for (const i of t.blocks) {
+      if (i < 32) t.low |= 1 << i;
+      else t.high |= 1 << (i - 32);
+    }
+  });
+  for (const [id, orders] of seals) {
+    if (!map[id] || !Number.isInteger(orders) || orders < 1 || orders * 3 >= items.length)
+      throw Error('invalid seal');
+    map[id].seal = orders;
+  }
+  return { w, h, signs, items, map, mask, seals, capacity, sol: sol.split('').map((s) => ABC.indexOf(s)) };
+}
+function exists(m, id) {
+  return id < 32 ? !!(m & (1 << id)) : !!((m / 4294967296) & (1 << (id - 32)));
+}
+function clear(m, t) {
+  return !(m & t.low) && !((m / 4294967296) & t.high);
+}
+function served(s) {
+  return (s.moves.length - s.tray.length) / 3;
+}
+function locked(s, t) {
+  return t.seal ? Math.max(0, t.seal - served(s)) : 0;
+}
+function options(level, mask, orders = 0) {
+  return level.items.filter((t) => (!t.seal || t.seal <= orders) && exists(mask, t.id) && clear(mask, t));
+}
+function state(l) {
+  return { mask: l.mask, tray: [], moves: [], cap: l.capacity };
+}
+function pushDish(tray, type) {
+  let next = tray.slice(),
+    i = next.lastIndexOf(type);
+  if (i >= 0 && i > next.indexOf(type)) return next.filter((n) => n !== type);
+  next.splice(i < 0 ? next.length : i + 1, 0, type);
+  return next;
+}
+function play(l, s, id) {
+  const t = l.map[id];
+  if (!t || !exists(s.mask, id) || locked(s,t) || !clear(s.mask, t) || s.tray.length >= s.cap) return false;
+  s.mask -= t.bit;
+  s.moves.push(id);
+  s.tray = pushDish(s.tray, t.food);
+  return true;
+}
+function replay(l, moves, cap) {
+  const s = state(l);
+  if (l.capacity === 5 && cap === 6) s.cap = 6;
+  for (const i of moves) {
+    if (!Number.isInteger(i) || !play(l, s, i)) return null;
+  }
+  return s;
+}
+// 余下的棋盘可以唯一推出每种食物在托盘里有几份。只需按棋盘记忆失败的分支。
+// 给提示前必须验证后续能全部消完，搜索超出预算会回到已验证的解，不猜下一步。
+function find(l, s, budget = 10000) {
+  if (!s.mask) return [];
+  if (s.tray.length >= s.cap) return null;
+  const bag = Array(8).fill(0),
+    bad = new Set(),
+    answer = [];
+  s.tray.forEach((t) => bag[t]++);
+  const rank = [];
+  l.sol.forEach((id, k) => (rank[id] = k));
+  function dfs(mask, n) {
+    if (!mask) return true;
+    if (n >= s.cap || budget-- <= 0 || bad.has(mask)) return false;
+    const orders = (s.moves.length + answer.length - n) / 3;
+    const list = options(l, mask, orders).filter((t) => bag[t.food] === 2 || n + 1 < s.cap);
+    list.sort((a, b) => bag[b.food] - bag[a.food] || rank[a.id] - rank[b.id]);
+    for (const t of list) {
+      const f = t.food,
+        v = bag[f];
+      bag[f] = (v + 1) % 3;
+      answer.push(t.id);
+      if (dfs(mask - t.bit, n + (v === 2 ? -2 : 1))) return true;
+      answer.pop();
+      bag[f] = v;
+      if (budget <= 0) return false;
+    }
+    bad.add(mask);
+    return false;
+  }
+  return dfs(s.mask, s.tray.length) ? answer : null;
+}
+function rescue(l, s) {
+  // 先试最小回退。原始解的任一前缀均可直接重用。
+  for (let n = s.moves.length; n >= 0; n--) {
+    const moves = s.moves.slice(0, n),
+      base = replay(l, moves, s.cap);
+    const p = moves.every((m, i) => l.sol[i] === m)
+      ? l.sol.slice(n)
+      : find(l, base, n === s.moves.length ? 9500 : 1700);
+    if (p && p.length) return { id: p[0], back: s.moves.length - n, path: p };
+  }
+  return null;
+}
+module.exports = {
+  ABC,
+  XY,
+  FOODS,
+  routes,
+  decode,
+  exists,
+  clear,
+  options,
+  served,
+  locked,
+  state,
+  pushDish,
+  play,
+  replay,
+  find,
+  rescue,
+};
+
+},
+"./menus":function(module,require){
+// 120 关主线、366 份每日特餐、30 道四格试炼。每关附无道具解。
+module.exports=[
+[3,3,"jaalhhlcf","bhcdgaeif"],
+[4,4,".oixuphaeoeakkbv","nmcefgjbdphokil",[],5],
+[5,4,"Aus.xzwsscznrsnrcob.","snomilkrqjpghcfabe",[],5],
+[5,4,"dFulpaxphjv2nkeC.fcD","kafpsctbgdjneohirm",[],5],
+[5,5,"qwyEw.z0d.wsDgEchxxh.tvcA","ciygpxqarvlbstwonemdk",[],5],
+[5,5,"DqrvyBxB.xdaatsqji1Di.qC.","feghbjdctxaomklrnpquw",[[1,1]],5],
+[5,5,"pxlljsu3um.rCaatsq.qFo.aC","aebcdingxvjotupfmyqlr",[[15,1]],5],
+[5,5,"nbjiadlAzuum3tfymyfeyyutr","dfecbgalqvjkrwiphuxyonts",[[24,1]],5],
+[5,5,"vCjnnzaCAat0uEtptlwjzqqsa","xpkbqsedrtcanhimwgovjyfu",[[4,1]],5],
+[5,5,"BbicEzvrcvtll3bvzbefCEqed","ckolmsxtijdhrwqpgfvauyeb",[[19,1],[16,4]],5],
+[5,5,"eArCAfEggoz1rfohkEsjcdpcl","xuvtwyoqjrdnmgbekchsifpa",[[15,1],[2,4]],5],
+[5,6,"DavqDcDbuukym3d.iy.asBamltilml","diezukcjbfhmgalxCvqAoBrDtwy",[[9,1],[27,4]],5],
+[5,6,"c.CcaxqBtpBxepanyq2sfe0dwbqrDE","DfklygqhvCcmruxpitjnBeAdzao",[[2,1],[27,4]],5],
+[5,6,".ywBib.1DamneDDoyeuiAznzigmmxc","oenjicDftymxzrwBlkvbqudACsp",[[1,1],[22,4]],5],
+[5,6,"AercszaDcvre0on.xx3ADqDmsDsDgD","boqrjCnxDgliydteAvwuhBzfcka",[[28,1],[22,4]],5],
+[5,6,"tFxpFCbbmntFBhuqCB.ma0BxfCmm.g","akjfpbuzcdiyhgelqwxoArmDBtn",[[29,1],[17,4]],5],
+[5,6,"jkme.jk2iedxnyCkAob.ngnyuFFxdp","jzsoABvdkCDqylinxmgwucbrfap",[[10,1],[2,4]],5],
+[5,6,"m.Fxxao3ebmou.pmEiBBegBByCciBi","AjavfckpduiqzlegmroswBtxyDC",[[10,1],[11,4]],5],
+[5,6,"rvvDfokDCzw3qEago3ltgByddEEi.n","zAuepdDvcbkgfqwBjaxsioythnm",[[9,1],[22,4]],5],
+[5,6,"qpAmFCik.Cn0safzwsay.vjjjhcwel","dynxwvsACqBramhozbDgkcejtpf",[[27,1],[0,3],[9,5]],5],
+[5,6,"nanuzqw.oCv2tleiAmoyigq3EcfbDn","DeCyjbBzAovtqmdgkncarwfpusi",[[3,1],[5,3],[17,5]],5],
+[6,6,".jzbyafuvviiwe3q.qFrDr0BnvfrCcoum.s.","fedkDxcCIbljBvEsurptAhigznFymG",[[30,1],[7,3],[13,6]],5],
+[6,6,"apEtE.orgkw.Algt3CAl.s.tcdglxlBro.ui","EayzGsAmBoigCbDcnpIkrtevjxhdJF",[[17,1],[1,3],[19,6]],5],
+[6,6,"usoFEFg.o.tFwgcAAFl.xlldE.3bff.pghtB","suGvwxDCByoiFcmgaHInbkpdJqlerf",[[24,1],[13,3],[10,6]],5],
+[6,6,"n.Ck.EugqkgEggiw3rgoiAu.fn.A.kbbiscA","ciouGJHrIFEBvpjdDlzftyasnhmwkg",[[17,1],[29,3],[18,6]],5],
+[6,6,".jwykk.ngC1kBddtBhvj.Ckwun2sxh.txcFp","FmnHodpqBrGCicDIJjvwxtlesyhfzb",[[3,1],[32,3],[25,6]],5],
+[6,6,"wACcdg.gi1cwfo...oD2mgBsvEeEAfEstDkj","IEcJHiDFxBGrzsnluvwhfAmbCkdyae",[[31,1],[18,3],[28,6]],5],
+[6,6,"yhyBendb0rzbi2xvyrih.nmqiBxFCu.E.uu.","lkjcaghfrxDmsytbedzqwvApBHCIFo",[[5,1],[31,3],[26,6]],5],
+[6,6,"Aywdze.o.tqagoksopvD2.l.F.kxtthpEdpt","yGAwtsfoEmcalBbeCdFHIJDkqnhprj",[[1,1],[31,3],[13,6]],5],
+[6,6,"cizme.taABDcAhEggv.g.3grFllt2xppBAv.","yzxAbBgErdFGIDlmHkoiheajntpcwq",[[30,1],[4,3],[13,6]],5],
+[5,6,"lkgruBfr0nsEEhyss1Dyos.kccxdov","CzeDAyBjudhfotpgkavqlsmcbnx",[[5,1],[7,3],[18,5]],5],
+[6,6,".Aiexww3syAshdh0lsrkrs.EDbffnnD.bf.n","DmnCJHoBvdAxrlfzGyEjcqtuisgbke",[[2,1],[19,3],[9,6]],5],
+[6,6,"r..DmeFyB.1yjeb.qvmegguyfyk1uDmqjyaa","gfhnteDdrzlqFawCHvixIJoGmAusyE",[[17,1],[16,3],[26,6]],5],
+[6,6,"pp.dBhek.ylsaw.u.cykt0lgz2pBFFqAlulE","FAabBCdejDJgfxmrsyEtluGnpwHhkI",[[6,1],[24,3],[19,6]],5],
+[6,6,"sEAcAg.hcoAgx.s1oks2BkFzb.n.nwznDwnj","JxHDmrhvlIfGFCubEwqjdAokyiseca",[[7,1],[20,3],[9,6]],5],
+[6,6,"xkoajCm2cyhm.rr0tFx..C.ChfEibaBddBxE","dsEFGAfJHjoiaIcnqrlgxDvyBCzkeb",[[0,1],[6,3],[24,6]],5],
+[6,6,"zvjrnyz0bvuCAgqAymsvcs0Dxfkgu.sptldE","xflrJEFeGkdAHcIjybgauiosBvmpqtCzn",[[31,1],[24,4],[18,7]],5],
+[6,6,"l.lF.iuogn.ymz1rfmmteyqmuzab2.uzyEbD","aJcfdlgHmsrqyEpiuIBAjtwxnvGFzh",[[6,1],[34,3],[9,6]],5],
+[6,6,"eApliFe..F2pE.ocEot3Bt.xwepkdFsywFdp","szFbuvExaegymGjcHdIBfJAoCpqlDr",[[30,1],[32,3],[26,6]],5],
+[6,6,"EcEzsnBcsA3ircDDfnDwcfEi.3lBxxzmbfza","AtBCDnhbFrfqlxJgIpowmvHGjusieEadc",[[5,1],[6,3],[22,5],[20,7]],5],
+[5,6,"zajvrj1bqanef.qoieCazzv0xncEcE","beDCjdoisywcaBAvuzthlqfmkrp",[[3,1],[26,2],[15,4],[12,6]],5],
+[6,6,"lkgpqozzrr0Boogluodl.ouFxfv2axDjcviE","yGejihglJqwCIsHADzocvtFaExnmbdprf",[[0,1],[21,3],[19,5],[12,7]],5],
+[6,6,"qhBFBduddgix.i.ABwm.F3kvm.Dr2rmAuewB","xabgIDBsAyEcdupHjefwkhinFGJrql",[[27,1],[22,3],[10,5],[31,7]],5],
+[6,6,"ursriEhlBliov0EDvovzEz.kvvg0CcbckDng","JGIgADxhurlifHFEqjekpoCcvtdzbmysa",[[29,1],[0,3],[16,5],[3,7]],5],
+[6,6,"pnzjyjrwiiirvo.eiut3BCBxBeaC3dueEAau","GefdjypcHvBszFabnhuwkiqAIDxlgrmJE",[[24,1],[0,3],[11,5],[17,7]],5],
+[6,6,"FFBBresBlr1us1vfuucilne.cperumcxtheE","EafysmgelqrJwbCpDhcdIvzBoFtiuAGHj",[[35,1],[21,3],[7,5],[9,7]],5],
+[6,6,"cgFhmegslx1qccthdzAAdtdq.3ovquFilpeC","trEnshmubovfpgaqwlCxcIdeDJFGiHABj",[[5,1],[31,3],[11,5],[4,7]],5],
+[6,6,".xkmEkgqnEkogmcollrv2BtdfuA2vvwAclFp","DCFGbhAvtswnxozEHymgIJdpqkrjelifc",[[7,1],[30,3],[3,5],[8,7]],5],
+[6,6,"c.kbcccq.w3wceAE.lEmlBEFs0FBFrphhxn.","EhFyDnGtABICsHuvopwxmcrjgleafd",[[13,1],[22,3],[3,5],[9,7]],5],
+[6,6,"znjjvrlxdd2tDb.0hhpyyeFDyetoBzggqwtt","HfghedcBijnmsbatuvzqrEFyxwDAGCIlJ",[[18,1],[23,3],[30,5],[29,7]],5],
+[5,6,"uhs.nBxxllBnobbqfD0Fy1Eemimcsm","fkghapuBizjwonrCtqmclbxeyAD",[[14,1],[28,2],[4,4],[23,6]],5],
+[6,6,"fiCfazrvnb0Bhg2pttgwoptjAktpqoFcxFh.","bcFxzEGHIejithgnmlyfdsaAupBDvqwrC",[[30,1],[29,3],[24,5],[15,7]],5],
+[6,6,"qlphb.qhBFzvBCvv0zdmj0zramifmyCeefmm","rxmweaghslyDikpEobnjtCIczJduAFBGH",[[0,1],[8,3],[2,5],[3,7]],5],
+[6,6,"tjfvkfvn.f2hhvnmEcdFfrbksj0uAjvwDjAA","FIDJCHxGsrwftqjeldpEvhoBgnmaycbuz",[[5,1],[0,3],[12,5],[20,7]],5],
+[6,6,"oiBCAoAu0Brgo.z0Acgutg3g.xdkhdEeE.qj","bhztAFJBCDxvrlfEsmgaudGIkcjoqe",[[35,1],[30,3],[32,5],[10,7]],5],
+[6,6,"bfnbAyAz0dA.Ans0kpwekcEekbEbswFksxkl","GIAFuCofEwyHqJDksmedchgbBajnrxvzt",[[5,1],[7,3],[3,5],[27,7]],5],
+[6,6,"bmyacCjj0BplruebEDBquF1Cf0mhpprouaaD","cjkslohguAFbnGtyBvCDdfrxJqepHIamE",[[1,1],[5,3],[35,5],[15,7]],5],
+[6,6,"EEsasDA2tghmEg1EEyssswhkffb2lzxppwlb","EHAJvzpdDyjsmfFGlxgruCItanikwbqce",[[29,1],[5,3],[28,5],[16,7]],5],
+[6,6,"pAwCyCq.1mveqkw3frf.fb.ni3Eidygugavu","dxaGjArfvusqgmoElynBDCHbkcJFIe",[[30,1],[6,3],[10,5],[34,7]],5],
+[6,6,"EEAhFhA3clqsxxdt0lgeAlvngE3tsfopdFFt","xEFGyHsDwIzmnuoicgbpadeJftkrClvjB",[[24,1],[13,3],[28,5],[17,7]],5],
+[5,6,"vbk.auxshskgslsp3AfEFt3tFnAaoA","DuvrAmhxyctBojsebafgpliCzkn",[[28,1],[4,2],[5,4],[11,6]],5],
+[6,6,".ryEenaxwgvybnf2xynrkoEarn1cvbDjuoja","cDflrxHBJvqoejngmdCGIFuiEwtzsbykh",[[6,1],[28,3],[34,5],[22,7]],5],
+[6,6,"luxBhFmeuhbkigy0hc.p3xcwikqlhnytCsFx","abgcidmyEHoetDAfFGIJxvrlzBChnjkqw",[[33,1],[29,3],[7,5],[16,7]],5],
+[6,6,"ikcqAlozjmDfwkB2dcsx2BFBpwBF3jsxwhhx","lEysdjmgatFGHIkzJihnbAvowBqexDcrf",[[9,1],[29,3],[26,5],[14,7]],5],
+[6,6,"ovcrDzhhpd1mArEsyqAsc1yqjj2dlhddExAx","GzByCgDhijufoecEFsHmdalqwIJrtbxpn",[[5,1],[34,2],[31,4],[11,6],[15,8]],5],
+[6,6,"pmhtBhlvAw1Egg1nqkgAg3mkoFFtpvddcFFF","EGyFDHIJxgrzbasAlqmcBudpwCietnjfh",[[6,1],[1,2],[18,4],[20,6],[8,8]],5],
+[6,6,"ygwwyskEtEmsgox3CFoovD0lvn2Elxnfbbzc","JeIHakGzyFEstnhbmgBqvxCojuiDrcldf",[[25,1],[27,2],[16,4],[14,6],[8,8]],5],
+[6,6,"xdBhfritkznqaipn0euyk1yCe2lhfCxElyzb","EagmshflrJbcdynFAexDoCBGuikptwHIj",[[5,1],[31,2],[4,4],[34,6],[10,8]],5],
+[6,6,"CxcasCEEvEEwtc2hpkn2hpgszjvs2Arzjsvv","HJDBxaIAGzrlyFwupqvsnjkemEghficdb",[[12,1],[22,2],[5,4],[13,6],[3,8]],5],
+[6,6,"aCxfbeqlhydedp0ytdu2plpluEha.thFBqtt","afbemgdEsycnFzuvwjpGAxhBHDIliqrJk",[[13,1],[9,2],[11,4],[32,5],[27,7],[16,8]],5],
+[5,6,"dfAfkez2vckAwyEczk1rn2BqFowDms","DAtzxwuCyoBapjrekdimfgcnqlb",[[0,1],[5,2],[15,3],[3,5],[13,6]],5],
+[6,6,"cyepdcApEhDc.okgdAcsl1Dns2lxvwlktppl","ExyFAbtGHIJDCBsgrucoialndhwpjqefk",[[19,1],[29,2],[2,4],[7,6],[22,8]],5],
+[6,6,"AgweCsAsxmddrk2upxzkv2antotp0twkDDfn","FzytnhbAJdjBpIHuEseGmgaiqxkrclwDf",[[35,1],[4,2],[23,4],[12,6],[2,8]],5],
+[6,6,"qtFqF.ldxe1wannvzDaauyiAav2hBBnjgwaA","adbjcJGBCrDqxelpvwIHoFgEmnsyhzitu",[[32,1],[33,2],[25,4],[12,6],[7,8]],5],
+[6,6,"tsscscs2xcxEEcAgF.rbbAAEhwD1onlllFpg","EFJDGxHlfICvpyjdAwuoztniskmcqgeba",[[24,1],[25,2],[0,4],[19,6],[6,8]],5],
+[6,6,"pnienrl.tF0pb0zzcbvbCucevbCekmxuqmAu","rIgcCwiqdpoujAvfGelbmBxDztJsFEyaH",[[3,1],[0,2],[30,4],[23,6],[35,8]],5],
+[6,6,"vsEovkl3fEjEDAnk0sfsngAExk3EwkxcdxcB","IFEzGCHJwtngbDxrlfBvukpjsideomyca",[[6,1],[24,2],[10,4],[20,6],[14,8]],5],
+[6,6,"bfvavfpzjCoejj0mbaBnra1qlpkDv.AdpqEi","dCIjBfecEblaprvqFxkgHGuJiAnymzhst",[[5,1],[30,2],[6,4],[26,6],[18,8]],5],
+[6,6,"gscsccx1vbAjfyE1gsbDzgowlBlB3hDfbnyn","yzlAJBIwqkHeGjgDFxvibunotEsrdmcfa",[[6,1],[33,2],[8,4],[17,6],[3,8]],5],
+[6,6,"bDCbef.rCymuBmeu3uiq3qmyiuvqqriwicki","feciodbkjaHlprxDmFhvJnwCBtzAsIGyE",[[33,1],[31,2],[29,4],[18,5],[34,7],[24,8]],5],
+[5,6,"oowAock2Alghlsbt2dExrzD2ngonEw","CwsvyupnidDzklfaBAormjgtbce",[[29,1],[25,2],[14,3],[12,5],[19,6]],5],
+[6,6,"eichhBD2o.vvDDoyqvDrky0vttkauqCrEauo","bGAauoiJcdepvfBHylxkrqtDsnmCIzFgE",[[24,1],[11,2],[23,4],[25,6],[31,8]],5],
+[6,6,"xFFqhhiCmi3cd3quBcyqiyjcveb2iosmsdjr","dabchJmtezfFiDxrloGEjHApyvqIuwgCs",[[35,1],[32,2],[30,4],[9,6],[6,8]],5],
+[6,6,"sneaCzdbq0ABFFxpoBgooy3hhx3pgyklhksx","eHmEFnGycIisgaJozudhpvtqCxkBrlfDb",[[2,1],[24,2],[25,4],[28,6],[27,8]],5],
+[6,6,"uznCAusf2aAuwbn2AwdBfzkjctb.EwEfbnks","dsIECfjymawqgxkzeJcDAlrbvtuHonGhF",[[23,1],[0,2],[29,4],[26,6],[14,8]],5],
+[6,6,"zzjf.iymbgcDCcEwcsCbr1vDm3ffnjcuFeht","fDxdcbagEmsChyFwpGjBAHIutqlJornki",[[11,1],[28,2],[22,4],[20,6],[14,8]],5],
+[6,6,"lErrnfroDDmaDsz2iah1vfjar.rvmmEyDzvm","aflrxekDJqwCsvBIuFnhEbjiHogGmAdyc",[[30,1],[22,2],[27,4],[3,6],[26,8]],5],
+[6,6,"eCFhltCxru2ceu0usdi2dmpdkppupzxddoAB","baEgcdmjysefHpIvzBhnFuGACwxJDqirl",[[33,1],[24,2],[29,4],[20,6],[11,8]],5],
+[6,6,"fCbwEaAAgwkgBckAchdjrA2.Dnn2tdfgzwor","HIAvzypmfjdJCustqkGoFebDEicanrghl",[[5,1],[35,2],[18,4],[31,6],[11,8]],5],
+[6,6,"xdhledr2seoezrbvffoo1inmrrri2ynDDwDA","eabcrqpHdfojvBlnJmxDIAzGyFwikEstg",[[33,1],[35,2],[22,4],[26,5],[18,7],[8,8]],5],
+[5,6,"uCxBsffD2cdk.EshniArin0rcnzrvs","DyCtoxkjbeBaAcdpsznhgfruvql",[[10,1],[15,2],[2,3],[17,5],[11,6]],5],
+[6,6,"uqFgdamjjDvve2CAhadfyj1qdn2rmmffnzmc","lafkrxJvCDIBjbihgscouHpdyetGmzFqE",[[18,1],[1,2],[25,4],[24,6],[32,8]],5],
+[6,6,"vACifvvAeeurzcb0htzk0aBFhAmCw.tkmmvg","dFzctnhbjovmJiwfsxEBHAGqrlICeyakg",[[5,1],[11,2],[34,4],[24,6],[28,8]],5],
+[6,6,"Es.mhxr2tdpxlkqdlvoAiCwitkBd1wAsFghw","FmztnyiEbgAjBopksaGdvqHleIfrJuDwx",[[24,1],[3,2],[35,4],[17,6],[20,8]],5],
+[6,6,"DfrvjytseC1utoobinCs1nizCACha.Foaouq","mFfzxgetlqwCdIEnrhcJbasvHoAGpjiyB",[[17,1],[30,2],[8,4],[33,6],[15,8]],5],
+[6,6,"nDnfnvfmk0uhfzzb0BfqjraCdq1mabjwncCe","HfeFkrwpDyConmIdlcbxhavutzJGBigsE",[[29,1],[3,2],[21,4],[20,6],[27,8]],5],
+[6,6,"uavfmvzzjsCflf1saungmwaufDD1mnn.iqye","ebkqwCIDHAzfavpdjclyihgruxJGmntsE",[[29,1],[11,2],[19,4],[17,6],[30,8]],5],
+[6,6,"vrCnfuzzwc2rj0wArujj1fDuyyekkCzbkbnm","lferxwDcJdIvAGobqHaiBptsjFEChmgyz",[[22,1],[32,2],[28,4],[15,6],[25,8]],5],
+[6,6,"fzAikuDbj0hlg0wxsAvv1gssjDgvnnkdcphF","dGkilEhFHDCgAIJBzwxqryefvoctbpasm",[[29,1],[26,2],[5,4],[21,6],[12,8]],5],
+[6,6,"vgoyvyfn1Cmev2.qleBBmylmFFBtthloaaea","yzdfABCjDpvHlrxstekuGJhwcFbmagEqI",[[9,1],[30,2],[18,4],[10,5],[7,7],[1,8]],5],
+[5,6,"qFtypzb0pdFmgdgu2xddixg0djzkrD","DdabkCcgfBApzuevrwlimsjtnyo",[[28,1],[27,2],[21,3],[22,5],[18,6]],5],
+[6,6,"gzbmbkvjn0hpdDDujfnz0Fpwhyqyyfrfm.qA","rJdkDlxifhqmgpoecvtnBAwGsbzCyIFEa",[[24,1],[12,2],[2,4],[26,6],[31,8]],5],
+[6,6,"ygaevwyllittqph3pFavCe2waw3mhDiwiejA","JdagjhmisklyEcnovBHqrDuxfFzGICteb",[[9,1],[31,2],[29,4],[25,6],[32,8]],5],
+[6,6,"zjjjvvFyAtahx0hdddBmBtmhmB3.uFuqcCcx","mfedcbIsahopqgGrktywzuijvFHCDxlEJ",[[34,1],[6,2],[25,4],[9,6],[29,8]],5],
+[6,6,"xedxhlDjf0xpF.Caatsmqqymrznz0FnDqDmj","bacdkJiehgfqwpDoBIAtHzluvGymFErsx",[[12,1],[7,2],[14,4],[33,6],[18,8]],5],
+[6,6,".hFxuikqjEaiwp0EylsnEsyif2cBFpbnfDoo","JIHGFeybEkAqBwvuCDhspcjfdmnglirxt",[[1,1],[5,2],[7,4],[11,6],[23,8]],5],
+[6,6,"qsFFEBrwz0oBr1jbffyi3fjzwaqwEytaFpEp","xwvrqpotzhFbmEIGCHJkeyBacdifglDsA",[[0,1],[28,2],[24,4],[27,6],[11,8]],5],
+[6,6,"hqatFlce1goCxxx3hFgyBe1CEatioptCqiAq","cbmnoavjdeEBHfqrlyshtzgIuFACxkGDJ",[[30,1],[11,2],[7,4],[20,6],[26,8]],5],
+[6,6,"ssodddFxFFxhnb2Bphr2AkpdBlw3pdtkogqt","ghyijkGAlupqcrnmHzvFsCwEbxaDdefIJ",[[31,1],[30,2],[25,4],[18,6],[3,8]],5],
+[6,6,"urbbvuCbn.zryaeA3qdigDDeye3heidolBBn","flEeakdcbirhnsgJFxwvDtGmoyzHuBIpC",[[31,1],[18,2],[35,4],[21,5],[12,7],[33,8]],5],
+[5,6,"mycspf0hFFFe1kjmubkjjyi1sbyqww","bfChlkijqvAoDtysrnwuBcdzape",[[10,1],[19,2],[29,3],[0,5],[15,6]],5],
+[6,6,"CEgesxvov2lhBAFx.hrAfjcrwo3ccxjofDDE","FztnmhboJpraIHCGdxBwEvkuseligycfD",[[35,1],[23,2],[3,4],[20,6],[29,8]],5],
+[6,6,"ohfycjw0lDomEiFC1otbnvsvAa0hcEdtpBcD","IECswFdfGHyJmDxgvabrknilujtezocBp",[[18,1],[3,2],[1,4],[13,6],[9,8]],5],
+[6,6,"wkeockwos3Dzcogc3ckwgclrDr1bvvwBiBFl","xcDECBuoGziFlHyIkvptJsmwgarnehdbf",[[10,1],[11,2],[21,4],[12,6],[17,8]],5],
+[6,6,"awqlbyD1D.DCpplFfEau0linqyfrjseyrrjv","fxmJnlkibtzFDorgpqCIasewyHBGcvdAE",[[11,1],[29,2],[2,4],[4,6],[21,8]],5],
+[6,6,"pyhBBpr1iimCxui3anrCeq1CxCeuCacpuoFv","abcdejfkEioruAFGHJlngIxyqDCtzmvsB",[[17,1],[33,2],[35,4],[12,6],[21,8]],5],
+[6,6,"stgtdbhica0pcCgoDicmAgCqxsw1fqA.Bxlh","EGAguHIyoJsmicabdjfelhrxDzqCvpwnt",[[24,1],[1,2],[9,4],[7,6],[16,8]],5],
+[6,6,"FAAsvEwvDkvowE3cfzDDr2dgs1kcuccnnfjc","rqJDEIxHlGFBwpjAfyudktishmgeCancb",[[34,1],[26,2],[24,4],[4,6],[6,8]],5],
+[6,6,"xaobsunb1jvCfqqsACcem3rCz2epBqknabjm","falrxDkwJjoEcIuAhgGHFbBCqyedsntpm",[[1,1],[22,2],[24,4],[18,6],[3,8]],5],
+[6,6,"FED.fvBsrimzlbDb2gp2lbzzrjjvvACkDzfo","fJlxDrCBAzmyIeskgwpHovnFujhibaEcG",[[18,1],[6,2],[9,4],[31,5],[2,7],[8,8]],5],
+[6,6,"vfv.fek.an1AAytBp.FF0dmcxFl.llAistlB","sfecbatynzEFAmoGgCDHpqIJxlwjiv",[[24,1],[30,3],[23,6]],5],
+[6,6,"vAoqnwvcgi2blEg.lwd3BBptnuEiwkhmEolr","GslnhubAEoviczdHFwJxjIBCDryfeamqg",[[33,1],[35,2],[12,4],[29,6],[24,8]],5],
+[6,6,"FhhBdxx3xuuoDfnnnDlaq3bzxtqq3zimqmqj","DrqponmabxcdsejfkgwtiuyBAEJlHGzIF",[[23,1],[18,2],[35,4],[8,6],[25,8]],5],
+[6,6,"xbnr.nmEdubvpA0elumscajuB3FpFxsidhhz","fydtEnJFABcbhCDalgGurjxHIpvmsikqw",[[35,1],[11,3],[6,5],[22,7]],5],
+[6,6,"kwiCxhk.apFFEo2BFbwEAe0hwBdpcxdtttxd","cEFGHIJiCysmgajklzArtBnupqdbvDexf",[[17,1],[24,2],[9,4],[19,6],[21,8]],5],
+[6,6,"xt..tuaj.u.gygkDoou1fCowdpj0wnqBcEBp","GHaygmsfEbeDFIJxrljCwqzhpvAuno",[[29,1],[9,3],[25,6]],5],
+[6,6,"dmvrfgFa3fjDnrnfjjp3fjzzwmixdDrjgn.z","xwrJlvuqkjGpgDfoenHmszbFdEyhABcaC",[[11,1],[29,2],[18,4],[1,6],[0,8]],5],
+[6,6,"gbCjeuwnC2oawfCf2iksysbiwh0hBpwlyltu","cEifyozueBGsCDlrxJmgdbwaFHIpnkvth",[[25,1],[4,2],[11,4],[22,6],[21,8]],5],
+[6,6,"ddts.qumB.BtiArg2hiox3ByuoFC.rCke.cB","abIFhgztmsnyiufpkEldBDAwocGJrx",[[31,1],[29,3],[26,5],[17,7]],5],
+[6,6,"dalupfhhxdBlqq3aqFnqCa0pm3zjvzsmCams","gDfdhCBiAjkpbnavHEtlcemuJqsrGxIyF",[[1,1],[0,2],[35,4],[31,6],[17,8]],5],
+[6,6,"xyjEfa.q.whelaEs0lB0.kpxmqpAFDC.ckCk","fHBbsemvhnGwzpxjadyAcEoCklDrIJ",[[0,1],[29,3],[35,6]],5],
+[6,6,"gagksis0toFFxhBx2tsc1oEknwrwwgxBBdhh","mEnFzGHopIJtbiBCDwrAvjyksldegaxfc",[[5,1],[27,2],[8,4],[21,6],[6,8]],5],
+[6,6,"BhhgaFer0gFFC3ncmrhpl3dFxzjvvzmCmimr","ysDCBAaztuHpwejdgxbchfklmFErqJoIG",[[4,1],[17,2],[6,4],[10,6],[16,8]],5],
+[6,6,"wmssdBoakddhoek3cBo3sdtxDDnnDvkq.qAf","DCBbAuzyoEicsFvmgwhjkxandHIqeJrfl",[[20,1],[7,3],[34,5],[35,7]],5],
+[6,6,"AEqpAvbv0AkmkEaAkiz1fzvromm2hmEcshll","xwchfogFvGunEbAzyHCIlqkrseJDmpajd",[[31,1],[32,2],[11,4],[16,6],[15,8]],5],
+[6,6,"vvgEygrsv..jcAgExvd1koczrfv1nEffj.n.","DlCvIApdziryGuxocfFEsmwnqebhag",[[17,1],[23,3],[18,6]],5],
+[6,6,"osahghcAat3hA.ypptk3uDDbxtutqakaCeej","ciJoxyuAGEshwmgpvqjaCIrblezBFdHfD",[[30,1],[7,2],[25,4],[31,6],[27,8]],5],
+[6,6,"saCowFpdydwpAjrz1vkf0hihBaa3CFFAFBqd","FrkwecECpoygnsmIaGHitvxhbAjJzdflD",[[30,1],[1,2],[8,4],[7,6],[25,8]],5],
+[6,6,"amCE.x.nz1zbkCeayjjiqumiD0riesDEf..v","lkdiqhwbJcFpvaCBfGDoAEuntyrxsm",[[35,1],[0,3],[17,5],[13,7]],5],
+[6,6,"mdrruapc0lkFegtl3Fm3tFisayBBslealxxc","agmfszbFynEGJhHIeCABodpkrwcjDluxv",[[4,1],[13,2],[28,4],[9,6],[21,8]],5],
+[5,6,"BEEm.DAsnuDkA0bnc1suFgkkCdghtv","zoDjtABvyCqlwxsmhdpiakgufbc",[[3,1],[0,3],[20,5]],5],
+[6,6,"Dmevjkff0ddtvyv0DsDyvj0ADuumgsgCmDfc","chgJjkDxlrfICEbnteqvuzdosaBmAyHGF",[[35,1],[29,2],[4,4],[14,6],[33,8]],5],
+[6,6,"jujnunfcg2fwt2ttppgcgbmcdE3gmAzEzbjE","JDmFztopfqrbhxIledcaHGEkwCvysuiBg",[[5,1],[1,2],[24,4],[27,6],[20,8]],5],
+[5,6,"yqytAaFaBoaeh3km0Fejmv.ykCzuvs","cbaDdytojfekpuzghilrCmsBAxv",[[19,1],[6,2],[11,4],[12,6]],5],
+[6,6,"Dfnnzjrrnn0yDnrnjjau1uzDeha1ayegByhu","frqponejdicbhgxmavlDsyEzJtwACHFGI",[[9,1],[11,2],[31,4],[25,6],[22,8]],5],
+[6,6,"wbboswj.rg1nb2zgwED.jgDrvzvkc.bcy.vo","xBvpjdJleigFwuIrsfCcbqAoGzmyEa",[[11,1],[34,3],[26,6]],5],
+[5,6,"cgvbanzj0rAf0CaA1oCqcufCikpsua","jzeoupBtydhkgfnDasAxCwrvclb",[[3,1],[26,2],[13,3],[17,5],[2,6]],5],
+[6,6,"Dfzzzbh0FFFdbvCu0xFniniaqa1mimtgamsn","fesdcbiaojkrlxwuCvpnmFgItDyEBGJHz",[[6,1],[34,2],[35,4],[32,6],[30,8]],5],
+[6,6,"AsiDbuAj0qtagpppnjxgxBFCE3mt.agCFptq","EystmgufvaFlrxDewnchbdGJoApqHjBkI",[[2,1],[11,3],[13,5],[9,7]],5],
+[5,6,"xFtplEgalDzc1Ekd1vrvzqn2DDgynf","jytabscrAlvgDdhpCwnuoBkezfi",[[29,1],[15,2],[22,3],[28,5],[20,6]],5],
+[6,6,"g.kBEBcidx1.E.huBjEopxAzdll2Btshpl.t","eyEsmhgiaFoztAjGurcHCDJdvpqfwx",[[7,1],[17,3],[23,6]],5],
+[6,6,"Cmpmhpkuq3iFhCiB3Dtexdddr0BlppFuiiyF","abhrndcitysFAuvwxBemCDfokGpIEgHlJ",[[12,1],[8,2],[14,4],[15,6],[30,8]],5],
+[5,6,".noobazoECiro2xwvgsbgh3oBkzqkC","fzkCupvreBtmhcxslidbyoqjgDA",[[4,1],[9,2],[12,3],[8,5],[16,6]],5],
+[6,6,"FqtpooerwD.nrvk0tomCgEsgvDck2BbbjzDA","lJIDHaGjFAEgxuboBrfcdqzyniwhmtevs",[[1,1],[6,3],[16,5],[25,7]],5],
+[6,6,"ciyFEwo3qsjAomdtEwkd0lhjheel3gsxrrfA","JxIyDrlcEfFsHGmkgitnazovAwbpBqdej",[[2,1],[31,2],[10,4],[25,6],[27,8]],5],
+[6,6,"yCt.wkddt3..murygsayBy.lmpFFgx.itygt","ICgaqmsheyzbABipvHnDtFuxGcJrfo",[[7,1],[32,3],[2,6]],5],
+[6,6,"feEEgEke3EkEweAgsFkyks3boyc1owkdkxpt","GAuoEbhnxtFzHyIJCsmDvqkpegcrljfda",[[23,1],[31,2],[28,4],[21,6],[9,8]],5],
+[6,6,"bivoe.w2CcCpwoacFFgttkdBsF1kyzhFycyy","HEbBvpjdysemgcatuiowxFkznlDqrJCGI",[[4,1],[19,2],[8,4],[29,6],[16,8]],5],
+[6,6,"apyderAu0BBdzvfDDj.x.3j.oa.qanFhlBtd","rEFwGqypHoeabDnmgIthBfJcjzklCd",[[29,1],[19,3],[2,5],[10,7]],5],
+[6,6,"yijkzqbjvfgmjnvr1DbfDvmmBaa1.mdlEdqm","rwIpflkxvGubjtsoiDdheJngmzcEFHayA",[[1,1],[32,2],[30,4],[4,6],[0,8]],5],
+[6,6,"DDioswtneo.wnna2dnxDD.szDE0jgf..AAkd","IcDCixHGroBznmsJqlgfjwehuydbat",[[32,1],[25,3],[9,6]],5],
+[6,6,"qcnkjemcEA1qD1rcqaniscuujj2gbyDirgyu","HfBevlaqwprxDJjCIohbGztdFuscgEimy",[[11,1],[20,2],[6,4],[32,6],[8,8]],5],
+[6,6,"Bliamlvbv0fnrDfD0ta3zgmyxazceyzffsCb","elkpwCoInmHrBdaiJGFvhgybszEcfxDAu",[[33,1],[35,2],[3,4],[2,6],[26,8]],5],
+[6,6,"hpCa.hammBxo.pCijoewyl2tu3Fxsbu.yv.r","cagdDbfsytEioAJCxhruHGjvnlpkqB",[[1,1],[13,3],[16,5],[15,7]],5],
+[6,6,"aeyCcdFxxC.Bb0qupdrr0ettfeeirjBmeidn","gdhijcpvBHDotwxlEsCbqmAGzyJFrIeaf",[[29,1],[30,2],[1,4],[12,6],[31,8]],5],
+[6,6,"fDcz.qd1k.EyeDE.gyB.sF1mlusummAFkBdw","GfAuyoicEdlFrbxCDsHIJgavqmnkzB",[[18,1],[35,3],[21,6]],5],
+[6,6,"hdxhigyaFxpke0lBltuy1mjfe.iqsDmCsssc","xeagmbhJotpqriFcDdsjlfyvEkBwHICAG",[[35,1],[34,2],[32,4],[28,6],[22,8]],5],
+[6,6,"epFlltCqho3xde0Fxx.yCpyyaoCpouivvrEc","amgJybcIEdehfHGnipqrFuAtzCBvjwlxD",[[34,1],[25,2],[8,4],[28,6],[27,8]],5],
+[6,6,"Dbvzba.gjgbyEhjfiqpvjj0mFf0vsmdjfAsa","EfedHIClkcrsxDbJyGamFqvButnpojizh",[[33,1],[13,3],[16,5],[14,7]],5],
+[6,6,"htEAgBxFhtf.qphh3jdxF1CkjDjvbbyllCmn","DCskgtuBhAzaijybmnrEopewIJFGxHcdf",[[10,1],[0,2],[35,4],[31,6],[32,8]],5],
+[6,6,"kotAwsko.kxotf2kctF3dg.dAqhkAlsC..Fx","mEszFBIvJpjdCyuqxgAnarDhlbkcef",[[28,1],[24,3],[1,6]],5],
+[6,6,"regoyvzz2Bddj1EfznxmE3rqxeEhiaacAgai","FGAuohgcjklrqesbpftydxzDwaCHBmJEI",[[4,1],[1,2],[5,4],[22,6],[27,8]],5],
+[6,6,"wxgqwijDb0tdFvvy2Cpstkhff2rwAmffnzsb","IdklihJgpHCBvfrxmsGDAFyEtuawoecnb",[[23,1],[12,2],[24,4],[1,6],[4,8]],5],
+[6,6,"headpakxcmpaEAAwooo2hxllsh3ghzEdttF.","cEaFfGyHsImgzuonDvwxBhpCbdiejlqkr",[[24,1],[29,3],[7,5],[11,7]],5],
+[6,6,"hxhexxj0hahpssCayqlpCC1yrri2ymdgBBBt","dEjpvabicefkoulgFsrAGxCHzymIqtJnD",[[18,1],[31,2],[28,4],[25,6],[12,8]],5],
+[6,6,"AcyyAof.fujoFs.3.Ah.gafAjo1qjcrfDwDv","JmdjHDIGFxrlzfkignvbEBcCuywsae",[[2,1],[18,3],[28,6]],5],
+[6,6,"oirsskranookFBpk3cb0jgEsnq2gwxfjvzEA","IbCmwJnHBGDFEvpxurlfjhszydokeigca",[[27,1],[7,2],[14,4],[24,6],[2,8]],5],
+[6,6,"jeECznfjEmzvBrsuDCbjou2mieo2dqijEb.m","ldjpvfGAuoircqxDJnHmCtskehgbazyFE",[[32,1],[12,2],[28,4],[1,6],[7,8]],5],
+[6,6,"hs.s.gwBroEscfzoEshfsA1.kdd3wv.plEkh","IHqkFayGJsCmzAvgDprjoluinhdftb",[[24,1],[28,3],[17,5],[19,7]],5],
+[6,6,"vgCjyorfzry.n1qfCwddedChnien2kxmuxpw","cekjihqwJgousAtGvDxrEpbfzdFHmIBya",[[35,1],[30,2],[27,4],[33,6],[34,8]],5],
+[6,6,"jwbjqjBcA.yC.3xEEEEa.goFwml.3pgjjfrs","heJIEobyfHvdtGcFalzAwiDkgqsxrp",[[5,1],[11,3],[6,6]],5],
+[6,6,"nrffDal1jjvqyuc3ymjici2BFhpxBrAooyEn","fIgeydzcDblGaAkjinuoBqtJCxFrmvsHE",[[32,1],[31,3],[35,5],[30,7]],5],
+[6,6,"qArzowhon0cbyEnDgcDwrf1kxkBpu.ywoyvj","FzJxCtnqkrlfyIvegABhbdiacumspoEGH",[[6,1],[11,2],[32,4],[8,6],[15,8]],5],
+[6,6,"AoaCn.j.DrrigzeC0Ctdul.Cfni0AuD.vjjb","clksjrtJdIixDHouGvAgECpzymaenb",[[17,1],[4,3],[15,5],[13,7]],5],
+[6,6,"cjwyfcbv2ttDk3soF.FzzkDjjfcobwhaokCE","GsxwlHBvpudtAojhkJcDCzgfEebymFaqI",[[35,1],[30,2],[29,4],[28,6],[12,8]],5],
+[6,6,"pqq.lfEjz.jCbjf.fz.nv2tpBkl.aCDwCwaC","HuwxFbcartflqoenkCImziyDhJAGEg",[[2,1],[24,3],[25,6]],5],
+[6,6,"gcnCnDgAl3lpgktmmkwEdd0lw3riszxBpqts","fdEytsmnghabFDeuvJcGipklBqxrHICoA",[[35,1],[29,3],[8,5],[14,7]],5],
+[6,6,"lkalttnE2tptrgkn0B.EdEtBxExhhlwdlFBE","EFztJnyAhucbBCaGHdevDwogIjkpmxrfl",[[2,1],[0,2],[21,4],[22,6],[15,8]],5],
+[6,6,"abqmc.fr0nfixAwmgAyfkyAvzfk0kgsFllFF","ElFGAHIJkchugCwqojxmDdpebavztnrsy",[[2,1],[23,3],[12,5],[1,7]],5],
+[6,6,"kogmEsnnwkrgnocwEg.bzs2cjbz1EcfwAfcf","JDxrlfIGkCvFuAtqeHzoiEcpnjdyhgmba",[[32,1],[10,2],[33,4],[13,6],[3,8]],5],
+[5,6,".ksekBE2mtsdz0pthxxdttpxhdBlCF","uvpqrwxstydfiozklmCABjcgbDe",[[5,1],[25,3],[27,5]],5],
+[6,6,"tormosrAb1os.wDawcrwbcgnn2llglDgbEAA","IFACwqBDdkeytnJhHbxrlpvGiuEgsofac",[[35,1],[33,3],[0,5],[8,7]],5],
+[6,6,"ctxsCqE0txewEv0sicpzz.yAkvrbkAonvzfg","eJEIkCqyDHwGFsmgaxutfrBplbiAzcnjd",[[28,1],[29,2],[5,4],[27,6],[8,8]],5],
+[5,6,"wbiycB3osoheEtozu1gExyqkcE.BBl","kzBdCxcDsflytmhojwniqvpeuba",[[2,1],[11,2],[16,4],[21,6]],5],
+[6,6,"rvjDDetpj0eeb.yAiCAzawqCtB2pdCzrovEq","feglkrxIGhBDCdiJyqwcbHvoaFEpusmtz",[[24,1],[32,2],[16,4],[21,6],[15,8]],5],
+[5,6,"cocaD.wBdcF3bvAtCgjAlmti.furfo","DtkqeghojdinbvAmuCsxpBwzrac",[[20,1],[28,3],[18,5]],5],
+[5,6,"iwpAoowoAoF1EgwEk3gjrrz1fbbbms","DyCsnwidvBuAkzqatopmgjbehfc",[[19,1],[21,2],[15,4],[6,6]],5],
+[6,6,"fznneuu3DrmfFv2jeeDbbbyesujv1CsjDACu","ekfdcbalqHwjrxvutiDIpBJmsGEFyAngz",[[11,1],[30,2],[12,4],[24,6],[6,8]],5],
+[6,6,"ffiqriAAyc..ffiv0pzve.De.n0BBnbwqbCC","cfDiouBCdGepzrnmxbaFJwItHshjEg",[[31,1],[15,3],[23,5],[9,7]],5],
+[5,6,"vzDemv2jmuFtttpvvf0hbw1iybAaCk","dklmneoitrqxCcbpajhDAyBzvfu",[[26,1],[29,2],[9,3],[27,5],[20,6]],5],
+[5,6,"dlBttuoAeld2pFxuEgh.Echhh.otiA","ukAvaqmnogbBfpcdewxiyrsChDj",[[27,1],[29,4]],5],
+[6,6,"rsmasCjjv2xtD1Dkfvym3gECvqvcoCAyqgcw","HdrIBvCqpiklhgfowcbtzmxDFAeyJaEsG",[[28,1],[2,3],[23,5],[35,7]],5],
+[5,6,"rgbsnbADEqrA0.Dpwd3nqktfflkxBx","zotAvBpeCDqljgybxrihdfckauw",[[15,1],[24,2],[17,3],[22,5],[10,6]],5],
+[6,6,"ffaqrz.v0.bypgCkmCE3klmulkdx..kAtFFC","FfzlychEGAkrxBuJHIosndebaqwvpm",[[30,1],[12,3],[4,6]],5],
+[6,6,"CBcsqcwccAsAsB3gAcAook3xvgf2lltFpEtc","EFHCaADvpjzGdIytusJqekmxgbrnilcfh",[[35,1],[4,2],[19,4],[8,6],[1,8]],5],
+[5,6,"ccycgcoyckl1moco.Cg.fvCvAEnnvj","DczhymrwxCvuBAojkpsengbfaid",[[10,1],[18,4]],5],
+[6,6,"hiEAkFEz.c2.og3oogdfbovrf.f1vvttomAl","DxsCwvHpujdAytEGFIqhmeagJbncfr",[[34,1],[30,3],[13,5],[1,7]],5],
+[6,6,"sgwpBflhwhziscEp1yxx3dFtwc.mCEjDDvfg","JfsIHGgtoFElyvmicwxahznpjbkdBrCDe",[[11,1],[7,2],[10,4],[17,6],[29,8]],5],
+[6,6,"hbjroocnjjvzrbD.cAjffb1An0ikCobnDrwv","lIkJDxCrfqeHoGFvnumdEtacsjiBAhbyg",[[0,1],[20,4],[9,7]],5],
+[6,6,"sEmCxarEvo1qdBw3CyAo3kuyBhhFBlhFxcxk","ymzEABCnFtdHfhblqDJvGIwrxsocjigae",[[3,1],[33,2],[2,4],[32,6],[8,8]],5],
+[6,6,"yehkhiugyovCvf2.yxu3EsaeFbsoaasbkocv","HBbvjGdflAEacekyungmJiqwrshxIDCFz",[[30,1],[24,2],[35,4],[34,6],[7,8]],5],
+[6,6,"zvbvwnfjD2omdxtl1blDfjvqf0rDuyhfjjye","rkefldcbmxawCnDBIJAoHGvuEFpitshyg",[[30,1],[18,3],[33,5],[31,7]],5],
+[6,6,"BockCaC3ppdlquxlthizz2ahiajv2gqasrrE","eGaJgiImnBospyEjbkqHultzAFwdcrDfx",[[8,1],[27,2],[1,4],[20,6],[29,8]],5],
+[6,6,"yyc.hqltcdxfiF3FdxpBtppladC2qtqeuhgg","agbstuvwmyxEhznAplGicFeIqjrkCfHJD",[[5,1],[35,4],[16,7]],5],
+[6,6,"pnnajakBEywj.EAwAofn2tthgwoB1AshdhhF","dEfFGAatsHIzvwJxyBDqgkpeclbrjnoih",[[0,1],[24,2],[4,4],[7,6],[17,8]],5],
+[6,6,"xBDvekaFFD2wq0BppwyclpFsi.wDvsdddhgd","agIEFGeHbJtDmxrlfshoypuvqwdcCijAB",[[4,1],[1,2],[28,4],[20,6],[3,8]],5],
+[6,6,"yafq.z.wxqwewsFucEbk2iArw.Ek3hrnno.s","dJjHBpGFEvtnyhbAxwsqkaflcDmoir",[[33,1],[23,3],[5,5],[8,7]],5],
+[6,6,"pacfCfBCc0qBne.niDr0lhexAccmuogctpiv","bFzhrekqwEnsGuHCIvxJAicgfdlpmaByD",[[30,1],[35,2],[5,4],[0,6],[29,8]],5],
+[6,6,"gg.kbc.ByBrDo3kwddtFd3rrt.l.dDowsugp","ishljkFxtIDGwyupHdAoEJmbqarfCe",[[23,1],[24,3],[30,6]],5],
+[6,6,"Fxtllzc3sBahda2teBEppbDvlph2etxahtqh","ExwabmystzugnvcdeFfkqCAIGprijHDlJ",[[24,1],[19,2],[21,4],[32,6],[9,8]],5],
+[6,6,"gwudmCB.ddmxrzjn0pc1rDmfAqqaqjlgdFqo","EyekrpDoJngiwmxCIsaFjGflHvucbdAzB",[[6,1],[31,2],[23,4],[9,6],[20,8]],5],
+[6,6,"qhvbrauqleypd3kya.iuBp1jFChpplaCpaim","abhfedcmtkgzFyjqApsuBvCHEGDiolxIJ",[[12,1],[24,3],[15,5],[32,7]],5],
+[6,6,"AAAzcEccAAcwosFx3frr2pldo1krcEghlstx","ErFGAHvwxItsymJgCDBnlopkafehbjdic",[[24,1],[29,2],[28,4],[3,6],[9,8]],5],
+[6,6,"FFxxxx.b2ppo.0chrj.eAipjq.xmmcwhzzEs","EarbIycdqJeFfAHGuDohptjkxlvBwC",[[35,1],[26,3],[19,6]],5],
+[6,6,"iClhFmiqdFBpyq1ymaFqu3Cah2uaCdyzybvf","bhnytacgijskdJemElfqwICpHruBAGFDx",[[35,1],[5,2],[12,4],[34,6],[27,8]],5],
+[6,6,"fuinayniff0cD0Fxxtoi2peAtibzjDoqhhmj","DbhmoptzqFrcCyBAJxlefjwIdEsaigGvH",[[2,1],[24,2],[35,4],[30,6],[32,8]],5],
+[6,6,".ogAgoc.BlAphn.1cjcoEiEBrA2mEBw.xtwt","zmEIGyHJCwusqgtkiejcrdvBxDlnbf",[[28,1],[19,3],[9,5],[29,7]],5],
+[6,6,"dDuAbzaCqopcbEys0.zzr2Bhlkewlpjjewbj","cHButsioApjGwxdJfIFEazeynCgbhkmDl",[[35,1],[24,2],[0,4],[4,6],[7,8]],5],
+[6,6,"z.zvfCskoojbp1.krfrgj1iq..sktaxFFxdy","rEFGfmteHldxIDcJaABqCkwphusijg",[[12,1],[26,3],[10,6]],5],
+[6,6,"aEyxxatEw0xAmEkwrozzzj2gy1rrbguirrnf","JgfDxrCalmIvutcsyEHBGqAnFohbdkpie",[[2,1],[16,2],[27,4],[32,6],[3,8]],5],
+[6,6,"wnbaeowoEw3kwossqgvEc1ogAA3xpkFjfgzg","JeDxIHrGFElfzyducoitBnhCbwpjsmgqa",[[33,1],[25,2],[20,4],[27,6],[12,8]],5],
+[6,6,"aBcxFfyo3BCregqhhkakmfDjmkiB2lqA.uxz","aFztxbgnwvmhcsouyEJldekAjBpfqHIDr",[[35,1],[5,3],[29,5],[27,7]],5],
+[6,6,"amkChlua3mxlims.1bzrDbnDimsAdxiaAoef","bxwvHGudtBsjAohanzFgcmyECrIDkelfJ",[[32,1],[0,2],[35,4],[17,6],[34,8]],5],
+[6,6,".Flon.qwfc2rAoscAsf.rcA.nEn1gjlFotxx","GEFbznHehIJDCcvpjAydwuosqimlgr",[[4,1],[6,3],[22,6]],5],
+[6,6,"kjgmonpttB3rjz.zuCnfnbuef0geCajwjkCa","ghilfjerFqwxCIDvJHpnGEAmutcsdBbya",[[5,1],[33,2],[3,4],[20,6],[1,8]],5],
+[6,6,"sckkqFhhl3Axt3DurjlDny1zEqlaqConDavg","erghJipdmxqbkvBlHoEIGuFCtsyazAcfD",[[23,1],[18,2],[30,4],[24,6],[29,8]],5],
+[6,6,"ChEoytpBBo.Frbzb0zempkCFxlx3lbFhpuyt","ryeponmDzAHgCvhjdawEsiIlFbtuGcJxf",[[29,1],[30,3],[31,5],[32,7]],5],
+[6,6,"DfvrsjFfDb1neCfEimzb.jmqhzw2aiCfkziu","lqfrwCIexdvDjtJGAcsiyHzghpbamEonF",[[6,1],[4,2],[24,4],[25,6],[14,8]],5],
+[6,6,"Fmgmjzz1wb.qzD2vnrbbAfzqji.yi.Dwgik.","rbqGdflxpwuniFvmctsjzgBIeCHEya",[[34,1],[9,3],[6,6]],5],
+[6,6,"l.FBwwgmxmAwtpltFBhp0uoxgik0cloltdEd","stEmnaoFIGpygqHJcrACwkdejhzvDixlf",[[0,1],[24,2],[7,4],[22,6],[8,8]],5],
+[6,6,"csasAcxxllBoj1rEoobiDkAobaj1gofg.vDo","gJIHhFCEwqDvijxupdrlotbzkemsAycfa",[[28,1],[22,2],[2,4],[14,6],[26,8]],5],
+[6,6,"tlB.p.qppc3itn0cyDuFhp.bemwkByeFw.BB","mBGagxblAstuyEvpjcFrhDiqnIeJzC",[[23,1],[31,3],[7,5],[4,7]],5],
+[6,6,"cqmiFFg2gaxFgnz2owdz2cBBBfzwsfcllhsd","bsEICdFGHyjmBgaJvoDAtziwxqnkrcelf",[[24,1],[9,2],[29,4],[2,6],[17,8]],5],
+[5,6,"Eoiood1m.ogsttxhk0xxgdFFBkcBpB","zpfukaAvcBqlwxyCDmnohstjbde",[[21,1],[22,3],[12,5]],5],
+[6,6,"CyCuimxxpmtbra0unyiaruEioyDu2.EepgFe","djHpvgBhlfibntEzrFxJyqGkaIAwcemus",[[5,1],[1,2],[30,4],[4,6],[26,8]],5],
+[6,6,"eyckklrnrnvvz0pBhdaecFl.Cm3dlFawsplp","lkjiFhGgboptaqrmsyzucEBCDvwHIedfJ",[[1,1],[19,2],[12,4],[28,6],[33,8]],5],
+[5,6,"omA.Boultlb0hhdwC3iawBqCdgacCq","zubpgkmnofahiBsxjvCqcetwyDA",[[10,1],[21,2],[16,4],[4,6]],5],
+[6,6,"liepouymsdodrj2Fppzfzvr.CyAd1zCagdwb","IwvGfcutbsAnmiapqDkedrhzFgyjlEJBH",[[2,1],[29,2],[0,4],[35,6],[33,8]],5],
+[6,6,"cwowgxABAxgzFt3Djj.1qwwokda.BpF..hBt","rqpmEygaHIhJnuAlziCDwcxjkvbedf",[[33,1],[25,3],[22,6]],5],
+[5,6,"hliFFbvy2vv0y.narmsqwfiDzwvafn","achymoDrwBbdexzvCuAsgkjtfpq",[[25,1],[23,2],[28,3],[18,5],[19,6]],5],
+[6,6,"yoiCqDBwAxhAz1rDbcuu3yhkmmurjcmemmu.","DfxrqlCcdpBoaghbemtsijvwHzFykIEAG",[[2,1],[3,2],[18,4],[26,6],[10,8]],5],
+[6,6,"wzrc.eBr.cqgdvzoukD.r2BpnDDz2lgqy.sj","IBkuwDsgmAzxypqJrljdfEocanhGbF",[[35,1],[5,3],[2,5],[14,7]],5],
+[5,6,"zDrDurbb0lumiBetxF.hmi2Bemkllc","eDdhgfcpqrbaktluzAvmjoyBxCn",[[26,1],[9,2],[23,3],[12,5],[27,6]],5],
+[6,6,".rDvA.nz.z1bv0rrgubDf.cnlpxhllnunCou","IyzAxBCDwuqtslejhgrdpHcJobmFGE",[[9,1],[11,3],[12,6]],5],
+[6,6,"oinbvAl1swsgoqwwwgssws3cFn2pFkBbozDg","GBJbzDygxrlfCIeEHsFdmacvupjtqoikn",[[24,1],[4,2],[33,4],[20,6],[19,8]],5],
+[5,6,"yiBddemhetD0ppFui3jzcExrbx.asa","vbgmnoyktsqxacdefihjCzDuwpB",[[24,1],[28,2],[25,3],[8,5],[22,6]],5],
+[6,6,"Axx.hDof0.xhoFfEmrn2bzrrkdlplBc.m.ee","EyxrwvuzsmgABCpaDbnfchkelJqIoG",[[25,1],[13,3],[1,5],[16,7]],5],
+[6,6,"pppBqtjeq0hfyiizyyy0ihxeFb0FdhEwalxi","leabcdhkigfmsyrouzqpEBGCnFvDxHIJw",[[7,1],[24,2],[31,4],[13,6],[21,8]],5],
+[6,6,"aqtxxhy.i3F..eieFyFD.emcDCiymwtpegd.","aEDbcdieofAGgpvnHqBrkxsFIwtzCy",[[8,1],[33,3],[18,6]],5],
+[6,6,"mjzscrAww1rmAg3DrDjzjacqznnm1mfvAsCe","frHqlkdxpDIwevutaBcGJbsAzFEynmihg",[[32,1],[0,2],[26,4],[13,6],[31,8]],5],
+[6,6,"zbDDeziyht0BdrzneqFqjjemr1.uvmBecfqv","elsfEGdcqbwmrxJDpaohvguintjCBFIyH",[[12,1],[16,2],[35,4],[28,6],[33,8]],5],
+[6,6,".xxxpoaawDkctnkbbAmcA2FArf2hhpmwslDv","GBCDzJymuxrqlpoibnfcgFdethIsEHwkj",[[1,1],[16,3],[31,5],[19,7]],5],
+[6,6,"a.FhCtwBsyotwq3ywokrrngkgBz2dBffbfEk","JaeIcHCGFEDwdyfxsqAjmgvzphuknitrl",[[24,1],[26,2],[25,4],[13,6],[20,8]],5],
+[6,6,"pv.zk.qtBCgFaaddgcwa1iokB.Dvns.iiif.","DIaCwyghBqkedijbsAlntFmopvxGHr",[[24,1],[9,3],[23,6]],5],
+[6,6,"CpxiFtoa0dqdglhlxxkfD0htAbbk0dBkhhAp","IEyFsdmgaGHnbJBopqrcjeufwtkAxDzlh",[[0,1],[13,2],[10,4],[20,6],[7,8]],5],
+[6,6,"pjCbCsCvDozcwbvjDotFp3qobb0jaAzff.nf","JDxrIlGFEskctqefwadCbpBoujngizhym",[[4,1],[18,2],[3,4],[27,6],[12,8]],5],
+[6,6,"Bpbywy.n0qAAucDqEovfr0hhmbvwzonkDvjk","JdDFIjaCpumtwxsHyBrqAoGEkezlfcbhn",[[9,1],[5,3],[27,5],[1,7]],5],
+[6,6,"fbbfzzhw3jbyo3veyzcvr1yanjfjDbFeqmtC","EDflrxJCBAkjzyedpsqwHcboumhatgGFI",[[28,1],[6,2],[4,4],[7,6],[31,8]],5],
+[6,6,"br.r.fbnrjfihzu1qua.Caoqb.0uBCnCkasy","flmkjIiqdrGovBhgHnxbFDuCyJwEas",[[16,1],[1,3],[31,6]],5],
+[6,6,"kvzajjcbrgrAca3sFwoC.k3koxdAFgpFCkCg","EyHJsmdgaBvpDjfxerlczAbkihnGqCtIF",[[5,1],[29,2],[4,4],[31,6],[32,8]],5],
+[6,6,"wygCkptB3iEplei1EaAyqpcBBbrb2jkucugb","dgybhcnIBwGDqkeAoujztEmsvxalfFrHJ",[[32,1],[29,2],[12,4],[35,6],[17,8]],5],
+[6,6,"ckcdf.woslueAto2ClgxFptlA2Bdd.Ed.li.","elEysFAmgaBCtknquohvbiwcjxIHrd",[[31,1],[13,3],[7,5],[33,7]],5],
+[6,6,"faknjavDcj0ypu.0CpyegqteryEmwmmqgtgq","bIGAuicflejmqhgnCdravtxDszByJEFHw",[[12,1],[11,2],[13,4],[21,6],[27,8]],5],
+[6,6,"c.lppBFttpxxr..fbfs.cAcB.2xFFstdldlf","JrqpmgEhsaFABCDijGklHcIwvudexf",[[30,1],[2,3],[22,6]],5],
+[6,6,"gFsytfkoouskgsEetgx.1anbnnn0hBdtjADv","dJsfjpvCAHDzyEmxgIarFlGbwoniceqhk",[[23,1],[33,2],[30,4],[22,6],[8,8]],5],
+[6,6,"owqeAzc3DDzewa2iBydmsivCwkpCxCEgw.Bq","FdfzlksrxDjpJviEByGmgnIaAtbucqwCe",[[32,1],[24,2],[13,4],[22,6],[1,8]],5],
+[6,6,"vvrCwCffn0.dvwsesi..3ykigzamgA.vemcE","AdilIhgpyJfvCGrBHDxzowFnqecbma",[[5,1],[14,3],[29,5],[2,7]],5],
+[6,6,"mcuBiBFs1ywmtltt3lygqyymb2hFCdqgmnuo","cmnopkerwCIFAtBDghbyadfjvsElxuJGH",[[31,1],[6,2],[24,4],[35,6],[23,8]],5],
+[6,6,"o.ipAsrburAEBjfj1.x.2tCEdmfngwpspdr.","kepmFoncsiDxlwIfCjBAhzEGvgyaHd",[[31,1],[22,3],[24,6]],5],
+[6,6,"ihitqxDnaf2hBBatFtmra0ACeu3mseuguuku","ceioumaInCpqrwljbhdtfxgsBFHDyzGJE",[[0,1],[13,2],[1,4],[31,6],[32,8]],5],
+[6,6,"wjDejbtttp1i.Cxvamjnzzibw0xDeingnAum","ghfixjlqeFwvCducHItrDsbJGEpnBAoya",[[3,1],[33,2],[14,4],[24,6],[27,8]],5],
+[6,6,"lcmvvCBnjzf..l0p.Fqvsv2eCFEhduA.Edtx","nkEjgcaiphsyGArzfHuIJBxCvteDbd",[[0,1],[32,3],[20,5],[3,7]],5],
+[6,6,"FtnrjuDyDrauo3nnmadCEqejrn.0vjADrfey","DxfaelkCbsrJjdqEhwIHGFiupcvzyomtg",[[30,1],[7,2],[19,4],[20,6],[14,8]],5],
+[6,6,"kyfvzzr.nnbbshlC3aAzyeims.CwCmov.o..","lfErkxHFDjiybesgmnBdpcvaowuACt",[[33,1],[4,3],[15,6]],5],
+[6,6,"aCdFFnyt0llxaott.dagxuxue3CwCEAyhpld","agmsEfyFbGtHnhoIpJcrBjkdvulAxDweC",[[1,1],[9,3],[27,5],[3,7]],5],
+[6,6,"FFBlltenummaqnc1oaewtm1wFf2aAckdrrAr","JagbycICdeEFHmGzstfuDlxiqojrvBkhn",[[30,1],[31,2],[29,4],[16,6],[10,8]],5],
+[6,6,"BqpFv.mE2gpkudowEAugvgnkpbff2jubrfrA","DJaxrlwgmIyBAHszeEGbvupFncdjthoqk",[[1,1],[27,3],[21,5],[19,7]],5],
+[6,6,"hhpdxCBtB2Byqi2llfq2kxwdmdEckyyFddoj","gahmsyEibFrGIcnfAdupHqCewJlzvxBkD",[[5,1],[35,2],[11,4],[27,6],[21,8]],5],
+[6,6,"xjvavw.nDAC.yhfoCrij1ciAioesibvv.s..","HFEadmBrnDvpjxfeckiqwAozsyhCtb",[[17,1],[10,3],[18,6]],5],
+[6,6,".yoiiywzb2idAfwwEgdBwwEpf2vsEcnzsscc","ICdekwqHBJDvAGpsiFylhEmuogtxcbrnf",[[35,1],[1,3],[24,5],[5,7]],5],
+[6,6,"Cnnvfysda.1Cg1bniyAayyyuEltduigaijir","faEylqrsemxDJzgdAcwCIpbhBotiFuvHG",[[35,1],[4,2],[3,4],[7,6],[33,8]],5],
+[6,6,"pipluazivzurhplpudiyC3eCr0rbenu.uCmi","ekqwCDBmAnIobhtylapcdrfjigxsJEuHG",[[12,1],[11,3],[5,5],[23,7]],5],
+[6,6,"urufvva2.BBmxprrDCFr0xlmqbjjzegBayBq","fslrqepcmxnaovwtDJEdgbyCBAGFzjkHI",[[12,1],[0,2],[6,4],[28,6],[31,8]],5],
+[5,6,"..EotFrcsvdokgcgfAgoxx3BhkDygk","ujvBrzDmxhcpyCfAstqnidloegk",[[28,1],[10,3],[4,5]],5],
+[6,6,"ostmxgolwD0rcxw0Fkow3kxkAppAdhBjDcfj","HBvEyzsdAmCDgalJxrfIhGFtoinbcejqw",[[3,1],[35,3],[7,5],[9,7]],5],
+[6,6,"bcCAEkhcD2nDb1DAskheDAsoaf0svghdvvjn","gJElDkCxrfIFHGBwqevucpdisozthmbay",[[10,1],[2,2],[22,4],[18,6],[25,8]],5],
+[5,6,"syCepc3sehkislzchwppAx3hdg.FFx","bzBcCDdiuvorxpkyfmlnaehqsjt",[[3,1],[14,2],[11,4],[16,6]],5],
+[6,6,"pExkdsFEFlaAxsc3wgvgwj2cw2hBpDEccBns","GJDxFArtlfnEHBaChbmIvusgcijodqeky",[[0,1],[30,2],[12,4],[6,6],[10,8]],5],
+[5,6,"AzccAccc1srbkwkprw.fo3nEgvjDgD","tDCxyBwAznrmolkhcpqjdeugfba",[[20,1],[15,3],[3,5]],5],
+[5,6,"oxwhhvjjjDFr2BdoxA1bArwaqpFh.x","jizhgAukpfaBDbwrnclqodetxyv",[[19,1],[1,2],[23,4],[3,6]],5],
+[6,6,"ppiohpq0pxBBqqeEpeaalwlb.qtt2heueAFC","aHbijnkltzABFvpgmsdxuwceEoGfqIDrJ",[[2,1],[6,2],[29,4],[17,6],[32,8]],5],
+[6,6,"okifbahjEiCqBt2lFznEkCCug3.vvAnvvvrc","mJDfrlxecCBngIHGFEupqikwdyjtvhsab",[[11,1],[34,3],[24,5],[3,7]],5],
+[5,6,"oousmkfvAbBxx3Fkd1ues2xqhBdCiC","kzlmidsoxCujpfcqAehwgabytBD",[[4,1],[20,2],[2,3],[7,5],[6,6]],5],
+[5,6,"wwaAgrgrAcFkl3wxhdlovo0yE.nrDw","DCByktAvcpojqrlgesmxbidhufa",[[15,1],[7,4]],5],
+[6,6,"ascsBhF3pgdBCCow0BpipovDlqp1fjCeguCh","gnyxDtzFAisCHGuvowcpjdbklamerfIEJ",[[18,1],[32,3],[0,5],[17,7]],5],
+[5,6,"gCxdrAzjfesx1yaE0ilasxD2ottptn","zAeBuvDypkCwfbalcdjihotnrgs",[[20,1],[1,2],[11,3],[7,5],[13,6]],5],
+[6,6,"D.vfvCnvosvennc1CCdqEmjuhF3Bpuiiazyq","fleydzurGckaosixqjnmhgDJEtBFwCvIH",[[10,1],[16,4],[19,7]],5],
+[6,6,"taqBl.dakEiFxx3rnbiyuoelbmeo2ipmydhF","rbmhqpcadnuAGtizFEekHBvjwIyJglsxD",[[0,1],[6,2],[27,4],[33,6],[24,8]],5],
+[5,6,"BCdcCy.w3nClx.wyopkFCocFltoptt","AazvBfCDkpujwxylsmqrtebhdoc",[[9,1],[1,4]],5],
+[6,6,"EcyEswcoc3ssvwncknnbnzw.zf2xgwDbgnkj","IJCwqvGzrcyDkBleHFufEtponmsghabid",[[2,1],[33,3],[15,5],[8,7]],5],
+[6,6,"ehnnmit3vjmiyq0texCaby1uCmnuCuuaaaAa","faekdcbqljipgnvmIrsByxCHDEtzJFuAG",[[34,1],[6,2],[12,4],[20,6],[19,8]],5],
+[6,6,"mCatx.xlChtz..addlBt0pFBq1.qjuqeafnb","JgciovwbsxlpqGtaIrydHeDhECjBkF",[[18,1],[19,3],[28,6]],5],
+[6,6,"Ca.qdFmdBqqvlC0dxpqquepne0llBtoyaebm","EmagxdsjbheynftABCFipDkvqHrulGJIw",[[3,1],[7,2],[11,4],[10,6],[17,8]],5],
+[6,6,"ywwwEwg1kkEjstssDrpB1ccvoktk3fBpkhdx","sGEyFmtagHDxzBIArqwvokepjndiclbJf",[[0,1],[23,2],[16,4],[14,6],[8,8]],5],
+[6,6,"Dbbvb.uiwEaooy3DubjrrEqbfygw1jFCwgyp","eHrBkxqdpvjwutscbahDInzFEGJAymigl",[[23,1],[29,3],[30,5],[32,7]],5],
+[6,6,"trCbrmlafociuf0gbqx3dfDDyud1fmqqBeBj","fxJglcewarDvCpjszuHmyqdFEbAGIkihn",[[0,1],[18,2],[25,4],[16,6],[26,8]],5],
+[6,6,"nok.DbDA.kfgbowgz.n1wsjEnyE.0EEaswms","GAuHocvJpDxljkwnhzqgfFmbeyEsaI",[[5,1],[10,3],[4,6]],5],
+[6,6,"pFsEBoj2vvngbjj1Dwtzri.ftjzybcyjsyrf","xJDrlkjifsaqbdvGuoInBmCActHyezFgE",[[32,1],[0,2],[34,4],[27,6],[24,8]],5],
+[6,6,"zqnDeEvrfv0hdyuciob0xnywoz2DjkpAnrzv","eljiJDhgIqCBwFxbHrGEzfdcvypansumo",[[31,1],[34,2],[1,4],[24,6],[12,8]],5],
+[6,6,"zAqzrivsg2xcfk1gnEgkgceEx3xxBpnywbEz","yFfABtCnDhJbceGdaxIrHqEuvlpikgmsw",[[35,1],[2,3],[23,5],[20,7]],5],
+[6,6,"DfazAvq.uDnfvb0dllprm0zmqryeAiqryCnm","clinpqfmrxDuJIAGwCskjedtBbHagzyFE",[[18,1],[28,2],[34,4],[9,6],[25,8]],5],
+[6,6,"ffj.fClB3.yl.3q.atiCipptamAtxsuCkdut","tfzGFgeckAhobauslyvwEqHBCIJrDx",[[10,1],[29,3],[16,6]],5],
+[6,6,"lbzmrridxxptuDfyqemECe3C.1fqfjyebqCC","agDhimfjdskEleqpcCrvxBHAFobtJuInG",[[7,1],[4,2],[15,4],[14,6],[1,8]],5],
+[6,6,"eiuqldjDiqbgvjffnzEkbe0o.Ev2BpoppBsh","EIrqFGHCJDxcdjlpazovbenfmAikutshg",[[0,1],[2,2],[1,4],[26,6],[10,8]],5],
+[6,6,"pECwekydtFiFB.dBphep1Dcbaghh3xqtClax","maogpstqreyEhFizxbABkIwDjcvGlHJfd",[[19,1],[2,3],[25,5],[33,7]],5],
+[6,6,"qehhtxpmxditvu0FFkaqa1iEq1eyqoeywyev","bGhJnacdegtfDipmsqxjruklAwByCFEHI",[[29,1],[6,2],[15,4],[27,6],[28,8]],5],
+[6,6,"gDq.i.wb2zznweEcudkDocu.xld3xdA.sthp","GlEkjHcyszemIgAvpJuqwCohtbDanr",[[4,1],[26,3],[1,6]],5],
+[6,6,"BEBBpidghl3ixbbrvvis2heCq3pppCifkfnm","fgmrqponaslxythDbJcdEAeBCIijGwvHF",[[0,1],[19,2],[32,4],[27,6],[21,8]],5],
+[6,6,"BydBFFezzC1baqi2yhj0tlmxfuivbnpkldqd","abcdDefjlCqBwEIihFnugsvxozAmGHryJ",[[11,1],[30,2],[8,4],[6,6],[33,8]],5],
+[6,6,"uqw.uqj.zD0.FldmdnCltres.0xgfoavArvz","rJaIeGjigmsEpDnHtFoqCwBxfbAvuc",[[5,1],[1,3],[27,5],[20,7]],5],
+[6,6,"BFjmozhcukwagFF3wdkdxx1rg1aiyatxplql","ExCqIkeFgdGysmtfaucHbviJnoBjrAlDh",[[3,1],[6,2],[0,4],[1,6],[11,8]],5],
+[6,6,"vrjziinmuo2qfj.jjq.Eappabwn2BCfAe..C","CfedcFliAbrazxquyDpnGJtmvEjhwg",[[31,1],[16,3],[21,6]],5],
+[6,6,"BqnngjacbD1uncn0uzxzjrjzmEefa.nsbDzy","xwvbFfrulqtJsznhCIHaGEjegidomBycA",[[17,1],[0,2],[25,4],[9,6],[3,8]],5],
+[6,6,"uuexl.eanmbDynji0BCiyimfC0lqBmasBqBm","xcbadjlgpevmsyFBHhEkoinutACwrGDJI",[[9,1],[31,2],[22,4],[32,6],[29,8]],5],
+[6,6,"zbojnzjf2h.CrvEmacFBFFBhzrE0lfurgvyg","sftuvwGxlAohcejdpCJgzbDyrqaInmEHF",[[29,1],[35,3],[33,5],[17,7]],5],
+[6,6,"BoncqahApkwxibj2kh.vvgkDuA0ooxlFtEot","IHECBexFGaJwgqmvrkojnyutfdczhiDbl",[[4,1],[5,2],[25,4],[8,6],[2,8]],5],
+[6,6,"j..rzvn0BBBxBneq.umaCy3.rbqieqCqCiae","gfijeklrdpDJvmBHaonstuCAzIFGyE",[[14,1],[12,3],[20,6]],5],
+[6,6,"bDgCyez0ghBhxw3bvjqkma1rhkCqBByomdaa","FztnrqmicufAGpedbjkgvyaBClDsExIJH",[[4,1],[24,2],[6,4],[23,6],[18,8]],5],
+[6,6,"Bpy.thiFmFFxaCmkuwylq3xhatyB0xagCuCz","agcmsyiEJbouzefABGhjktpqlwDnIHxrF",[[35,1],[25,2],[19,4],[13,6],[29,8]],5],
+[6,6,"ffnk.sp.Eofgz.ooAgEAkc3Epxx3vfjrr.cb","DyCzAvpjdIJxrlfGFEtuogcbakisqm",[[35,1],[6,3],[19,5],[10,7]],5],
+[6,6,"ltddtxqqahexm1yquCmbz0jfqfff0pFCayka","axbwIcdihefgkjmlqBDsypEuoHtAzGrFJ",[[7,1],[30,2],[12,4],[14,6],[19,8]],5],
+[6,6,"l.Cqixa3thahBaBxyhrq0F.xmCf.iepqneq.","aekqCgdntImzcoFisvEfyxprjHGlDA",[[12,1],[30,3],[32,6]],5],
+[6,6,"yeFtBaBekklqoyo1kbhd1urmz0plBCxomvjC","rFstfbhalnycAxBDJCdwIeqjvgEGHmoik",[[1,1],[6,2],[22,4],[9,6],[33,8]],5],
+[6,6,"gyytcFjjnn2xze0EkhD1rbkjvvzzzjdeetoe","DCbIBAwqjzihylnxgecmEvuFGsaHdfprJ",[[30,1],[13,2],[2,4],[21,6],[3,8]],5],
+[6,6,"BzjEuDBjsouszzf.m.j0so.zsrr1agF.deav","eJkEqCGIoDHyAzvjndxfcmgluihabs",[[30,1],[5,3],[0,5],[6,7]],5],
+[6,6,"iAlrjvmvbvDCyAF3sam3pDgkbbffbDCalq.j","aflDkJCxjirBhgAwzmsunFbyEevdocHGq",[[28,1],[22,2],[13,4],[21,6],[4,8]],5],
+[5,6,"yswdtA2FFpg.2pDAtlllgtpdtwhdtx","zupAkvafqhbiorjstBwnCDcdxey",[[21,1],[27,3],[22,5]],5],
+[6,6,"emwtktsqEysAlhslkxff2ddhEik0cx.hpBoE","IFCGbAvwJxtqkmshoyiHeancpzgdfjDrl",[[24,1],[35,2],[0,4],[13,6],[3,8]],5],
+[6,6,"tBFddyB3pFhlCmFFhxqa3euuuuqe1eiCujen","abcfginJdtezFmjopqvklwrxsADIBGyEH",[[13,1],[12,2],[34,4],[33,6],[29,8]],5],
+[5,6,"hzcDmFxc3wCtoeBtt3dtql.llqemBx","pqmstfhcaBedbkuzlvxygnAoCDj",[[0,1],[3,2],[6,4],[13,6]],5],
+[6,6,"mFeBtEsaAEcAECc3vwBykyn.sdgd3kkEobvf","wJcGAEDuoiarlsqyIbfmdegFHzBhknjtv",[[0,1],[16,2],[31,4],[25,6],[27,8]],5],
+[6,6,".egs.fFs1j.CmBExxCidE1w.edEBlmmsgdhy","GAuoflgrmsytEDFzHBnJCIjcbpqhwd",[[5,1],[1,3],[22,6]],5],
+[5,6,"dfcfqBB3tqnoeegDj.vjc3wgolAEFv","tBDwsezqfgAmpCcijyodxnbulak",[[5,1],[26,2],[24,3],[3,5],[20,6]],5],
+[6,6,"CuChcff0BBBxej0hlimnbm2prbbfrwcramnD","bgijklJDCcanpfdmBvrqIuxseAGzEHyFt",[[0,1],[2,2],[12,4],[30,6],[31,8]],5],
+[6,6,"jAbbgaEAgEggk1fbgsDn2kArtb.zoAznvvcv","IJxHGtCFDyrEwqBpzkvefdcohbsamijlg",[[5,1],[22,3],[21,5],[18,7]],5],
+[5,6,"BpBqBp1gmqvC1caltx1ahCeiuluuFx","dabifpceqrjotnwhulzxvkBACDy",[[15,1],[16,2],[13,3],[23,5],[10,6]],5],
+[6,6,"mdcmqBpxxh3dCFpAq.FaAkqdlf.oi..anwe.","gHehijqwBvamCylIzpnsodGubtcxfF",[[0,1],[24,3],[3,6]],5],
+[6,6,"rabbrueunnyClyhtqeBx0Fqme.CC1jeiCCeq","stbhfeknFqwldcaDmIorxpJjivgAGyBHE",[[29,1],[12,2],[34,4],[6,6],[21,8]],5],
+[5,6,"BwCgAjjacv.fC1nx3malpssutvgEyv","BcAhmrouiwsxdlCvyjgpbftDeaz",[[14,1],[15,2],[29,3],[9,5],[1,6]],5],
+[6,6,"Amgm..FmBdCds0lF.Fwih1gewaFCkhxht.tB","EybFsGmIJhdotCkgparijlzAxwBDuc",[[10,1],[14,3],[8,5],[23,7]],5],
+[6,6,"cAcEhzx3hfrqDyb2nnfqcDDCci1bviFegxok","frgnblIqEtkxzwFDJyijGCHvBuodmscae",[[34,1],[30,2],[32,4],[27,6],[3,8]],5],
+[6,6,"zbjrnnfb1zymh.yF3qvvacbi.l.Fr.euaACy","flCedrcbxzwJakjohuBHgGvtsFmpIE",[[12,1],[10,3],[21,6]],5],
+[6,6,"fCcvCydqg3iFf2BhhhpA3llbioiqFxioCCqu","xfFzsetoAGbmipcvwgqrdkayEhBCIlDJH",[[6,1],[1,2],[7,4],[24,6],[28,8]],5],
+[6,6,"yghhAAjvzb2ducchszfvz2sla3fDnooDkDbs","JGDCEIwqajlHeihFBugxrmftsAoynbcpd",[[17,1],[27,2],[12,4],[2,6],[14,8]],5],
+[6,6,"ffvvyjDDr0jnxx.BBxx1erieqae.ecDn.nc.","slkmnpqewCfIHFrdcibahEguxADvzy",[[34,1],[33,3],[7,5],[29,7]],5],
+[6,6,"lleBBFe1asCuuyqommmys1uulhBF1amnvAub","yacbdezgAkBflHqmwrisxDJpIGjntuFEo",[[33,1],[35,2],[8,4],[34,6],[14,8]],5],
+[6,6,"tthBCB.oono.Bp.vjres.rfiuc1mwibrbDE.","eaIbHGcrFEzmdfxDqpswCkyvnjtBih",[[12,1],[28,3],[21,6]],5],
+[6,6,"yxCdAxma.3scbrrD2jmaiakwffiDAjgtitot","rDICwcpBkonmeauAGzyEFHJgbsdfxlhvt",[[2,1],[0,2],[6,4],[7,6],[23,8]],5],
+[6,6,"Bqtxtpmffsz.mjcgiiCisw1axBF1vvqaEuii","yzbakcdDegAfmCHqvGspEujoihrnxItFJ",[[29,1],[32,2],[17,4],[23,6],[19,8]],5],
+[6,6,".fgEuzaFhk3Bmpx3dBukkaeFphFqyFyrrgEz","gymnhseoIjdHqvBiwECflrJzGFAutxcbD",[[34,1],[33,3],[25,5],[26,7]],5],
+[6,6,"yyppxBk2yCFhwdCyFhx.euFEprr0tbwBlxbk","abcdiyeEfsFjJpmgGDHvCAzouxwInklqr",[[24,1],[30,2],[13,4],[34,6],[22,8]],5],
+[6,6,"CF.xidCBa3xx.ypaBt..hd.Blymcpqiyggrb","eaubgvyEdJfGhHBipxklnIzFoqrADC",[[32,1],[8,3],[13,6]],5],
+[6,6,"FEoBByxk3rbgdku2Bgxwapyvakat1EagmBqw","FztnhxbJDafIrlsgomuAkyEjBcGHvqdew",[[23,1],[18,2],[12,4],[9,6],[21,8]],5],
+[6,6,"illhanpFAo1iuA3gqEinwcgEevs1gryckenn","fGaAbJlgIDqmcsydCHuzFveEpwjxtnhir",[[35,1],[29,2],[4,4],[31,6],[8,8]],5],
+[6,6,"mpplxxdvqE2yj.n2pFafakwjugeossyvjkDA","HaJbBcdvoqjreImxGgfFiusyElACDzwht",[[34,1],[6,3],[8,5],[11,7]],5],
+[6,6,"BBtpxFeyBp0pa3qEjjCay3wuDDyCngbrjnog","abghijJDcIHGFoEmtuAdelCfrqxwsBzyp",[[34,1],[19,2],[28,4],[11,6],[18,8]],5],
+[6,6,".dhexqn..anbe.EyCCpF1iiEyyhqxxqeh.lF","bdjsltkgzmFpvyfEBGcACDeqIwrJxo",[[10,1],[5,3],[17,6]],5],
+[6,6,"waigppsDy2ddsoiEoalB3dhhsBmw1yEnuAay","EciosymgHtAGaBvphklzdwxbefrDJIFqn",[[24,1],[1,2],[21,4],[25,6],[16,8]],5],
+[6,6,"nnnbfDn0mlywysjiywhbD2FBrf1wezqzmgeb","feksHBwuDtxJrdlcibjpaqoCGgzIymEFn",[[29,1],[35,2],[9,4],[6,6],[13,8]],5],
+[6,6,"ffffrmnnbr0xlCF3luAqyCra.zjmoetwdtpe","fEejldcbaFrxiGhHIDJmnovgCBuAqtwzs",[[11,1],[28,3],[18,5],[26,7]],5],
+[6,6,"bzyfjyE3vbnkcqu1nkkeCeFblsfa0jcpxehr","yfJeDdcbxEarslFkqvBHjmgznitGoIuwA",[[2,1],[23,2],[31,4],[25,6],[32,8]],5],
+[6,6,"rj.Dkvrfjnbybjvz.nxfrDkyrqqm1a..ie.C","rfpsonlxmkDweJjdvuBtiHhbAaGzgy",[[10,1],[9,3],[8,6]],5],
+[6,6,"mwqoxicpgoFFcd3pFFtle3FxA1eiEodABdtd","EFsGyaHmgcItJnuBfAiwxpjdhDqkrlCbe",[[5,1],[2,2],[28,4],[29,6],[16,8]],5],
+[6,6,"xbbjfbusCocuk2ptFiohF3fiBB2ddpAtpipk","yEfazsglmrxwetdcbFoGBhpuJHIqiCDkj",[[11,1],[22,2],[31,4],[35,6],[29,8]],5],
+[6,6,"EoFE.Aj.vv0ldodttAxgf2EEfkgfbAf.oDr.","lzjigGtsDnbCmoxrfIpqAwByHudEac",[[29,1],[28,3],[34,5],[20,7]],5],
+[6,6,"mrgqqenjbz.zqmo3cudnrj2flmkiAiusEuDD","JGlyIjiCevAqhsxudtgaofcbnzrFmBHDE",[[4,1],[23,2],[0,4],[31,6],[12,8]],5],
+[6,6,"zeDuve..3movnjarbu.Cq.puvD.rbeymiBni","olfdrxbDJqCupBznGmyecatEwFjIHk",[[1,1],[4,3],[19,6]],5],
+[6,6,"lxvejbxp.y0lamCedma1CcrzqqCgqziqiclr","dHjBpgvfhDxaelcbJronmsqyEwuzACFGI",[[5,1],[4,3],[14,5],[22,7]],5],
+[6,6,"thpBhBm3xcpphqB3BdselC1uhaBipFlhBoCx","mabcydHgEnseFtzfovBujqriGACklDxIJ",[[6,1],[31,2],[8,4],[26,6],[34,8]],5],
+[6,6,"c.bniqBxvjjybqD0p.tulfjeDk0odb.B.Fde","gfhlFznsxkjDitwvJHueBdqcoymCaI",[[29,1],[33,3],[20,5],[14,7]],5],
+[6,6,"adFyxdD0vvbDdjy2eyunuj0eanijieqwlsps","lmdakbcgejisfyrEoxHJuDFqvAGItCBzn",[[33,1],[31,2],[14,4],[16,6],[27,8]],5],
+[6,6,"m..qwxEyuqkDDeoqo.oeoy3lB.kCchDmca.D","djpCvBHGAhynDtFuoiJEsaqmlgkefx",[[28,1],[8,3],[0,6]],5],
+[6,6,"rbafcAnmso1Dr0bnCkFhrnekBxlBuwqq.nac","slqwCeIJyDzxArpBfotdcbhmFvaHjuigE",[[2,1],[7,3],[19,5],[33,7]],5],
+[6,6,"euiAAhdf2sBDf0jjDbgsAAwvnnD1nDgAtaFF","lrcDqpgoCvHAzyjdFtEGIwJukesxabhmf",[[30,1],[23,2],[31,4],[22,6],[1,8]],5],
+[6,6,"iww..eC.smFvnff0dBqEEuExAvnE2Bldlct.","EjHqFraGIDyofnBmAzguswitkbcvlx",[[29,1],[5,3],[6,5],[11,7]],5],
+[6,6,"xxildhj0xhpzyt1meqivzaanCqu3iCirCuqq","xcabildgjkpefqvwmutsyCEInrAGDJzHF",[[6,1],[13,2],[21,4],[18,6],[26,8]],5],
+[5,6,"v.zzrp3miDfmc0qtjcgyhjbjCvEwki","CjpeodctaAyhxDwBzrsmqflikvu",[[5,1],[27,3],[20,5]],5],
+[6,6,"EviwCjBve1EicDuEEaolyc3xtl.htpgBqplu","cgyfziBEouFGCHlDsmtIarvqpkednhxbJ",[[30,1],[4,3],[21,5],[7,7]],5],
+[6,6,"owe.FEo2impFbfrrzjcpicxFgxac0FAtdAFp","rHcqEpFonmyGiuIJAsgajBvztkwbleDxf",[[24,1],[8,2],[27,4],[25,6],[1,8]],5],
+[5,6,"qrr.uhbj2urrzkeqnnvnAb2lezDDcC","etfjsCoyDrqBxAznhgavmuclbkp",[[23,1],[21,2],[2,4],[12,6]],5],
+[6,6,"AyaBxwshqhrnsdlllbouqa3wo.u0aFhtCwFd","rElysmcngoiapqkhjuAFbtHGIdJvCDexf",[[2,1],[33,2],[10,4],[1,6],[28,8]],5],
+[5,6,".aCtFeikky.AwEohhtFnux3FpqBcFc","bpBfqcrDuzdvmehtsxyoAjlCngi",[[29,1],[26,3],[23,5]],5],
+[5,6,"FiBwoj0httznDwbaofg.bDn1wyknmr","oAbDfhijysrweCnadvumlkpzBqc",[[0,1],[17,2],[12,4],[27,6]],5],
+[6,6,"hmllhtymB2edqytdyszybD0dtC0xCtauodvj","aGbhcyJdginemkqvfutsICzoBFxDErHpl",[[24,1],[34,2],[21,4],[14,6],[17,8]],5],
+[6,6,"Bow.jgizDzDfC1viogytBqthhBd2hdiplclw","yaHClzkjiDAghmsEptvuwxFJrfGIeqobc",[[35,1],[15,3],[4,5],[31,7]],5],
+[5,6,"lwyswo1ronAqwwclu1gclBh3xdhDED","CcuDBzapjvkwsAnifdhlbqytmoe",[[15,1],[26,2],[22,3],[7,5],[12,6]],5],
+[5,6,"qBtBhmbbzrew.lbewaxaa1C.CiEmpl","ajbfcdeiAkphgotruzwyqslBnCD",[[8,1],[16,4]],5],
+[6,6,"isChfqAhBghmkwsr2mE.swhAdkA1wncBBdtF","EfFGAcHyIJsDumglrhxioazCnvwpjbked",[[24,1],[0,3],[7,5],[28,7]],5],
+[5,6,"FFBwzCAx3dt3pipus0lheslpnacpmh","AavqkgbfpceuhdyjzwxmBsntCoD",[[4,1],[12,2],[22,3],[27,5],[14,6]],5],
+[6,6,"youojfvbbr.em3.fDbyoq.mexj0lBCr.nfgC","frqlpxDJjihgIHGyceEuazBCmbdwts",[[34,1],[2,3],[0,6]],5],
+[6,6,"ccnnErfw0romz1frECxah3jjbazzoufmfekb","xIwCfqlkjerpotzhbFDsmBAydcgJuHGEa",[[28,1],[18,2],[3,4],[6,6],[35,8]],5],
+[5,6,"noko.E.wjEDzzbrBFwtFo3olrEccxp","oApBnwmlkqzrhCcDubystjfixda",[[22,1],[24,4]],5],
+[6,6,"lE.EsulvgA.zhhodd.aj1.bbqtyE3nuFmcCC","xgmHwoinltaspqBAjDfGyhEdzIeJFb",[[11,1],[5,3],[31,5],[34,7]],5],
+[6,6,"CtBxltqkppBnC3hkxjCty3aaeu0xdtexsulk","agbGmhlsoyEicjuBktJpCqHdzFefDrxwI",[[35,1],[17,2],[31,4],[16,6],[23,8]],5],
+[6,6,"miCBCgzsqEocf.mEg.j.0lddnwm1ns.wxFFB","FGcbzhHIJDiovswxlfCApjeqkmagyd",[[0,1],[4,3],[12,6]],5],
+[6,6,"lBxmchCwgwcetFg1cfuE3jknAFtp3rBFuCuh","abDEyFzgtmAxdBIsGcwvqkeofirnHJljh",[[12,1],[23,2],[13,4],[17,6],[11,8]],5],
+[6,6,"BaBhpth2qtuyyla1iceBal3cmzuqqcmFuFsF","agbmcdesfyEIkiqouAGntFvCHJDxrBzjl",[[8,1],[13,2],[31,4],[19,6],[11,8]],5],
+[6,6,"waBBFFwqff0jcqpFpzcylBhpsAl0ppx.pDCC","EbysmgahnzltuAvcwxdrejifopCDqGJIH",[[11,1],[9,3],[17,5],[32,7]],5],
+[6,6,"jnEACnjfAwazbr1zrrzzq1qunmCsumnfa.ie","reqpunlicBAGmkfwCIxjdtsbhDgzaJFEy",[[27,1],[5,2],[22,4],[3,6],[31,8]],5],
+[6,6,"kwB..BhsddxosgzneAcEhf0AE3.AwsEg.olj","EJDytFgnshmHIabijuCkxqvrlpoBcf",[[31,1],[33,3],[23,6]],5],
+[6,6,"fyzcmnwrv1zmwj0jzDr0baaCjvbeezwsvyaE","flDJerqbxpkdwvBHcuaCFAIzGEinyhsmg",[[31,1],[15,2],[13,4],[30,6],[8,8]],5],
+[6,6,"FcoBiBC3vvybtu3.ADdbfDADfDjjsfayapso","IekmCswqDBArzxvuyltjiagncFGEbdHJf",[[17,1],[29,2],[35,4],[0,6],[2,8]],5],
+[6,6,"CpClsyA0.hhdEBeddfoBp0l..leu1uByeqxq","EscamgotubjzrAklGnFfdpqwDeBHJI",[[17,1],[9,3],[5,5],[29,7]],5],
+[6,6,"qdtFFFaelkmpi3fnnnaa0kxytlx1vbmagkyy","rqaypobcdefzGhAgDmtHFsCvjiwkIlxEJ",[[33,1],[29,2],[6,4],[10,6],[22,8]],5],
+[6,6,"BlFx.A.iy.awB2xuqftFBxynanfn2vds.lFh","mskFqwDabEyhHcrItBAJzxoidlufpv",[[29,1],[17,3],[8,6]],5],
+[6,6,"dcEngwzDvk1gDbb1ngbzjoDwc3jwCsDAvswr","HJFBDvxIrlefdqjGiwhCguAtocnEmsyba",[[4,1],[0,2],[22,4],[20,6],[24,8]],5],
+[6,6,"xlxFlhlxCC1qyketdti3eayAmAq0dtpzkoyr","gahbcmdesnGyjifoupHEvCqJArDlwIFxz",[[30,1],[33,2],[11,4],[35,6],[22,8]],5],
+[6,6,"smclekssEoksB..B1kFk.ohlx.3dxxrgazrD","yGicBmCDJpsFIHvEgtweaxrkjbdlfh",[[18,1],[1,3],[4,5],[7,7]],5],
+[6,6,"nyrvrbaC3.jydBdlviq1jjCCpipeauqeaqhq","mfnlbhoepkrxqwvdDBJcHuzayACgGsEFI",[[4,1],[16,2],[24,4],[20,6],[6,8]],5],
+[6,6,"BadCdtDD.0l..2tmctldpowki.ghAlAhwwkb","dkhgbGIsCEacHeytwqfJABFoprDvxu",[[32,1],[19,3],[15,6]],5],
+[6,6,"xEEiaogd1qsotrfi2fh1rugowdFeBBtxxyxk","edEjmpvJsrBHayghzFGIACDxwonlfubkc",[[18,1],[24,2],[7,4],[23,6],[2,8]],5],
+[6,6,"melFEBrr0dfnr2cCcvrzDznjbbwq1jcDvgsC","IxlwabkHcDqjeEvudrtfhJsgGAFopBzmy",[[33,1],[30,2],[17,4],[26,6],[25,8]],5],
+[6,6,"zDjifexqsktCbbf2dlii3otv.rzoEqo.xz..","xEdgGHBvofeqnmrjCcblaDAshtizwk",[[28,1],[11,3],[7,5],[18,7]],5],
+[6,6,"mkdiukok0ocdcA.s1nkwgstdhpFdlwfzDEzo","aHJyzIAGFtnEeuDBhsbCvwpxmgrkjdclf",[[17,1],[3,2],[29,4],[21,6],[11,8]],5],
+[6,6,"zv.qjjBmpe.Csclpnukt0epD.2dlpz.Edhxk","sfdebatmxDghlFAnGHrIJoBCqpjviw",[[6,1],[35,3],[14,6]],5],
+[6,6,"yawavgmboc0kccs3nEw3jDfjfnrnDgpBAtff","aJxwDrCvEqBGFIluAfzyHoigsndcmjehb",[[28,1],[32,2],[1,4],[3,6],[13,8]],5],
+[6,6,"fCgnCmfzz0CFgjvzybD0BlqeDbcr0pkwAeur","ekbrqFGpJwBDoIAfdizynhuclsvExmgHa",[[32,1],[5,2],[26,4],[7,6],[30,8]],5],
+[6,6,"aBlacpyjD.1beqrCajgB0uupFlpqalxBzyei","lqwCIadeiypgvEBmsHbthzcnroxfAFDJG",[[3,1],[17,3],[19,5],[31,7]],5],
+[6,6,"qmCCdnqpxa2Baxc2lBcpxplyt0hlBBdFhpgB","dIaygEFcmstnhfuGijbAevoBHqwClJrDx",[[2,1],[1,2],[20,4],[33,6],[22,8]],5],
+[6,6,"kowgisogEwklwsE3okf1Ab...AAq.tdkdFtt","vFzEGHAunoicIJsmjBhdbgqDklaerf",[[16,1],[18,3],[17,6]],5],
+[6,6,"kyswsawtg2txw0gstnEllFxnooph1ycxFdpB","xEFrysmgatuGHvfwzAIJoiBhcpkldDbqe",[[5,1],[25,2],[7,4],[14,6],[1,8]],5],
+[6,6,"drn.rnxfbmvqgeCy3iniCmbvf0eyladmayeC","jpgfvlBHxekcabriDoJuhnAGtCyEwsmIF",[[0,1],[23,2],[30,4],[13,6],[22,8]],5],
+[6,6,"vuviympltqxxbbEA1aff2kyCnbDoeam.nsvb","dgHBfhjvikJlIprewbcaCxDAGotszynmE",[[35,1],[4,3],[14,5],[19,7]],5],
+[6,6,"ibycabprC2tbx3C.rajjygjCiumgyezyuAjm","gfclrixoDHuqJAGBvdkhwtsamzFebCyIE",[[8,1],[33,2],[12,4],[22,6],[4,8]],5],
+[6,6,"hCFwwdcywodbkC.3.a.esqsdD0phpFEyllA.","bahnEtABFIGyHmvCjDcwgduikxeflr",[[11,1],[32,3],[22,6]],5],
+[6,6,"EiEDnokcgDfsFgnf0ArrnvvnFg3ba.wAplhz","FExwvGJrutlkHsfIzeponyiCcmhjBgdab",[[35,1],[24,2],[1,4],[12,6],[3,8]],5],
+[6,6,".zfirEejj1yofAjuvEp2iuhcBzqorceAkEhc","HFJDxrlfdBseykpvqicoGhuCAzwbnmgEI",[[18,1],[32,2],[6,4],[13,6],[25,8]],5],
+[6,6,"dec.Fu.mt3xxp3peBF.mpeBlvmbqjADukqv.","bhipvkBHlmtofuzFwxqDCrGAaceIyE",[[5,1],[0,3],[29,5],[34,7]],5],
+[6,6,"jCvuvCn0Fpllmbueiqitqe1ieaufyyx.Bhde","fdebigcjamEsklouAytrGHpqnxCvDzBIJ",[[19,1],[9,2],[32,4],[28,6],[27,8]],5],
+[5,6,"uxxxFD0xxfqamCklbaygrf2y.knorz","DjabhicdnfeCsxBvtoAmlkuprqz",[[15,1],[27,3],[25,5]],5],
+[6,6,"bAbnmuCkEumol3theBzizv0dpy2tutneDvAv","mhobtzFIyekfpqvxCusrdcaJjHGBDiglE",[[24,1],[4,2],[35,4],[27,6],[29,8]],5],
+[6,6,"gwfozizf2onigfgs.bv2BEBadzzsoqvDDknm","HrBflexyvDpjJdIGFCAkEczuohngwsbma",[[34,1],[10,2],[18,4],[2,6],[22,8]],5],
+[5,6,"FjnerAmgcCko.3egt1eywddkAwxhtE","dzDAupBCqeaxjocbktyfvlgishw",[[4,1],[0,2],[24,4],[8,6]],5],
+[6,6,"tznDDCt3yttwfb0hhvqqlglvaej1kniejanz","ferxdDJlIcinmbapqgtzjksyCHvFEuwGA",[[29,1],[0,2],[6,4],[33,6],[20,8]],5],
+[6,6,"igz.DDb1uk.fvnnz0DaieAutqaes.hteqo.q","HfrBeponwcvmjiuAlbatzgsxFyDGJE",[[15,1],[30,3],[24,6]],5],
+[5,6,"hoygguomgwbE2jreEg3jj1DrrAuBcd","ytxocwqlAungbhCzBrkDafjepid",[[28,1],[0,2],[25,3],[5,5],[9,6]],5],
+[6,6,"yBpyFxosgi1ud1rauCgqnauqDDj0xFFqhiuq","mdjabpvCDAHzcyeflqErwxIsohtguFJGi",[[30,1],[16,2],[22,4],[23,6],[19,8]],5],
+[6,6,"tohaFFictCxxa3saxxmcfawjykBq1fyst.ox","FdjpvIaBxgztmhbsyiEAcefDwuGJokqlr",[[0,1],[22,3],[26,5],[32,7]],5],
+[5,6,"vgjqehDbDzv.0espBBFphxf2ljorbc","pqjrAisthfgdnueDCyBovbwckaz",[[3,1],[5,2],[4,3],[24,5],[22,6]],5],
+[6,6,"rsmc.AsrnEzcr1gcoE.wrc2wfwzckbfkE.k.","FBzvpDxtGrjldIECufkAioyhqbcmag",[[32,1],[2,3],[16,6]],5],
+[6,6,"pznnDuqsEC3kaAEuBkD2AudlagA2lAigEtig","faedcbjGpAvuFJDozsiwxrlgmyEnqHChI",[[31,1],[26,2],[29,4],[6,6],[13,8]],5],
+[5,6,"wasEgri1wol2lsovjz2bjDzfDfznbk","kbyDgtCBAojezxrnwicfqdvmpua",[[28,1],[27,2],[13,3],[8,5],[21,6]],5],
+[6,6,"jsuyckxhhFDficC3bczz2xxhagoqvgrooav.","FglGAtdskcvwxhijoDrznfqbCIeamBHyE",[[2,1],[7,3],[29,5],[12,7]],5],
+[6,6,"fnDnrrffrqnqzj0Fmupua3qauu.aiuEBykou","HEflekqdwjihcpCbnagsIrmxtDyuBFzJG",[[34,1],[31,2],[17,4],[20,6],[27,8]],5],
+[6,6,"abDnojr.D0w.rrCjkrykul1kywqhe.zoase.","fxqkerdFicopngauzAbGHtmsCvIyBE",[[0,1],[28,3],[33,6]],5],
+[6,6,"mBwihlCiwChvpqtm2hqll2hbyug.hlyaEdxx","djpmaGbgsthuyEAnoiczFkCDeflHxwIrJ",[[32,1],[11,2],[23,4],[28,6],[22,8]],5],
+[6,6,"llDsanuff2eBdtlwCBqitcqtwm2kmF.yEkCC","HaemBgsvkpyihlqdnobtzFruwxfCIGDJc",[[24,1],[5,2],[1,4],[22,6],[32,8]],5],
+[6,6,"uCdbAwjCj.jDf2nnbkfb0wckrrrvnkczzvvg","JbDhlkCxrigfIBqpoAzyHwEeGFvdactms",[[30,1],[0,3],[33,5],[21,7]],5],
+[6,6,"EcyxxjAciF2Fs2uFhhsEu2FlwpahluslpBlp","ciEfFyouGsmAgHIJztpahqbrjBwxClDde",[[25,1],[32,2],[7,4],[27,6],[3,8]],5],
+[6,6,"gg.fk..DaAoEDrj.fbf2uhoBwzyzcAv.rjso","IrqCiwJkeoHnGuEAymDBzsavjxlhbd",[[29,1],[24,3],[3,6]],5],
+[6,6,"CBkkkbat1kEECtp3phFhlyBjq0xqtnaqgCxx","afgmshnyEtxuojvDqrwbAGdBFCHIJlkce",[[29,1],[23,2],[1,4],[26,6],[11,8]],5],
+[6,6,"hFxpbcBnDn2Als3nrkuwnbzkuwmtE.ilkhhw","gJmxrlwfvGeasyqEFpHICjubzihtcnAdB",[[22,1],[0,2],[16,4],[1,6],[19,8]],5],
+[6,6,"pmFbnzk.tjACFFqh.Ckr0jEfduui1z.iexa.","DfwIkedybmaclsxvgrjniotApGzBFH",[[12,1],[11,3],[17,5],[15,7]],5],
+[6,6,"oAAwAzcxsx3jk1ffbbxanjvDEq1rAyEdwodh","GEHxyrswvmlqgpFauIotJzfhbDCBicjed",[[17,1],[5,2],[7,4],[28,6],[4,8]],5],
+[6,6,"ub.fDutDf0hCuj.DCmFysbymul1s..mAwwai","fegslramyExdHGkJibBuhqpznwvItF",[[0,1],[33,3],[31,6]],5],
+[6,6,"rvffnDDDzn0pacAtDixll0xqbD2rsugAFxtv","fsejldEcrbJihgtuFqGzHoamynIxpwDCB",[[35,1],[31,2],[19,4],[14,6],[23,8]],5],
+[6,6,"zwoAjmrwEon.AAkwsnbb2hdhAEgk1yDrgngg","GAtvwxosiIJfcHFEzneBhpbkrjgDqdyma",[[34,1],[10,2],[17,4],[15,6],[29,8]],5],
+[6,6,"eEqgwE.syfokbs0bEkcEw3.njD.vjjD.ozkz","DcIxCqGkueBzytJrljnhbHimfEpsda",[[32,1],[19,3],[8,5],[18,7]],5],
+[6,6,".noazyAh3epmttt0chlbAwvzcnckwmbDDAkD","HJmnoBIsvGFdEAuygxwCtfqhcejrklDzb",[[34,1],[23,2],[5,4],[4,6],[11,8]],5],
+[6,6,"f.C.fwjn0p.lFymutAnCfuzkf2qah.dfborn","cjlJhxgrwpntfvumHBosqAIGeFCEay",[[33,1],[30,3],[24,6]],5],
+[6,6,"xzjaobA3veoaEjA1sijzwusiwC1Cgmhzvksy","IfEldrHxCDjwJqvkeiGButoncsFyambgz",[[33,1],[28,2],[21,4],[0,6],[24,8]],5],
+[6,6,"BrqDCwwwAbcAwzg2swg3chAsw.rDosnnjjkA","IJeHGFCEDxcrlwfyqadBkAbujoisvnhmg",[[2,1],[24,2],[27,4],[9,6],[21,8]],5],
+[6,6,"ypdgdxm.0gd.qbvk0.qwFcaEss.AttkBhkFp","EaHFBvGpIjdJgbzymsCDtckeofnxwu",[[25,1],[1,3],[2,5],[23,7]],5],
+[6,6,"wmxgyvEAqctsg2todbhE0otspwFoBovj.jwj","JIHBFzvEbpjdyDsmegAtoqrfacChxliwk",[[1,1],[24,2],[17,4],[5,6],[8,8]],5],
+[6,6,"xhbEuEBzfss.r.rEwstll.p.aba1nkbaye.o","sJtDuwrCHpjfdaecqkbiogmAGhyzFE",[[4,1],[1,3],[14,6]],5],
+[6,6,"AwAEAAxb.1fnsodu3gkwzuCokshEAopktpdx","EFysgzGmalHtIJDxnArkphowbvBeuCcdf",[[25,1],[10,2],[29,4],[15,6],[27,8]],5],
+[5,6,".cwb.dxvwCkbwgojjvfEbzn2EfbznA","jDytoCwvuBfAsznrqigphkdmclb",[[28,1],[3,4]],4],
+[5,6,"ryroeByd1em1mqmlilauuuu.mhpxax","bfghzejnsCdAotBDcapkymqurvw",[[15,1],[2,4]],4],
+[5,6,"bcc.onzzzrtFx3Fhbcrvc2lulnjfCf","jtkslmxCoihDgpfBAwyzerqbcua",[[11,1],[8,3],[17,5]],4],
+[6,6,"Bkwo.x.skgmxa3vkywhll3pdqC.eatCulyE.","stupjBakdwHxqCImzyEDhroFbGiclf",[[34,1],[12,3],[7,6]],4],
+[6,6,"shxixz.gbi0yDDnn.Dcbfj...ffmraAhbavq","rvdjpBonmfEHlsaDuCJAzFthbIceiG",[[30,1],[11,3],[34,6]],4],
+[6,6,"scmihhgA2C.trcv2.hwAt.hevocrEs.ollBF","cdFzGHItnhJAbDjCBomysgaerfulxw",[[26,1],[28,3],[20,6]],4],
+[6,6,"eBxullo..uEEve0xFEletuc.Bm.m1btDcErz","yJabIntcmdsefjpvuHEDwGrqFBgzkl",[[18,1],[33,3],[29,6]],4],
+[6,6,"qAhCdaiAtoxli3lsldrnncD.xy0chhlqscxD","dHBvpGajwJuytgmEhzbisFoIkqlcCDefr",[[22,1],[5,3],[14,5],[34,7]],4],
+[6,6,"ow.Ckusjj0ffspFpAudFdtFw.wuy1DdAgE..","lGkstuEmvgnHwaopdiDqehFBzfrbxA",[[30,1],[29,3],[31,5],[25,7]],4],
+[6,6,"cgcwAAkwb1fDk.ccABp3FhxxvmrrrDlmAdwB","DszFulCvBAhywxbkIEdmgaGoicHpqreJf",[[30,1],[7,3],[3,5],[14,7]],4],
+[6,6,"FFC.F.CyuBxnCb2qBwe2dsbjeowt.we.wllo","ciabeGAgmsyExJHIhlzunwjpqkDrBv",[[32,1],[35,3],[7,5],[21,7]],4],
+[6,6,"dxulwEa2llklfnfrzznn2xgF.k.ucF.tx.rA","JrqFpICoagnwmcbGtskezijldvBxDf",[[31,1],[2,3],[19,5],[21,7]],4],
+[6,6,"sthyttldl2hnA2ghoCsEwEovcgsg1wdvvvjz","EghyJiIHGFsdmabcefAuoBzDxwlqrtvpk",[[3,1],[11,3],[27,5],[25,7]],4],
+[6,6,"AokAACAwlosysgo3l.sgtgBtbfbD2tvwffcE","JfIBAzyHFtnvGhEbsmuojgidwcDqkaxle",[[31,1],[21,3],[11,5],[29,7]],4],
+[6,6,".cuqouepBqzaeooCdueB3Cpitkmu3baxEdxl","ygdjGmscpvEFflrHBIJxkzhitoDwnbqAe",[[32,1],[2,2],[11,4],[29,6],[26,8]],4],
+[6,6,"vnnjjeB3tc.AayabiAbrDEmAwqcz1rgFttex","DIEfedqwcbFGHayJxrlBvutgnpzimjsAo",[[4,1],[24,2],[6,4],[8,6],[26,8]],4],
+[6,6,"uxfffvDrbiyiBdn0diC3CmqqkymC3CByyiiC","faebldcmrjEqkxinowhgusvzABDJHGFyI",[[30,1],[10,2],[24,4],[25,6],[27,8]],4],
+[6,6,"tACkmBqAAc0hqFAkk.egxhdBn2hhldioxxlE","FeylagmsEtGHuABvwCpjcDIdqoJnhibfx",[[2,1],[19,2],[13,4],[35,6],[14,8]],4],
+[6,6,"ucCddouobzzsqgzA0ve3.BksizbbvEnjvvfE","caJDgrxlImCHGfsnkvjFwyEihBpbdeAoz",[[6,1],[34,2],[13,4],[7,6],[15,8]],4],
+[6,6,"AAmbofhpetxmB2udkynju2dCtD0BlCznCDEs","cfgilJhmyjokuBrxGzDCIHwqtseFpbdEa",[[24,1],[12,2],[33,4],[22,5],[3,7],[15,8]],4],
+[6,6,"psqtmFsllEujwB1ku.gdikaFh1cAycsptdgd","yEsIFeamgGknqwHJCBthvicADbdpujlxf",[[0,1],[13,2],[11,4],[2,6],[20,8]],4],
+[6,6,"fED.cvdDbj2hxFD0oBffzjojrrnrsreDvyse","IDCBAzywxqlvjruHetsgihmnofJGFbcaE",[[6,1],[12,2],[13,4],[14,6],[5,8]],4],
+[6,6,"ymBd.dtthh3Fvqvyquiq1uCyimyuyibmvgCr","bghntzFHijJqwlCIGacEdfprvomBxADsy",[[0,1],[35,2],[2,4],[15,6],[26,8]],4],
+[6,6,"CFhttBjn0hhramzi2ypmp0lmtqxBwDduycAq","laDbcjkydefrIhntxJzsFuCAgBpwHoGmE",[[24,1],[33,2],[30,4],[28,6],[12,8]],4],
+[6,6,"xitoqxBtB3hhuu3eiDe3emudberAjraoFsFx","ghHDBipFdvklCbeqwamcAsznuyxEGIrJf",[[4,1],[1,2],[0,4],[2,6],[32,8]],4],
+[6,6,"twsaocq1cfogjjnv2xeaEbwslF3tAsduAuAD","ICJGwrpkoenmyazuicDxBgsljbEvfdtFH",[[30,1],[24,2],[0,4],[23,6],[3,8]],4],
+[6,6,"bcfykyrbjykCDr0sohfrrw2FnDn2pxEDoowq","IfdjHACxlzyvDutpsGqkeihcrgJnEmFba",[[26,1],[11,2],[15,4],[30,6],[12,8]],4],
+[6,6,"phpmABD0tmxxmqdC3fia1ubfxmuCyCljCquC","ardjpxbgvBniHkcltzmoweAfCGyIDJsEF",[[23,1],[13,2],[24,4],[14,6],[30,8]],4],
+[6,6,"vvbzgntppt2BCbfqAqvfr0jjuC1usaCCuCkC","IxgwhifjCqledrpuontsDcJbazmyFBGEH",[[28,1],[3,2],[12,4],[27,6],[24,8]],4],
+[6,6,"dhBBp.egmdxrmkq3dhF3ldlDqCtaegBaxttw","szFxuavnwbhcgmEdJeijkGHIoByqrAlDC",[[35,1],[30,2],[8,4],[29,5],[11,7],[16,8]],4]
+];
+
+},
+"./cook":function(module,require){
+// 全部插画用本地 Canvas 路径绘制。坐标以各素材的中心为基准。
+'use strict';
+function tools(c) {
+  const ink = '#52332a',
+    cream = '#fff8e5',
+    red = '#ed6341',
+    jade = '#1d9482',
+    gold = '#ffbb46',
+    milk = '#fffdf3';
+  function draw(f, s, w = 1.8) {
+    if (f) {
+      c.fillStyle = f;
+      c.fill();
+    }
+    if (s && w) {
+      c.lineWidth = w;
+      c.strokeStyle = s;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.stroke();
+    }
+  }
+  function at(x, y, k = 1, a = 0) {
+    c.save();
+    c.translate(x, y);
+    if (a) c.rotate(a);
+    if (k !== 1) c.scale(k, k);
+  }
+  function end() {
+    c.restore();
+  }
+  function fade(k) {
+    c.save();
+    c.globalAlpha *= Math.max(0, Math.min(1, k));
+  }
+  function path(points, f, s, w) {
+    c.beginPath();
+    c.moveTo(points[0], points[1]);
+    for (let i = 2; i < points.length;) {
+      const op = points[i++];
+      if (op === 'Q') {
+        c.quadraticCurveTo(points[i], points[i + 1], points[i + 2], points[i + 3]);
+        i += 4;
+      } else if (op === 'C') {
+        c.bezierCurveTo(
+          points[i],
+          points[i + 1],
+          points[i + 2],
+          points[i + 3],
+          points[i + 4],
+          points[i + 5]
+        );
+        i += 6;
+      } else if (op === 'Z') c.closePath();
+      else c.lineTo(op, points[i++]);
+    }
+    draw(f, s, w);
+  }
+  function line(points, s = ink, w = 1.8) {
+    path(points, null, s, w);
+  }
+  function rect(x, y, w, h, r, f, s, b) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+    draw(f, s, b);
+  }
+  function dot(x, y, r, f, s, w) {
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    draw(f, s, w);
+  }
+  function oval(x, y, rx, ry, f, s, w, a = 0) {
+    at(x, y, 1, a);
+    c.scale(rx / ry, 1);
+    c.beginPath();
+    c.arc(0, 0, ry, 0, Math.PI * 2);
+    end();
+    draw(f, s, w);
+  }
+  function grad(y, y2, a, b, x = 0, x2 = 0) {
+    if (!c.createLinearGradient) return a;
+    const g = c.createLinearGradient(x, y, x2, y2);
+    g.addColorStop(0, a);
+    g.addColorStop(1, b);
+    return g;
+  }
+  function txt(
+    t,
+    x,
+    y,
+    size,
+    col = ink,
+    weight = 700,
+    align = 'center',
+    stroke = null,
+    w = 2,
+    maxW = 0
+  ) {
+    c.font = (weight >= 600 ? 'bold ' : '') + size + 'px sans-serif';
+    c.textAlign = align;
+    c.textBaseline = 'middle';
+    if (maxW && c.measureText) {
+      const m = c.measureText(String(t)).width;
+      if (m > maxW)
+        c.font =
+          (weight >= 600 ? 'bold ' : '') +
+          Math.max(8, Math.floor((size * maxW) / m)) +
+          'px sans-serif';
+    }
+    if (stroke && c.strokeText) {
+      c.lineJoin = 'round';
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.strokeText(String(t), x, y);
+    }
+    c.fillStyle = col;
+    c.fillText(String(t), x, y);
+  }
+  function star(x, y, r, f = gold, s = null, b = 1, rot = 0) {
+    let p = [];
+    for (let j = 0; j < 10; j++) {
+      const a = rot + Math.PI * 0.2 * j,
+        r0 = r * (j % 2 ? 0.55 : 1);
+      p.push(x + Math.sin(a) * r0, y - Math.cos(a) * r0);
+    }
+    p.push('Z');
+    path(p, f, s, b);
+  }
+  function glint(x, y, r, f = milk) {
+    path(
+      [
+        x,
+        y - r,
+        'Q',
+        x + r * 0.16,
+        y - r * 0.12,
+        x + r * 0.78,
+        y,
+        'Q',
+        x + r * 0.16,
+        y + r * 0.12,
+        x,
+        y + r,
+        'Q',
+        x - r * 0.16,
+        y + r * 0.12,
+        x - r * 0.78,
+        y,
+        'Q',
+        x - r * 0.16,
+        y - r * 0.12,
+        x,
+        y - r,
+        'Z',
+      ],
+      f
+    );
+  }
+  function paw(x, y, k, col) {
+    at(x, y, k, -0.14);
+    path(
+      [-6, 4, 'Q', -4, -2, 0, -2, 'Q', 4, -2, 6, 4, 'Q', 8, 10, 0, 8, 'Q', -8, 10, -6, 4, 'Z'],
+      col
+    );
+    for (let j = 0; j < 4; j++)
+      oval(
+        -7.6 + j * 5,
+        -4 - (j === 1 || j === 2 ? 3.1 : 0),
+        2.2,
+        3,
+        col,
+        null,
+        0,
+        (j - 1.5) * 0.27
+      );
+    end();
+  }
+  function flower(x, y, k, f = milk, rot = 0) {
+    at(x, y, k, rot);
+    for (let i = 0; i < 5; i++) {
+      oval(0, -5, 4, 5, f);
+      c.rotate(Math.PI * 0.4);
+    }
+    dot(0, 0, 3.6, gold);
+    end();
+  }
+  function arrow(x, y, dir, r, col = ink, bg = cream) {
+    at(x, y, r / 10, (dir * Math.PI) / 2);
+    const p = [0, 8, 0, -7],
+      q = [-7, -0.5, 0, -8, 7, -0.5];
+    if (bg) {
+      line(p, bg, 8.4);
+      line(q, bg, 8.4);
+    }
+    line(p, col, 4.6);
+    line(q, col, 4.6);
+    end();
+  }
+  function face(x, y, k = 1, happy = false) {
+    at(x, y, k);
+    oval(-13, 3.2, 4.1, 2.45, '#ffa28d');
+    oval(13, 3.2, 4.1, 2.45, '#ffa28d');
+    for (let i of [-1, 1]) {
+      if (happy) line([i * 9 - 2.7, 0.5, 'Q', i * 9, -4, i * 9 + 2.7, 0.5], ink, 1.9);
+      else {
+        oval(i * 9, 0, 1.95, 2.55, ink);
+        dot(i * 9 - 0.45, -0.95, 0.65, milk);
+      }
+    }
+    line([-2.5, 1.3, 'Q', 0, 5.6, 2.5, 1.3], ink, 1.5);
+    end();
+  }
+  // 单菜品坐标约 64 x 62
+  function food(id, x = 0, y = 0, k = 1) {
+    at(x, y, k);
+    const b = 2.25,
+      choc = '#683922',
+      rice = '#fffdf2',
+      coral = '#ff8668';
+    if (id === 0) {
+      path(
+        [
+          -27,
+          10,
+          'Q',
+          -25,
+          0,
+          -13,
+          -18,
+          'Q',
+          -8,
+          -26,
+          -1,
+          -26,
+          'Q',
+          8,
+          -27,
+          15,
+          -16,
+          'Q',
+          27,
+          1,
+          28,
+          11,
+          'Q',
+          31,
+          24,
+          14,
+          25,
+          'Q',
+          0,
+          27,
+          -17,
+          25,
+          'Q',
+          -31,
+          24,
+          -27,
+          10,
+          'Z',
+        ],
+        grad(-20, 27, rice, '#ffefd1'),
+        ink,
+        b
+      );
+      path(
+        [
+          -25,
+          13,
+          'Q',
+          -20,
+          20,
+          0,
+          20,
+          'Q',
+          23,
+          21,
+          26,
+          11,
+          'Q',
+          27,
+          24,
+          13,
+          24,
+          -16,
+          24,
+          'Q',
+          -26,
+          23,
+          -25,
+          13,
+        ],
+        '#efd6ab'
+      );
+      rect(-9, 10, 18, 16, 3, '#294d44', ink, 1.75);
+      line([-5, 13, -5, 19], '#648578', 2.5);
+      line([0.3, 15, 0.3, 20], '#47665a', 1.7);
+      for (let p of [
+        [-5, -18, 0.5],
+        [2, -20, -0.6],
+        [9, -15, -0.4],
+        [-20, 10, 0.5],
+        [18, 13, -0.4],
+        [-9, -10, -0.6],
+      ])
+        oval(p[0], p[1], 1.05, 2.2, '#e1b991', null, 0, p[2]);
+      face(0, 1, 1.08);
+    } else if (id === 1) {
+      at(0, 2, 1, -0.12);
+      rect(-25, -9, 48, 31, 14, rice, ink, b);
+      path(
+        [-22, 10, 'Q', 1, 22, 21, 9, 'Q', 19, 21, 10, 21, -11, 21, 'Q', -22, 19, -22, 10],
+        '#f5d8ae'
+      );
+      path(
+        [
+          14,
+          -11,
+          'Q',
+          17,
+          -30,
+          28,
+          -26,
+          'Q',
+          31,
+          -23,
+          26,
+          -16,
+          'Q',
+          37,
+          -18,
+          33,
+          -10,
+          'Q',
+          29,
+          -4,
+          18,
+          -3,
+          'Z',
+        ],
+        '#f56748',
+        ink,
+        2.2
+      );
+      path(
+        [
+          -30,
+          -3,
+          'Q',
+          -28,
+          -19,
+          -9,
+          -20,
+          'Q',
+          13,
+          -24,
+          23,
+          -13,
+          25,
+          -3,
+          'Q',
+          26,
+          5,
+          16,
+          3,
+          'Q',
+          5,
+          -1,
+          -21,
+          4,
+          'Q',
+          -33,
+          7,
+          -30,
+          -3,
+          'Z',
+        ],
+        grad(-20, 3, '#ffa66a', '#f46742'),
+        ink,
+        b
+      );
+      for (let n of [-20, -8, 5]) line([n + 6, -16.5, 'Q', n + 6, -7, n + 1, -1], '#ffdfb4', 3.3);
+      line([-23, -8, 'Q', -19, -14, -14, -14], '#fff2c9', 2.6);
+      face(-1, 10, 0.89, true);
+      end();
+    } else if (id === 2) {
+      at(0, 1, 1, -0.1);
+      rect(-25, -8, 50, 32, 13, rice, ink, b);
+      rect(-28, -22, 56, 30, 9, '#f4a433', ink, b);
+      rect(-27, -22, 54, 23, 8, grad(-22, 0, '#fff086', '#ffc547'), ink, 1.85);
+      line([-22, -11, 'Q', -22, -17, -17, -17, -12, -17], milk, 2.8);
+      for (let i = 0; i < 4; i++)
+        oval([-15, -19, 16, 21][i], [-6, -7, -14, -10][i], 1.2, 2.1, '#f49c32', null, 0, 0.5);
+      path([-6, -22, 6, -22, 7, 8, -6, 8, 'Z'], '#304e41', ink, 1.9);
+      line([-2, -19, -2, -6], '#668473', 2);
+      face(0, 15, 0.86);
+      end();
+    } else if (id === 3) {
+      rect(-26, -14, 52, 39, 19, grad(-10, 26, '#53765a', '#21493f'), ink, b);
+      oval(0, -9, 26, 18.5, '#548255', ink, b);
+      oval(0, -9.5, 21, 14.5, rice, '#284739', 1.5);
+      oval(0, -10, 11.2, 8.3, '#70b75e', '#436443', 1.65);
+      oval(-4, -11, 5.1, 5.3, '#dcf590');
+      oval(5, -8, 4.6, 3.8, '#ff9d44');
+      line([-20, 7, -20, 12], '#97b581', 2.5);
+      at(0, 15, 0.95);
+      for (let i of [-1, 1]) {
+        oval(i * 8, -0.5, 1.7, 2.55, milk);
+        oval(i * 14, 3, 3.3, 1.8, '#ff9f8c');
+      }
+      line([-2.3, 0, 'Q', 0, 4, 2.3, 0], milk, 1.7);
+      end();
+    } else if (id === 4) {
+      path(
+        [
+          0,
+          -17,
+          'C',
+          18,
+          -25,
+          31,
+          -11,
+          22,
+          7,
+          'Q',
+          17,
+          22,
+          4,
+          27,
+          'Q',
+          -5,
+          31,
+          -17,
+          16,
+          'C',
+          -32,
+          -4,
+          -22,
+          -24,
+          0,
+          -17,
+        ],
+        grad(-18, 27, '#ff8a85', '#ed415a'),
+        ink,
+        b
+      );
+      path(
+        [
+          -3,
+          -19,
+          'Q',
+          -8,
+          -29,
+          -19,
+          -22,
+          'Q',
+          -15,
+          -18,
+          -9,
+          -17,
+          'Q',
+          -17,
+          -15,
+          -17,
+          -10,
+          'Q',
+          -9,
+          -8,
+          -2,
+          -13,
+          'Q',
+          1,
+          -6,
+          6,
+          -7,
+          7,
+          -14,
+          'Q',
+          15,
+          -10,
+          20,
+          -14,
+          'Q',
+          18,
+          -21,
+          9,
+          -21,
+          15,
+          -27,
+          'Q',
+          4,
+          -30,
+          -3,
+          -19,
+          'Z',
+        ],
+        '#88c359',
+        ink,
+        2
+      );
+      for (let p of [
+        [-10, 12],
+        [7, 13],
+        [1, 19],
+        [-3, 11],
+        [18, -4],
+        [-9, -4],
+        [6, -3],
+        [-16, 6],
+      ])
+        oval(p[0], p[1], 1.15, 1.7, '#ffe491');
+      oval(-17, -3, 2.6, 5.5, '#ffd5c0', null, 0, 0.5);
+      face(0.5, 3, 0.88);
+    } else if (id === 5) {
+      oval(0, 17, 30, 10, rice, ink, 1.9);
+      path(
+        [-20, -13, 'Q', 0, -18, 20, -13, 25, 12, 'Q', 25, 21, 0, 22, 'Q', -26, 20, -25, 12, 'Z'],
+        grad(-15, 22, '#ffb441', '#ffe487'),
+        ink,
+        b
+      );
+      path(
+        [
+          -21,
+          -11,
+          'Q',
+          -19,
+          -19,
+          0,
+          -19,
+          'Q',
+          21,
+          -19,
+          21,
+          -11,
+          22,
+          -2,
+          'Q',
+          17,
+          5,
+          14,
+          -4,
+          'Q',
+          8,
+          -3,
+          2,
+          -5,
+          'Q',
+          -4,
+          3,
+          -8,
+          -5,
+          'Q',
+          -24,
+          -3,
+          -21,
+          -11,
+          'Z',
+        ],
+        '#c87937',
+        choc,
+        1.8
+      );
+      oval(0, -11, 17, 4.8, '#ec9c49');
+      oval(-8, -13, 5, 1.4, '#ffe890');
+      dot(4, -22, 6.6, '#fb5955', ink, 1.85);
+      dot(2, -24, 1.7, milk);
+      face(0, 7, 0.95, true);
+    } else if (id === 6) {
+      path(
+        [
+          -6,
+          -17,
+          'Q',
+          -9,
+          -26,
+          -3,
+          -26,
+          'Q',
+          0,
+          -30,
+          4,
+          -26,
+          'Q',
+          13,
+          -27,
+          8,
+          -18,
+          'C',
+          31,
+          -9,
+          36,
+          19,
+          11,
+          24,
+          'Q',
+          -8,
+          29,
+          -22,
+          18,
+          'Q',
+          -35,
+          4,
+          -16,
+          -11,
+          'Z',
+        ],
+        grad(0, 25, '#f7e7fc', '#c5a0e7'),
+        ink,
+        b
+      );
+      for (let off of [-1, 1]) {
+        line([3 * off, -18, 'Q', 13 * off, -13, 14 * off, -5], '#b996cb', 2.8);
+        line([5 * off, -23, 1 * off, -18], '#8e68aa', 1.6);
+      }
+      line([-5, -18, 7, -18], ink, 1.8);
+      oval(-19, 1, 2.9, 5, milk, null, 0, 0.52);
+      face(1, 5, 1);
+    } else {
+      path(
+        [
+          -20,
+          0,
+          'C',
+          -26,
+          -38,
+          28,
+          -41,
+          21,
+          1,
+          'C',
+          32,
+          5,
+          31,
+          20,
+          19,
+          16,
+          'Q',
+          16,
+          30,
+          5,
+          22,
+          'Q',
+          -4,
+          32,
+          -11,
+          21,
+          'Q',
+          -25,
+          25,
+          -23,
+          14,
+          'C',
+          -32,
+          11,
+          -31,
+          0,
+          -20,
+          0,
+          'Z',
+        ],
+        grad(-26, 23, '#ffbaa0', '#eb7360'),
+        ink,
+        b
+      );
+      oval(-11, -17, 5, 2.3, '#fff1d4', null, 0, -0.52);
+      oval(-13, 11, 3.9, 2.8, '#ffcec1');
+      oval(2, 15, 3.9, 3.3, '#ffcec1');
+      oval(16, 11, 3.1, 2.5, '#ffcec1');
+      face(0, -6, 1.05);
+      oval(0, -2, 5.4, 4.6, '#ffdf9a', ink, 1.7);
+      oval(0, -2, 2.35, 1.6, ink);
+      line([-16, 14, 'Q', -10, 12, -11, 21], ink, 1.7);
+      line([6, 22, 'Q', 7, 15, 11, 15], ink, 1.7);
+    }
+    end();
+  }
+  return {
+    ink,
+    cream,
+    red,
+    jade,
+    gold,
+    milk,
+    draw,
+    at,
+    end,
+    fade,
+    path,
+    line,
+    rect,
+    dot,
+    oval,
+    grad,
+    txt,
+    star,
+    glint,
+    paw,
+    flower,
+    arrow,
+    face,
+    food,
+  };
+}
+module.exports = tools;
+
+}},seen={};function require(name){if(!seen[name]){const m=seen[name]={exports:{}};mods[name](m,require)}return seen[name].exports}
+const def=require('./rice');
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const trial=window.SnackTrial;
+const textSafety=()=>{try{const k='yeyou.4.tmp.'+def.id;localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch{return false}};
+const saved=textSafety();
+const synth=name=>{try{if(trial.audible()&&parent!==window&&typeof parent.nightInput==='function')parent.nightInput(window,'sfx',name)}catch{}};
+function fit(){
+ const size=canvas.getBoundingClientRect(),scale=Math.min(3,Math.max(1,devicePixelRatio||1));
+ canvas.width=Math.max(1,Math.round(size.width*scale));canvas.height=canvas.width*2;
+ ctx.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
+}
+fit();
+const game=require('./run').createRun(def,{trial,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
+ save:saved?(k,v)=>localStorage.setItem(k,v):null});
+let pointer=null,last=0;
+const scaled=e=>{
+ const rect=canvas.getBoundingClientRect();return [(e.clientX-rect.left)*390/rect.width,(e.clientY-rect.top)*780/rect.height]
+};
+const cancel=()=>{if(pointer!==null){pointer=null;game.input('cancel',0,0)}};
+canvas.addEventListener('pointerdown',e=>{
+ if(pointer!==null||e.button!==0||document.hidden)return;
+ e.preventDefault();pointer=e.pointerId;
+ try{canvas.setPointerCapture(pointer)}catch{}
+ game.input('down',...scaled(e))
+});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer)game.input('move',...scaled(e))});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===pointer){pointer=null;game.input('up',...scaled(e))}});
+for(const k of ['pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{if(e.pointerId===pointer)cancel()});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Escape'].includes(e.key)){
+  e.preventDefault();game.key(e.key)
+ }
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancel();if(game.state().active)game.pause()}last=0
+});
+window.addEventListener('pagehide',()=>{cancel();last=0});
+addEventListener('resize',()=>{fit();game.draw();last=0});
+function paint(time){
+ if(!document.hidden){const dt=last?Math.min(.067,Math.max(0,(time-last)*.001)):0;last=time;
+  const steps=Math.max(1,Math.ceil(dt*60));for(let k=0;k<steps;k++)game.update(dt/steps);game.draw()}
+ requestAnimationFrame(paint)
+}
+game.draw();trial.loaded?.();requestAnimationFrame(paint);
+
+})();</script></body></html>

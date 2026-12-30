@@ -1,0 +1,994 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>海湾点灯人 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#20395b66,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="海湾点灯人。点一下旋转一格，接到灯塔就会亮。所有格子都亮就过关，逐渐升到 6×6。相同字母一起转，灯塔和 × 不能动。过关送道具，卡住再从底下选来用。少绕路、没用道具和撤回可得巧解。用完电量扣心，三颗心用完才结束。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+(()=>{
+  'use strict';
+  const send=(type,arg)=>{
+    if(parent===window)return;
+    try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
+  };
+  let last='',started=false,ended=false,again=false;
+  const wire=window.SnackTrial={
+    prepare(level,continued,numbered=true){
+      if(started&&!ended)send('leave');
+      again=started&&ended&&(!numbered||String(level)===last)&&!continued;
+      last=String(level);started=false;ended=false;
+      send('ready')
+    },
+    play(){if(!started&&!ended){started=true;send('play',again)}},
+    pause(v){send('pause',!!v)},
+    finish(){if(started&&!ended){ended=true;send('finish')}},
+    leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    home(){send('home')},
+    audible(){return send('audio')!==false}
+  };
+  for(const kind of ['keydown','pointerdown','pointermove','pointerup']){
+    addEventListener(kind,e=>{if(kind!=='pointermove'||e.buttons||e.pointerType==='touch')send('input')},{capture:true,passive:true})
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send('hidden')});
+  if(parent===window){
+    const id="light";
+    if(id)location.replace('../#'+id)
+  }else wire.loaded=()=>send('loaded');
+})();
+
+(()=>{'use strict';const mods={"./run":function(module,require){
+'use strict';
+const {pencil,clamp,rng,shuffle}=require('./draw');
+const paint=require('./paint');
+const themes=[
+ ['#ffdc73','#e49b35','#fff7ac'],['#62dfc4','#177c83','#cef9d5'],
+ ['#ff8fb3','#9d497b','#ffded5'],['#a897ff','#5b46c1','#e5defe'],['#ffbf52','#b35230','#ffed90']
+];
+function emblem(d,x,y,k,i,locked=false) {
+ const {at,end,path,glint,o,r,I,line,star,heart}=d,[a,b,c]=locked?['#d3c9c2','#998885','#fffbed']:themes[i+1];
+ at(x,y,k);path([-14,6,-19,29,-7,25,0,32,7,25,19,29,14,6],b,I,2);
+ o(0,2,21,b,I,2.1);o(0,0,20,a,I,2);o(0,0,15.5,b,c,2);
+ if(locked){o(0,-3,5,null,c,2.8);r(-7,-2,14,12,3,c);o(0,3,1.7,b)}
+ else if(i===0)path([-9,8,'Q',-14,-6,10,-10,'Q',14,10,-9,8],c),line([-9,8,4,-4],a,2.5);
+ else if(i===1)heart(0,1,9,c,c,1.5);
+ else if(i===2){path([-11,0,0,-13,11,0,0,13],a,c,1.7);glint(0,0,8,c)}
+ else{path([-11,5,-12,-7,-5,-2,0,-11,5,-2,12,-7,10,6],c);r(-10,7,20,3,1,c)}
+ if(!locked)glint(-14,-14,4.7,'#fff');end()
+}
+function createRun(def,io){
+ const {id,ink,accent,prizes}=def,c=io.ctx,d=pencil(c,ink);
+ const {I,tx,r,e,o,grad,rectBtn,star,heart,at,end,line,path,glint}=d;
+ const key='yeyou.4.save.run.'+id, ivory='#fff9e9';
+ let book={best:0,mask:0,skin:0,depth:0},savable=!!io.save;
+ try{
+   const raw=JSON.parse(io.load(key)||'{}');
+   for(let k in book)if(Number.isSafeInteger(raw[k])&&raw[k]>=0)book[k]=raw[k];
+   book.mask&=15;if(book.skin>4||!(book.mask&(1<<(book.skin-1))))book.skin=0
+ }catch{}
+ const storage=book.bag={};
+ try{const b=JSON.parse(io.load(key)||'{}').bag;
+   for(let k of (def.tools||[]))storage[k]=Number.isInteger(b?.[k])?clamp(b[k],0,3):0
+ }catch{for(let k of (def.tools||[]))storage[k]=0}
+ function count(item){return storage[item]||0}
+ function pick(item,n=1){
+    if(!Object.prototype.hasOwnProperty.call(storage,item))throw Error('未配置道具 '+item);
+    if(count(item)>=3)return false;
+    storage[item]=Math.min(3,count(item)+n);save();return true
+ }
+ function spend(item){
+    if(!count(item))return false;
+    storage[item]--;save();return true
+ }
+ function pack(rows,y=728){
+   const w=354/rows.length;
+   rows.forEach(([key,label,fn,active,desc],i)=>{
+     const x=195+(i-(rows.length-1)/2)*w,qty=count(key),hi=!!active;
+     const bg=hi?'#9ff9ea':qty?'#ffdd72':'#f9f2dc';
+     rectBtn(x,y,w-7,40,bg,hi?'#468d90':'#b39866',I,13,1.7);
+     const status=hi?(typeof active==='string'?active:'已开'):'×'+qty;
+     tx(label+' '+status,x,y+.5,15.1,hi||qty?I:'#75675a',800,'center',w-16);
+     target(x,y,w-2,48,label,()=>{
+       if(active)return s.tell(desc||label+'正在生效');
+       if(!count(key))return s.tell('还没捡到'+label+' · '+desc,1.45);
+       if(!s.active&&!def.useBeforeStart)return s.tell('出发后点一下使用 · '+desc,1.25);
+       if(fn()===false)return;
+       spend(key);play('spark');pulse(x,y-18,9)
+     })
+   })
+ }
+ function save(){try{if(io.save)io.save(key,JSON.stringify(book))}catch{savable=false}}
+ let scene,mode='',back='',buttons=[],held,delay=0,alive=false,score=0,depth=0,stamp=0,age=0,
+ clock=0,localBest=0,bursts=[],message='',toast=0,flag='',flagTimer=0,gained=[],title='',detail='',banner='',fresh=0;
+ const play=snd=>{if(io.sound)io.sound(snd)};
+ const pulse=(x,y,num=10,palette=[themes[book.skin][0],themes[book.skin][2],'#fff173','#ffffff'])=>{
+   for(let j=0;j<num;j++){
+     const a=j*2.3999,s=38+Math.random()*124;
+     bursts.push({x,y,t:0,vx:Math.sin(a)*s,vy:Math.cos(a)*s-45,r:2+j%4,c:palette[j%palette.length]})
+   }
+   if(bursts.length>128)bursts.splice(0,bursts.length-128)
+ };
+ function award(i,yes=true){
+   if(!yes||!alive||book.mask & 1<<i)return;
+   book.mask|=1<<i;gained.push(i);
+   if(!book.skin||book.skin===i)book.skin=i+1;
+   save(); flag='获得 · '+prizes[i][0];flagTimer=1.9;play('spark');pulse(195,101,16)
+ }
+ function start(){
+    if(!alive&&!mode){alive=true;io.trial.play()}
+ }
+ function cancel(){if(held==='board'&&scene&&scene.input)scene.input('cancel',0,0);held=null}
+ function change(m){
+    cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
+ }
+ function begin(){
+   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
+   bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
+   io.trial.prepare('long',false,false);
+   s.rand=rng(stamp);s.seed=stamp;scene=def.create(s);
+ }
+ function finish(t='本局结算',explain=''){
+    if(mode==='end'||!alive)return;
+    title=t;detail=explain||scene.summary();alive=false;
+    book.best=Math.max(score,book.best);book.depth=Math.max(book.depth,depth);save();
+    io.trial.finish();change('end');play(score>localBest?'win':'lose')
+ }
+ function target(x,y,w,h,label,fn,down=false){
+   buttons.push({x,y,w,h,fn,label,down})
+ }
+ function btn(x,y,w,h,label,fn,col='#ffe074',size=17,instant=false){
+    const fill=fn?col:'#e7ded3';
+    rectBtn(x,y,w,h,fill,fn?I:'#ae9e94',I,Math.min(16,.4*h),1.9);
+    tx(label,x,y+1,size,fn?I:'#917976',850,'center',w-10);
+    target(x,y,w+3,h+7,label,fn||(()=>{}),instant)
+ }
+ function stats(items,y=113,fill=ivory){
+   r(17,y-33,356,66,21,fill,I,2.1);
+   for(let j=0;j<items.length;j++){
+     const dx=356/items.length,x=17+(j+.5)*dx,[k,v,col]=items[j];
+     if(j)line([x-dx/2,y-18,x-dx/2,y+18],I+'36',1.35);
+     tx(k,x,y-13,13.6,I,690,'center',dx-9);
+     tx(v,x,y+11,21,col||I,880,'center',dx-9)
+   }
+ }
+ function ribbon(caption,x=195,y=175,w=348,color=I,fg=ivory){
+    r(x-w/2,y-17,w,34,17,color);tx(caption,x,y,15.4,fg,770,'center',w-17)
+ }
+ function lives(x,y,count,max=3,size=10){
+    for(let j=0;j<max;j++)heart(x+(j-(max-1)/2)*(2*size+6),y,size,j<count?'#ff6974':'#c8bec0',I,1.6)
+ }
+ const s={
+  count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
+  add(n){score+=Math.max(0,Math.round(n));if(score>book.best){book.best=score;save()}},
+  progress(n){depth=n;if(depth>book.depth){book.depth=n;save()}},
+  tell(m,t=1.35){message=m;toast=t},
+  get active(){return alive},get score(){return score},get age(){return age},get t(){return clock},
+  get style(){return themes[book.skin]},get skin(){return book.skin}
+ };
+ function menu(m){back=mode;change(m)}
+ function dismiss(){change(back);back=''}
+ function pause(){if(mode==='')change('pause')}
+ function top(){
+   const hue=themes[book.skin][0];
+   r(13,12,246,48,22,ivory,I,2.2);
+   emblem(d,40,32,.69,Math.max(0,book.skin-1),!book.mask);
+   tx('奖品 '+prizes.filter((p,i)=>book.mask&1<<i).length+'/4',63,36,16.4,I,840,'left',84);
+   r(145,18,107,36,17,book.skin?hue:accent);
+   tx(book.skin?prizes[book.skin-1][0]:'无尽挑战',198.5,36,15,I,840,'center',96);
+   target(135,35,254,58,'奖品',()=>menu('prize'));
+   for(const j of [0,1]){
+     const x=294+j*57;
+     o(x,35,23,ivory,I,2.1);
+     if(j){r(x-8,26,6,18,2,I);r(x+2,26,6,18,2,I)}else tx('?',x,36,25,I,900);
+     target(x,35,54,56,j?'暂停':'玩法',j?pause:()=>menu('help'))
+   }
+   if(flagTimer>0){r(13,12,246,48,21,'#ffdd78',I,2.1);emblem(d,42,33,.68,gained[gained.length-1]);tx(flag,153,36,16,I,900,'center',181)}
+ }
+ function screen(){
+  buttons=[];r(0,0,390,780,0,'#1211289c');
+  const sheet=(name,y,h)=>{
+    r(23,y+6,344,h,31,I);r(23,y,344,h,31,ivory,I,2.6);
+    r(106,y-14,178,31,15,accent,I,2.2);tx(def.title+'  ·  无尽',195,y+2,14.3,I,820,'center',164);
+    tx(name,195,y+56,26,I,900,'center',303)
+  };
+  if(mode==='pause'){
+   sheet('休息一下',185,411);
+   tx('本局 '+score+' 分   ·   最高 '+book.best+' 分',195,286,16);
+   btn(195,345,274,52,'继续游戏',()=>change(''),accent,19);
+   btn(122,414,129,46,'奖品册',()=>menu('prize'),ivory);
+   btn(268,414,129,46,'玩法',()=>menu('help'),ivory);
+   btn(195,480,274,46,alive?'结算本局':'重新开始',alive?()=>finish():begin,'#ffdd80');
+   btn(195,545,274,44,'返回大厅',io.trial.home,ivory)
+  }else if(mode==='help'){
+   sheet('怎么玩',135,503);
+   def.help.forEach((row,i)=>{
+     const y=255+i*54;o(59,y,13,accent,I,1.7);tx(i+1,59,y+1,14.4);
+     tx(row,83,y,16,I,680,'left',261)
+   });
+   btn(195,585,274,53,'知道了',dismiss,accent);
+  }else if(mode==='prize'){
+    sheet('我的奖品',112,556);
+    tx('达成条件自动领取，点选可以佩戴',195,206,15,I,690);
+    for(const [i,[name,hint]] of prizes.entries()){
+      const y=269+i*75,owned=book.mask&1<<i,selected=i+1===book.skin;
+      r(43,y-32,304,64,15,selected?themes[i+1][2]:owned?'#fff0ce':'#eae5db',selected?I:'#cabda9',1.6);
+      emblem(d,76,y-3,.9,i,!owned);tx(name,110,y-10,17,I,880,'left',148);
+      tx(selected?'佩戴中':owned?'佩戴':'待解锁',332,y-10,14,owned?I:'#806f5e',740,'right',72);
+      tx(hint,110,y+13,13.9,owned?I:'#6e615a',650,'left',221);
+      target(195,y,302,66,name,()=>{if(owned){book.skin=selected?0:i+1;save();play('coin')}})
+    }
+    tx(!savable?'本次会话有效':def.cosmetic||'佩戴可改变徽章和庆祝特效，记录留在本机',195,555,14,I,680,'center',304);
+    btn(195,610,273,48,'返回',dismiss,accent)
+  }else if(mode==='end'){
+    sheet(title,147,491);
+    tx(score+' 分',195,267,39,I,900,'center',305);
+    tx((score>localBest?'刷新纪录  ·  ':'')+'本机最高 '+book.best+' 分',195,313,16,I);
+    tx(detail,195,349,15.5,I,680,'center',308);
+    const items=gained.length?gained:prizes.map((_,i)=>i).filter(i=>book.mask&1<<i);
+    if(items.length)items.forEach((n,i)=>emblem(d,195+(i-(items.length-1)/2)*59,403,.87,n));
+    else tx('打开奖品册，看看下一个目标',195,405,15,I);
+    btn(195,480,279,52,'再来一局',begin,accent,20);
+    btn(120,549,129,45,gained.length?'新奖品 '+gained.length:'奖品册',()=>menu('prize'),'#ffda76');
+    btn(269,549,129,45,'回大厅',io.trial.home,ivory);
+    tx(savable?'奖品和最高分保存在这个浏览器':'浏览器未开放本机存储',195,606,13.7,I,640)
+  }
+ }
+ function update(dt){
+    delay=Math.max(0,delay-dt);
+    if(mode)return;
+    clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
+    if(scene.update)scene.update(dt);
+    for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
+    bursts=bursts.filter(p=>p.t<.6)
+ }
+ function draw(){
+   buttons=[];c.save();c.lineJoin=c.lineCap='round';c.save();
+   scene.draw();c.restore();
+   for(const p of bursts){c.globalAlpha=1-p.t/.6;glint(p.x,p.y,p.r,p.c)}c.globalAlpha=1;
+   top();if(toast>0)ribbon(message,195,173,342);
+   if(mode)screen();c.restore()
+ }
+ const inside=(b,x,y)=>Math.abs(x-b.x)<=b.w*.5&&Math.abs(y-b.y)<=b.h*.5;
+ function input(type,x,y){
+   if(type==='cancel'){cancel();return}
+   if(type==='down'){
+     if(held||delay>0)return;
+     const b=buttons.slice().reverse().find(b=>inside(b,x,y));
+     if(b){held=b;if(b.down)b.fn();return}
+     if(mode||y<=66||x<0||x>390||y>780)return;
+     held='board';if(scene.input)scene.input(type,x,y)
+   }else if(held==='board'){
+     if(type==='up')held=null;
+     if(!mode&&scene.input)scene.input(type,x,y)
+   }else if(type==='up'&&held){
+     const b=held;held=null;
+     if(!b.down&&inside(b,x,y)){play('tap');b.fn()}
+   }
+ }
+ begin();
+ return {input,update,draw,pause,key(k){if(k==='Escape'){if(!mode)pause();else if(mode==='pause')change('');else if(mode==='help'||mode==='prize')dismiss()}else if(!mode&&scene.key)scene.key(k)},
+ state(){return {id,mode,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
+}
+module.exports={createRun,emblem};
+
+
+},
+"./draw":function(module,require){
+'use strict';
+// Shared vector drawing. Each game uses its own palette and original shapes.
+const tau = Math.PI * 2,
+  sin = Math.sin,
+  cos = Math.cos;
+const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
+function rng(seed) {
+  let t = seed | 0;
+  return () => {
+    t = (Math.imul(1664525, t) + 1013904223) >>> 0;
+    return t / 4294967296;
+  };
+}
+function shuffle(a, r = Math.random) {
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pencil(c, I = '#422a2b') {
+  function style(fill, stroke, w = 2) {
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.stroke();
+    }
+  }
+  function r(x, y, w, h, k, f, b, t) {
+    k = Math.min(Math.abs(w) / 2, Math.abs(h) / 2, k);
+    c.beginPath();
+    c.moveTo(x + k, y);
+    c.lineTo(x + w - k, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + k);
+    c.lineTo(x + w, y + h - k);
+    c.quadraticCurveTo(x + w, y + h, x + w - k, y + h);
+    c.lineTo(x + k, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - k);
+    c.lineTo(x, y + k);
+    c.quadraticCurveTo(x, y, x + k, y);
+    c.closePath();
+    style(f, b, t);
+  }
+  function e(x, y, w, h, f, b, t) {
+    if (w <= 0 || h <= 0) return;
+    c.beginPath();
+    c.save();
+    c.translate(x, y);
+    c.scale(w, h);
+    c.arc(0, 0, 1, 0, tau);
+    c.restore();
+    style(f, b, t);
+  }
+  function o(x, y, k, f, b, t) {
+    if (k <= 0) return;
+    c.beginPath();
+    c.arc(x, y, k, 0, tau);
+    style(f, b, t);
+  }
+  function arc(x, y, k, s, h, b, t) {
+    c.beginPath();
+    c.arc(x, y, k, s, h);
+    style(null, b, t);
+  }
+  function path(a, f, b, t, close = true) {
+    c.beginPath();
+    c.moveTo(a[0], a[1]);
+    for (let i = 2; i < a.length;) {
+      let v = a[i++];
+      if (v === 'Q') {
+        c.quadraticCurveTo(a[i++], a[i++], a[i++], a[i++]);
+      } else if (v === 'B') {
+        c.bezierCurveTo(a[i++], a[i++], a[i++], a[i++], a[i++], a[i++]);
+      } else c.lineTo(v, a[i++]);
+    }
+    if (close) c.closePath();
+    style(f, b, t);
+  }
+  function line(a, col = I, t = 2) {
+    path(a, null, col, t, false);
+  }
+  function at(x, y, k = 1, ang = 0, ys = k) {
+    c.save();
+    c.translate(x, y);
+    if (ang) c.rotate(ang);
+    c.scale(k, ys);
+  }
+  function end() {
+    c.restore();
+  }
+  function fade(v) {
+    c.globalAlpha = clamp(v, 0, 1);
+  }
+  function grad(y, z, ...s) {
+    let g = c.createLinearGradient(0, y, 0, z);
+    s.forEach((col, i) => g.addColorStop(i / (s.length - 1), col));
+    return g;
+  }
+  function tx(a, x, y, n, b = I, w = 800, al = 'center', max = 360, stroke = null, t = 3) {
+    c.font = w + ' ' + n + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    c.textBaseline = 'middle';
+    c.textAlign = al;
+    if (stroke) {
+      c.lineWidth = t;
+      c.strokeStyle = stroke;
+      c.strokeText(String(a), x, y, max);
+    }
+    c.fillStyle = b;
+    c.fillText(String(a), x, y, max);
+  }
+  function rectBtn(x, y, w, h, f, shade, b = I, k = 16, t = 2.3) {
+    r(x - w / 2, y - h / 2 + 4, w, h, k, shade, b, t);
+    r(x - w / 2, y - h / 2, w, h, k, f, b, t);
+    r(x - w / 2 + 4, y - h / 2 + 3, w - 8, h - 9, k - 3, null, 'rgba(255,255,255,.4)', 1.6);
+  }
+  function glint(x, y, k, f = '#fff6c4') {
+    path(
+      [
+        x,
+        y - k,
+        x + k * 0.29,
+        y - k * 0.28,
+        x + k * 0.87,
+        y,
+        x + k * 0.25,
+        y + k * 0.25,
+        x,
+        y + k,
+        x - k * 0.25,
+        y + k * 0.28,
+        x - k * 0.87,
+        y,
+        x - k * 0.26,
+        y - k * 0.28,
+      ],
+      f
+    );
+  }
+  function star(x, y, k, f = '#ffcf4e', b = I, t = 2, angle = 0) {
+    let v = [];
+    for (let i = 0; i < 10; i++) {
+      let a = (i * Math.PI) / 5 + angle - Math.PI / 2,
+        z = i % 2 ? k * 0.57 : k;
+      v.push(x + z * cos(a), y + z * sin(a));
+    }
+    path(v, f, b, t);
+  }
+  function heart(x, y, k, f = '#ff6969', b = I, t = 2) {
+    at(x, y, k / 12);
+    path([0, 10, -10, 1, 'B', -19, -8, -6, -17, 0, -7, 'B', 6, -17, 19, -8, 10, 1, 0, 10], f, b, t);
+    e(-5, -5, 2.6, 1.5, '#fff4e6');
+    end();
+  }
+  function cloud(x, y, k = 1, col = '#fff8ed') {
+    at(x, y, k);
+    path(
+      [
+        -48,
+        0,
+        'Q',
+        -47,
+        -16,
+        -30,
+        -16,
+        'Q',
+        -20,
+        -45,
+        4,
+        -34,
+        'Q',
+        16,
+        -28,
+        16,
+        -18,
+        'Q',
+        36,
+        -25,
+        41,
+        -6,
+        'Q',
+        52,
+        -5,
+        53,
+        1,
+        'Q',
+        17,
+        5,
+        -48,
+        0,
+      ],
+      col
+    );
+    end();
+  }
+  function cat(x, y, k = 1, mood = 'smile', a = 0, col = '#fff5df') {
+    at(x, y, k, a);
+    const h = '#633832',
+      f = '#ec9044';
+    path(
+      [
+        -40,
+        -10,
+        -39,
+        -43,
+        'Q',
+        -38,
+        -50,
+        -32,
+        -46,
+        -13,
+        -32,
+        'Q',
+        0,
+        -36,
+        14,
+        -32,
+        34,
+        -46,
+        'Q',
+        40,
+        -49,
+        40,
+        -40,
+        41,
+        -9,
+        'B',
+        61,
+        37,
+        -60,
+        40,
+        -40,
+        -10,
+      ],
+      col,
+      h,
+      3.4
+    );
+    path([-38, -14, -36, -43, -15, -30, 'Q', -17, -17, -38, -14], f);
+    path([-33, -24, -34, -37, -23, -29], '#ffb5a0');
+    path([18, -30, 36, -43, 38, -18, 'Q', 25, -20, 18, -30], '#6d4b3d');
+    path([27, -28, 35, -37, 35, -24], '#ffa18d');
+    for (let s of [-1, 1]) {
+      if (mood === 'yay') line([s * 22, -4, 'Q', s * 16, -12, s * 11, -4], h, 3.3);
+      else {
+        e(s * 16, -5, 3.6, 5.2, h);
+        o(s * 16 - 1, -7, 1.25, '#fff');
+      }
+      e(25 * s, 6, 7, 3.6, '#ffb499');
+      line([s * 33, 1, 49 * s, -1], h, 2);
+      line([34 * s, 7, 47 * s, 12], h, 1.9);
+    }
+    path([-3, 0, 3, 0, 0, 3], '#ed9382', h, 1.4);
+    if (mood === 'oops') e(0, 8, 3, 3.6, h);
+    else {
+      if (mood === 'yay') path([-6, 6, 'Q', 0, 21, 6, 6], '#f89576', h, 1.8);
+      line([-8, 4, 'Q', -5, 9, 0, 4, 'Q', 4, 9, 8, 4], h, 2.25);
+    }
+    end();
+  }
+  function face(x, y, k = 1, ink = I) {
+    at(x, y, k);
+    o(-6, 0, 1.8, ink);
+    o(6, 0, 1.8, ink);
+    line([-2, 3, 'Q', 0, 6, 2, 3], ink, 1.5);
+    end();
+  }
+  function ripple(x, y, k, col) {
+    e(x, y, k, k * 0.25, null, col, 2);
+    e(x, y, k * 0.73, k * 0.14, null, col, 1.2);
+  }
+  return {
+    c,
+    I,
+    r,
+    e,
+    o,
+    arc,
+    path,
+    line,
+    at,
+    end,
+    tx,
+    fade,
+    grad,
+    rectBtn,
+    glint,
+    star,
+    heart,
+    cloud,
+    cat,
+    face,
+    ripple,
+    rng,
+    shuffle,
+    clamp,
+    sin,
+    cos,
+    tau,
+  };
+}
+module.exports = { pencil, rng, shuffle, clamp };
+
+},
+"./paint":function(module,require){
+'use strict';
+function inkFor(c) {
+  function paint(fill, stroke, width) {
+    if (fill) { c.fillStyle=fill; c.fill() }
+    if (stroke) { c.strokeStyle=stroke; c.lineWidth=width||2; c.stroke() }
+  }
+  function box(x,y,w,h,r,fill,stroke,width) {
+    r=Math.min(r,w/2,h/2)
+    c.beginPath(); c.moveTo(x+r,y)
+    c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r)
+    c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h)
+    c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r)
+    c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y)
+    c.closePath(); paint(fill,stroke,width)
+  }
+  function dot(x,y,r,fill,stroke,width) {
+    c.beginPath(); c.arc(x,y,r,0,2*Math.PI); paint(fill,stroke,width)
+  }
+  function oval(x,y,rx,ry,fill,stroke,width) {
+    c.save(); c.translate(x,y); c.scale(rx,ry); c.beginPath(); c.arc(0,0,1,0,Math.PI*2); c.restore(); paint(fill,stroke,width)
+  }
+  function path(pts,fill,stroke,width,closed=true) {
+    c.beginPath(); pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+    if(closed)c.closePath(); paint(fill,stroke,width)
+  }
+  function line(x,y,x2,y2,color,width=2) {path([[x,y],[x2,y2]],null,color,width,false)}
+  function text(str,x,y,size,color,weight=700,align='center',maxWidth) {
+    c.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+    c.textBaseline='middle'; c.textAlign=align; c.fillStyle=color
+    if(maxWidth && c.measureText(String(str)).width>maxWidth){
+      c.save(); c.translate(x,y); c.scale(maxWidth/c.measureText(String(str)).width,1); c.fillText(String(str),0,0); c.restore()
+    }else c.fillText(String(str),x,y)
+  }
+  return {box,dot,oval,path,line,text}
+}
+module.exports=inkFor
+
+},
+"./light":function(module,require){
+'use strict';
+const {build,tower,connect,dir,rot}=require('./lightArt');
+const {relay}=require('./relay');
+function turns(a,b){
+  for(let k=0;k<4;k++){if(a===b)return k;a=rot(a)}throw Error('invalid connector')
+}
+function puzzle(level,seed,rand,shuffle){
+ const tier=level<=2?level:level===3?4:level<=6?7:level<=11?23:43;
+ const b=build(tier,seed),{goal,n,src}=b;
+ const a=b.a.slice(),links={},keys=[],locks=[src];
+ const ids=shuffle(a.map((v,i)=>i).filter(i=>i!==src&&vAt(i)!==15),rand);
+ function vAt(i){return goal[i]}
+ if(level>=5){let i=ids.pop();locks.push(i);a[i]=goal[i]}
+ const gears=level<4?0:level<8?1:level<13?2:3;
+ for(let j=0;j<gears;j++){
+   const i=ids.pop(),k=ids.pop();links[i]=k;links[k]=i;keys.push(i);
+   a[i]=goal[i];a[k]=goal[k];
+   const spin=1+Math.floor(rand()*3);
+   for(let p=0;p<spin;p++){a[i]=rot(a[i]);a[k]=rot(a[k])}
+   if(a[i]===goal[i]&&a[k]===goal[k]){a[i]=rot(a[i]);a[k]=rot(a[k])}
+ }
+ if(connect(a,src,n).size===a.length){let i=ids[0];a[i]=rot(a[i])}
+ const out={a,goal,n,src,keys,locks,links};
+ out.par=solution(out).length;
+ return out
+}
+function solution({a,goal,links,locks}){
+ let line=[];
+ for(let i=0;i<a.length;i++){
+   if(locks.includes(i)||links[i]<i)continue;
+   let j=links[i],v=a[i],w=a[j],k=0;
+   while((v!==goal[i]||j!=null&&w!==goal[j])&&k++<4){
+    v=rot(v);if(j!=null)w=rot(w);line.push(i);
+   }
+   if(k>4)return null
+ }
+ return line
+}
+function board(s,h){
+ const p=puzzle(h.level,h.seed,h.rand,s.shuffle),{n,src,a,links,keys,locks,goal,par}=p;
+ const {r,e,tx,o,at,end,line,glint,star,I,grad}=s.d;
+ const w=340/n,spot=i=>[195+(i%n-(n-1)/2)*w,403+(Math.floor(i/n)-(n-1)/2)*w];
+ let lit=connect(a,src,n),moves=0,spare=Math.max(4,Math.ceil(par*(h.level<5?.76:h.level<10?.48:.31))),
+  remaining=par+spare,flash=-1,last=-1,angle=0,prior=null,marker=-1,timer=0;
+ function step(i){
+   if(i<0||i>=n*n||!h.alive)return;
+   if(locks.includes(i)||a[i]===15){s.tell(locks.includes(i)?'灯塔和插销固定不动':'十字路不用转');return}
+   let j=links[i];
+   s.start();prior=a.slice();a[i]=rot(a[i]);if(j!=null)a[j]=rot(a[j]);
+   moves++;remaining--;marker=-1;last=i;angle=.15;
+   let before=lit.size;lit=connect(a,src,n);
+   s.play(lit.size>before?'coin':'tap');
+   if(lit.size>before)s.pulse(...spot(i),5);
+   if(lit.size===n*n)h.done(n*n+remaining*2,moves<=par+2);
+   else if(remaining<=0)h.lose('电量耗尽')
+ }
+ function input(k,x,y){
+   if(k!=='down'||Math.abs(x-195)>=170||Math.abs(y-403)>=170)return;
+   step(Math.floor((x-25)/w)+n*Math.floor((y-233)/w))
+ }
+ function update(dt){angle=Math.max(0,angle-dt);timer-=dt}
+ function use(i){
+   if(i===2){remaining+=6;s.tell('电池补充 6 步');return}
+   const path=solution(p);
+   if(!path?.length){s.tell('暂时无需使用');return false}
+   const next=path.find(id=>dir.some((_,j)=>{const x=id%n+dir[j][0],y=(id/n|0)+dir[j][1];return x>=0&&x<n&&y>=0&&y<n&&lit.has(y*n+x)}))??path[0];
+   if(i===0){marker=next;timer=7;s.tell('转动闪光这格 '+path.filter(id=>id===next).length+' 次',1.9)}
+   else{
+     const linked=links[next];a[next]=goal[next];if(linked!=null)a[linked]=goal[linked];
+     prior=null;marker=-1;last=-1;angle=0;lit=connect(a,src,n);s.pulse(...spot(next));
+     if(lit.size===n*n)h.done(n*n+remaining*2,false)
+   }
+ }
+ function undo(){
+  if(!prior||!h.alive||!s.active)return false;
+  a.splice(0,a.length,...prior);remaining++;moves--;prior=null;last=marker=-1;angle=0;lit=connect(a,src,n);return true
+ }
+ function draw(){
+   const t=s.t;
+   for(let i=0;i<7;i++)e(78+49*i,213+4*Math.sin(t+i),19,2,'#fff9d189');
+   r(17,229,356,360,27,I);r(17,225,356,356,27,'#266988',I,2.2);
+   const tints=['#ffc3f2','#73eddf','#ffb478'];
+   for(let i=0;i<a.length;i++){
+     const [x,y]=spot(i),on=lit.has(i),isSource=i===src,closed=locks.includes(i),p=links[i],couple=p!=null,which=couple?Math.max(keys.indexOf(i),keys.indexOf(p)):-1;
+     const mark=timer>0&&(marker===i||marker===p),color=mark?'#ffea54':on?'#b4eee3':'#72b4c9';
+     r(x-w/2+2,y-w/2+2,w-4,w-4,Math.min(15,w*.17),color,mark?'#ffffff':'#205779',mark?3:1.7);
+     at(x,y,1,(last===i||last===p)?-1.571*(angle/.15)**2:0);
+     const road=on?'#ffe577':'#f4fcf8',th=Math.min(w*.22,17);
+     for(const j of [0,1,2,3])if(a[i]&1<<j){
+      const [u,v]=dir[j];line([0,0,u*(w*.5-2),v*(w*.5-2)],I,th+4)
+     }
+     for(const j of [0,1,2,3])if(a[i]&1<<j){
+      const [u,v]=dir[j];line([0,0,u*(w*.5-2),v*(w*.5-2)],road,th)
+     }
+     end();
+     if(isSource)tower(s.d,x,y+4,w*.0088,true);
+     else{
+       o(x,y,th*.78,I);o(x,y,th*.585,on?'#ffd056':'#b2c2cc');if(on)glint(x-1,y-1,th*.4,'#fff');
+       if(couple||closed){
+         const xx=x-w*.29,yy=y-w*.29;
+         o(xx,yy,Math.min(13,w*.16),closed?'#dce9fa':tints[which],I,1.8);tx(closed?'×':'ABC'[which],xx,yy,Math.min(15,w*.21))
+       }
+     }
+     if(mark)star(x+w*.27,y-w*.27,8,'#ffd343',I,1.4)
+   }
+   tx(keys.length?'相同字母一起转  ·  × 为固定格':'每点一次顺时针转 90°',195,608,15.8,I,810);
+ }
+ return {draw,input,update,undo,use,active:i=>i===0&&marker>=0&&timer>0,
+ status:()=>[lit.size+' / '+n*n+' 亮',['剩余电量',remaining+' 步',remaining<=4?'#c94144':I],keys.length?'接通所有灯，留意联动的字母格':'点一格旋转，把所有路接到灯塔'],
+ state:()=>({p:{...p,a:a.slice()},lit:lit.size,remaining,moves,spots:a.map((_,i)=>spot(i)),marker})}
+}
+module.exports=relay({id:'light',title:'海湾点灯人',ink:'#20395b',accent:'#83edce',sky:['#6ac2e5','#94e2ea','#ffeaaf'],board,
+ titles:['海泡','珊瑚灯','海蓝宝','巡海者'],
+ items:[['light','探照灯','提示一格怎么转'],['bridge','接线钳','自动接对一格'],['cell','电池','补充 6 步']],
+ help:['点一下旋转一格，接到灯塔就会亮。','所有格子都亮就过关，逐渐升到 6×6。','相同字母一起转，灯塔和 × 不能动。','过关送道具，卡住再从底下选来用。','少绕路、没用道具和撤回可得巧解。','用完电量扣心，三颗心用完才结束。']});
+module.exports.solution=solution;module.exports.puzzle=puzzle;
+
+},
+"./lightArt":function(module,require){
+'use strict';
+const {rng,shuffle}=require('./draw');
+const dir = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ],
+  rot = (m) => ((m << 1) & 15) | (m >> 3);
+function next(i, n, v) {
+  const x = (i % n) + dir[v][0],
+    y = Math.floor(i / n) + dir[v][1];
+  return x < 0 || x >= n || y < 0 || y >= n ? -1 : y * n + x;
+}
+function connect(a, src, n) {
+  let list = [src],
+    seen = new Set(list);
+  for (let i = 0; i < list.length; i++) {
+    let u = list[i];
+    for (let j = 0; j < 4; j++) {
+      if (!(a[u] & (1 << j))) continue;
+      let k = next(u, n, j);
+      if (k !== -1 && !seen.has(k) && a[k] & (1 << ((j + 2) % 4))) {
+        list.push(k);
+        seen.add(k);
+      }
+    }
+  }
+  return seen;
+}
+function build(level, seed = 0) {
+  const n = level < 7 ? 3 : level < 23 ? 4 : level < 43 ? 5 : 6,
+    N = n * n,
+    src = Math.floor((n - 1) / 2) * n + Math.floor(n / 2);
+  const rand = rng((14298 + level * 10427) ^ seed),
+    goal = Array(N).fill(0),
+    used = new Set([src]),
+    edges = [];
+  const add = (i) => {
+    for (let j = 0; j < 4; j++) {
+      let k = next(i, n, j);
+      if (k >= 0 && !used.has(k)) edges.push([i, j, k]);
+    }
+  };
+  add(src);
+  while (used.size < N) {
+    const [i, v, z] = edges.splice(Math.floor(rand() * edges.length), 1)[0];
+    if (used.has(z)) continue;
+    used.add(z);
+    goal[i] |= 1 << v;
+    goal[z] |= 1 << ((v + 2) % 4);
+    add(z);
+  }
+  const order = shuffle(
+    goal.map((v, i) => i).filter((i) => i !== src && goal[i] !== 15),
+    rand
+  );
+  const a = goal.slice();
+  for (let i of order.slice(
+    0,
+    Math.min(order.length, level === 1 ? 2 : level === 2 ? 4 : Math.floor(N * (0.57 + rand() * 0.35)))
+  )) {
+    let k = level === 1 ? 3 : 1 + Math.floor(rand() * 3);
+    while (k-- > 0) a[i] = rot(a[i]);
+    if (a[i] === goal[i]) a[i] = rot(a[i]);
+  }
+  if (connect(a, src, n).size === N) a[order[0]] = rot(goal[order[0]]);
+  return { n, src, goal, a };
+}
+function tower(d, x, y, k, lit = true) {
+  const { I, o, line, path, at, end, r, grad, glint, e } = d;
+  at(x, y, k);
+  if (lit) {
+    o(0, -21, 31, 'rgba(255,233,154,.2)');
+    o(0, -21, 23, 'rgba(255,228,120,.4)');
+  }
+  e(0, 36, 33, 8, '#194971', I, 2.5);
+  path([-13, -9, 13, -9, 21, 35, -21, 35], '#ffefcf', I, 2.8);
+  path([-16, -1, 15, 7, 17, 17, -18, 8], '#ef6355', I, 1.8);
+  path([-18, 18, 18, 27, 20, 35, -20, 26], '#ef6355', I, 1.8);
+  r(-5, 20, 10, 15, 4, I);
+  r(-21, -13, 42, 7, 3, '#ffa465', I, 2);
+  r(-14, -34, 28, 21, 2, lit ? '#fff195' : '#93bdd3', I, 2.5);
+  line([-6, -34, -6, -14], I, 2);
+  line([6, -34, 6, -14], I, 2);
+  line([0, -39, 0, -55], I, 3);
+  o(0, -55, 3, '#f9c069', I, 2);
+  path([-21, -34, 0, -48, 21, -34], '#fa6952', I, 2.7);
+  if (lit) glint(0, -23, 7, 'white');
+  end();
+}
+function artwork(d, x, y, k) {
+  d.at(x, y, k);
+  d.path([-7, -18, -58, -42, -58, -10], '#ffe6a7');
+  d.path([10, -18, 57, -45, 57, -8], '#ffe2a4');
+  tower(d, 0, 7, 1.03);
+  d.glint(-39, 5, 7);
+  d.glint(37, -46, 6);
+  for (let i = 0; i < 3; i++)
+    d.line(
+      [-55, 45 + i * 6, -20, 45 + i * 6, 0, 42 + i * 6, 28, 47 + i * 6, 55, 43 + i * 6],
+      i % 2 ? '#70d8de' : '#fff4df',
+      4
+    );
+  d.end();
+}
+module.exports={connect,tower,next,dir,rot,build};
+
+},
+"./relay":function(module,require){
+'use strict';
+// A relay remains a single trial across solved boards and retried boards.
+function relay(def){
+ const tools=def.items.map(v=>v[0]);
+ function create(s){
+  const {r,tx,I,o,grad,cloud,line,star,glint}=s.d;
+  let n=1,hp=3,streak=0,peak=0,bonus=0,misses=0,used=0,clean=0,board,seed=0,perks=[],
+    swap='',wait=0,reason='',last='',prompt=0,undo=0,ever=0;
+  const info={
+    get level(){return n},get seed(){return seed},get alive(){return !swap},
+    get streak(){return streak},get bonus(){return bonus},get retries(){return misses},markUsed(){used++},get hearts(){return hp},
+    get rand(){return rand},
+    earn(points){bonus+=points},
+    done(amount,extra=true){
+      if(swap)return;s.start();streak++;peak=Math.max(peak,streak);
+      const precise=!used&&!misses&&extra;
+      if(precise)clean++;
+      let award=Math.round(amount+bonus+(precise?8:0)+Math.min(16,2*streak));
+      if(!perks.length)perks=s.shuffle(tools.map((_,i)=>i),s.rand);
+      const id=perks.pop(),got=s.pick(tools[id]);if(!got)award+=5;
+      const heal=hp<3&&streak%4===0;if(heal)hp++;
+      s.add(award);s.progress(n);
+      s.award(0,n>=2);s.award(1,clean>=3);s.award(2,peak>=6);s.award(3,n>=14);
+      s.pulse(195,337,20);s.play('win');
+      last='第 '+n+' 关  +'+award;
+      reason=(got?def.items[id][1]+'入袋':'背包满  ·  加赠 5 分')+(heal?'  ·  恢复一心':precise?'  ·  巧解 +8':'');
+      swap='won';wait=1.01
+    },
+    lose(why){
+      if(swap||!s.active)return;
+      hp--;misses++;streak=0;s.play('down');
+      if(!hp){s.finish(why,summary());return}
+      swap='lost';reason='扣一颗心，重试同一关';last=why;wait=1.26
+    }
+  };
+  const summary=()=> (n-1)+' 关  ·  最长 '+peak+' 连胜  ·  巧解 '+clean+' 次';
+  let rand;
+  function begin(retry){
+    if(!retry){
+      // Do not feed adjacent states of the same generator back into another copy.
+      // Board N has an independent stream, including on a retry with a different inventory.
+      const a=(s.seed^Math.imul(n,0x9e3779b1))>>>0;
+      const b=Math.imul(a^(a>>>15),0x21f0aaad);
+      seed=(b^(b>>>16))>>>0;misses=0
+    }
+    rand=s.rng(seed);swap='';prompt=0;used=bonus=0;undo=1;ever=0;
+    board=def.board(s,info);
+  }
+  begin(false);
+  function input(k,x,y){if(swap)return;if(k==='down')prompt=0;board.input?.(k,x,y)}
+  function update(dt){
+    prompt=Math.max(0,prompt-dt);
+    if(swap){wait-=dt;if(wait<=0){let again=swap==='lost';if(!again)n++;begin(again)}return}
+    board.update?.(dt)
+  }
+  function draw(){
+    const [a,b,c]=def.sky;
+    r(0,0,390,780,0,grad(15,780,a,b,c));
+    if(board.background)board.background();
+    else for(let i=0;i<5;i++)cloud((s.t*11+139*i)%563-80,186+(i*103)%458,.6,'#fffbee80');
+    const layout=board.layout||'normal';
+    board.draw();
+    const count=board.status();
+    if(layout==='normal'){
+     s.stats([['第 '+n+' 关',count[0]],count[1],['分数',s.score]],113);
+     s.ribbon(count[2],195,174,349,I,'#fff8dd')
+    }
+    if(board.bar)board.bar({n,hp,score:s.score,streak,clean});
+    else{
+     r(14,637,362,54,18,'#fffbf0ea',I,1.8);
+     s.lives(67,664,hp,3,10);
+     if(board.undo)s.btn(178,663,116,35,undo?'撤回一次':'已撤回',undo&&!swap?()=>{
+       if(!board.undo())return s.tell('还不能撤回');
+       used++;undo--;s.play('tap')
+     }:null,'#fff0b5',14);
+     else tx(streak+' 连胜',171,663,15.4);
+     if(board.refuse)tx(board.refuse(),302,664,14,I,760,'center',123);
+     else s.btn(305,663,116,35,prompt?'确定扣心？':'重试 −1 心',swap?null:()=>{
+       if(!s.active)return s.tell('先试一试，重试会扣心');
+       if(prompt){prompt=0;info.lose('重新挑战')}else prompt=1.9
+     },prompt?'#ffaf94':'#ffe5d5',14)
+    }
+    s.pack(def.items.map(([key,label,desc],i)=>[key,label,()=>{
+      if(swap||board.busy?.()){s.tell('稍等一下再用');return false}
+      if(board.use(i)===false)return false;
+      used++
+    },board.active?.(i)??false,desc]));
+    if(swap){
+      const col=swap==='won'?'#fff2a8':'#ffdbd6';
+      r(49,332,292,97,24,I);r(49,327,292,97,24,col,I,2.3);
+      tx(last,195,359,24,I,900,'center',253);
+      tx(reason,195,395,15.8,I,780,'center',265)
+    }
+  }
+  return {draw,input,summary,update,key(k){if(!swap)board.key?.(k)},state:()=>({n,hp,streak,peak,misses,clean,undo,used,bonus,swap,seed,...board.state()})}
+ }
+ return {...def,tools,create,prizes:[[def.titles[0],'本局通过 2 关'],[def.titles[1],'本局累计巧解 3 次'],[def.titles[2],'本局连续过 6 关'],[def.titles[3],'本局通过 14 关']]}
+}
+module.exports={relay};
+
+}},seen={};function require(name){if(!seen[name]){const m=seen[name]={exports:{}};mods[name](m,require)}return seen[name].exports}
+const def=require('./light');
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const trial=window.SnackTrial;
+const textSafety=()=>{try{const k='yeyou.4.tmp.'+def.id;localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch{return false}};
+const saved=textSafety();
+const synth=name=>{try{if(trial.audible()&&parent!==window&&typeof parent.nightInput==='function')parent.nightInput(window,'sfx',name)}catch{}};
+function fit(){
+ const size=canvas.getBoundingClientRect(),scale=Math.min(3,Math.max(1,devicePixelRatio||1));
+ canvas.width=Math.max(1,Math.round(size.width*scale));canvas.height=canvas.width*2;
+ ctx.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
+}
+fit();
+const game=require('./run').createRun(def,{trial,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
+ save:saved?(k,v)=>localStorage.setItem(k,v):null});
+let pointer=null,last=0;
+const scaled=e=>{
+ const rect=canvas.getBoundingClientRect();return [(e.clientX-rect.left)*390/rect.width,(e.clientY-rect.top)*780/rect.height]
+};
+const cancel=()=>{if(pointer!==null){pointer=null;game.input('cancel',0,0)}};
+canvas.addEventListener('pointerdown',e=>{
+ if(pointer!==null||e.button!==0||document.hidden)return;
+ e.preventDefault();pointer=e.pointerId;
+ try{canvas.setPointerCapture(pointer)}catch{}
+ game.input('down',...scaled(e))
+});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer)game.input('move',...scaled(e))});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===pointer){pointer=null;game.input('up',...scaled(e))}});
+for(const k of ['pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{if(e.pointerId===pointer)cancel()});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Escape'].includes(e.key)){
+  e.preventDefault();game.key(e.key)
+ }
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancel();if(game.state().active)game.pause()}last=0
+});
+window.addEventListener('pagehide',()=>{cancel();last=0});
+addEventListener('resize',()=>{fit();game.draw();last=0});
+function paint(time){
+ if(!document.hidden){const dt=last?Math.min(.067,Math.max(0,(time-last)*.001)):0;last=time;
+  const steps=Math.max(1,Math.ceil(dt*60));for(let k=0;k<steps;k++)game.update(dt/steps);game.draw()}
+ requestAnimationFrame(paint)
+}
+game.draw();trial.loaded?.();requestAnimationFrame(paint);
+
+})();</script></body></html>
