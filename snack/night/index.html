@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#14152e">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; connect-src https://snack-playtest-cat7.violetlily4096.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>夜猫游艺场 · 今晚玩哪一局？</title>
+<title>夜猫游艺场 · 奇遇版</title>
 <meta name="description" content="五款原创小游戏，弹珠、烤串、换轨、飞索和双人冰球。免下载，打开就能玩。">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="夜猫游艺场 · 一起来挑一款">
-<meta property="og:description" content="五款小游戏，你最想再来一局的是哪款？">
+<meta property="og:title" content="夜猫游艺场 · 奇遇版">
+<meta property="og:description" content="12 珠连发、锦鲤夜游、双子冰球。还有烤串和换轨，一起试一局。">
 <meta property="og:url" content="https://1742483876.github.io/snack/night/">
 <meta property="og:image" content="https://1742483876.github.io/snack/night/cover.jpg">
 <link rel="icon" href="./icon.png">
@@ -898,7 +898,7 @@ body:has(#trial-box[open]){overflow:hidden}
 <symbol id="brand" viewBox="0 0 68 56"><g stroke="#171631" stroke-width="2.8" stroke-linejoin="round"><path d="M5 34 7 6Q7 2 12 3L24 12Q34 9 43 12L56 3Q61 1 61 7L63 32Q66 52 34 53T5 34" fill="#ffe9b4" stroke="#ffe9b4" stroke-width="3.5"/><path d="M10 9 18 15 10 18m47-9-8 6 8 3" fill="#fc8a7f" stroke="none"/><path d="m24 13 7 8 4-7 6 5 4-7" fill="#ef9d46" stroke="none"/><path d="M6 28h57" fill="none"/><path d="M8 26q11-4 24 0-1 15-12 14T8 26m28 0q11-4 24 0-1 15-12 14T36 26" fill="#232646"/><path d="m15 32 6-4m22 4 6-4" stroke="#81e8d7"/><path d="M29 41q3 5 5 1 3 4 6-1" fill="none" stroke-width="2.1" stroke-linecap="round"/></g></symbol>
 </defs></svg>
 <div id="hall">
-<nav><div class="brand"><svg><use href="#brand"/></svg><span>夜猫游艺场<small>NIGHT CAT ARCADE</small></span></div>
+<nav><div class="brand"><svg><use href="#brand"/></svg><span>夜猫游艺场<small>奇遇版 · VOL. 02</small></span></div>
 <div class="actions"><button class="glass" id="sound" aria-label="切换音效"><svg><use href="#volume"/></svg></button>
 <button class="glass" id="stats"><svg><use href="#bars"/></svg>本机战报</button></div></nav>
 <main>
@@ -919,21 +919,21 @@ body:has(#trial-box[open]){overflow:hidden}
 <p class="explain" id="passHow">每款游戏都有铜、银、金三档目标。五款各拿到一枚印章，解锁金爪招牌。</p>
 <div id="quests"></div><p class="explain">结算时自动记录。点一行即可出发，换轨站的星级只在自由玩中累计。</p></dialog>
 <dialog id="board"><div class="heading"><h2>本机战报</h2><button class="glass" id="close" aria-label="关闭">×</button></div>
-<p class="explain">这里显示本机记录。自愿分享的匿名统计可在大厅底部管理。</p>
+<p class="explain">这里显示奇遇版的本机记录。大厅底部可管理自愿统计。</p>
 <div id="summary"></div><div id="scores"></div>
 <details><summary>怎样计算？</summary><p>首次操作记为一局。每局结算或返回大厅时记录有效时长，暂停和说明页不计时。换轨按「再试本关」才计重玩，正常进到下一关单独计一局。其他游戏结算后直接重开算一次重玩。只保留每款的最近一次评价。</p></details>
 <div class="bottom"><button id="copy">复制这份战报</button><button id="wipe">清空本机记录</button></div>
 <div id="reset" hidden><span>仅清除本机成绩、印章、评价和进度。线上数据请在大厅的「试玩统计」中清除。</span><button id="no">保留</button><button id="yes">确认清空</button></div>
 <p id="copied" aria-live="polite"></p><textarea aria-label="战报文本" id="backup" hidden readonly></textarea></dialog>
 <dialog id="trial-box" aria-labelledby="trial-title" aria-describedby="trial-description">
-<div class="trial-top"><span class="trial-emblem"><svg aria-hidden="true"><use href="#paw"/></svg></span>夜猫游艺场 · 试玩邀请</div>
+<div class="trial-top"><span class="trial-emblem"><svg aria-hidden="true"><use href="#paw"/></svg></span>夜猫游艺场 · 奇遇版</div>
 <h2 id="trial-title" tabindex="-1" autofocus>愿意分享试玩数据吗？</h2>
 <p id="trial-description">帮我选出最值得继续做的游戏。参加后，会自动汇总你玩了哪款、玩了几局、玩了多久、是否结算和重玩，以及你主动给出的评价。</p>
 <p class="trial-highlight">不用登录，选「不参加」也能玩全部五款。</p>
 <details id="trial-details"><summary>记录哪些信息，怎么删除？</summary>
-<p>同意后，用随机浏览器标识估算人数，每局用随机局号去重。仅在实际开局后发送游戏代号、开局时间、有效时长、结算和重玩标记，以及选择的评价与时间。暂停、后台和超过 30 秒的闲置不计时。</p>
+<p>同意后，用随机浏览器标识估算人数，每局用随机局号去重。仅在实际开局后发送游戏版本、游戏代号、开局时间、有效时长、结算和重玩标记，以及选择的评价与时间。暂停、后台和超过 30 秒的闲置不计时。</p>
 <p>游戏托管于 GitHub Pages，统计由 ChatGPT Sites 处理。开发者的统计库不保存 IP、手机号、位置、名字或操作轨迹。只有开发者可以查看汇总。</p>
-<p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
+<p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器在两版中的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
 </details>
 <p id="trial-state" role="status"></p>
 <div class="trial-actions"><button id="trial-no">不参加，直接玩</button><button id="trial-yes">同意并试玩</button></div>
@@ -945,12 +945,12 @@ body:has(#trial-box[open]){overflow:hidden}
 const Trial=(()=>{
  'use strict';
  const base='https://snack-playtest-cat7.violetlily4096.chatgpt.site/api/night/';
- const P='night.trial.1.',pref=P+'choice',id=P+'browser',pending=P+'queued.',drop=P+'erase',sync=P+'sent';
+ const P='night.trial.1.',pref=P+'choice',id=P+'browser',legacy=P+'queued.',pending=P+'vol2.',drop=P+'erase',sync=P+'sent';
  const days=7*86400000-60000,limit=200,MAX=21600000,IDLE=30000;
  const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
  const remove=k=>{try{localStorage.removeItem(k)}catch{}};
- const keys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(pending))}catch{return []}};
+ const keys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(pending)||k.startsWith(legacy))}catch{return []}};
  const valid=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
  function random(){
    try{return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}catch{return ''}
@@ -975,12 +975,14 @@ const Trial=(()=>{
  function list(){
     const queue=[];
     for(const name of keys()){
-      let r;try{r=JSON.parse(get(name))}catch{}
-      if(!r||name!==pending+r.r||!valid(r.r)||!Number.isSafeInteger(r.s)||r.s<Date.now()-days||r.s>Date.now()+300000){remove(name);continue}
-      queue.push(r);
+      const edition=name.startsWith(legacy)?1:2;
+      const prefix=edition===1?legacy:pending;
+      const raw=get(name);let r;try{r=JSON.parse(raw)}catch{}
+      if(!r||name!==prefix+r.r||!valid(r.r)||!Number.isSafeInteger(r.s)||r.s<Date.now()-days||r.s>Date.now()+300000){remove(name);continue}
+      queue.push({r,edition,slot:name,raw});
     }
-    queue.sort((a,b)=>a.s-b.s);
-    while(queue.length>limit)remove(pending+queue.shift().r);
+    queue.sort((a,b)=>a.r.s-b.r.s);
+    while(queue.length>limit)remove(queue.shift().slot);
     return queue;
  }
  async function post(path,body){
@@ -1008,16 +1010,18 @@ const Trial=(()=>{
  }
  async function flush(force=false){
     if(!current()||(!force&&(busy||Date.now()<failAt))||busy>=3)return;
-    const rows=list().slice(0,20);if(!rows.length)return;
+    const q=list();if(!q.length)return;
+    // 初版的离线局仍以 v1 补报。新版独立队列不会被尚未刷新的老页面误发。
+    const v=q[0].edition,batch=q.filter(t=>t.edition===v).slice(0,20);
     const k=key;busy++;
-    const result=await post('report',{v:1,k,rows});busy--;
+    const result=await post('report',{v,k,rows:batch.map(e=>e.r)});busy--;
     if(!current()||k!==key)return;
     if(result===410){
       disable();if(get(id)===k)remove(id);key=null;warning='本浏览器的统计已撤销。';
     }else if(result===200){
       // A slower response must not discard a newer finish, time or vote.
-      for(const r of rows){const slot=pending+r.r;if(get(slot)===JSON.stringify(r))remove(slot)}
-      put(sync,String(Date.now()));fails=0;failAt=0;
+      for(const entry of batch){if(get(entry.slot)===entry.raw)remove(entry.slot)}
+      put(sync,String(Date.now()));fails=0;failAt=0;if(!keys().length)warning='';
       if(keys().length){clearTimeout(jobTimer);jobTimer=setTimeout(()=>flush(),200)}
     }else{
       failAt=Date.now()+Math.min(120000,2500*2**Math.min(6,fails++));
@@ -1066,7 +1070,7 @@ const Trial=(()=>{
    $('erase').textContent=waiting?'重新尝试清除':agreeErase?'确认清除并停用':'清除此浏览器的线上统计';
    $('dismiss').hidden=first;
    $('state').textContent=waiting?(deleting?'正在清除…':'统计已停用。联网后自动重试删除，请先保留浏览器缓存。'):warning||
-    (agreeErase?'仅清除这五款的线上统计，保留本机存档。':!network?'此为离线预览，统计已停用。':first?'':active?(keys().length?'还有 '+keys().length+' 局待同步，联网后自动重试。':get(sync)?'记录已同步。':'已开启，实际开局后才会上报。'):'不上传新记录，照常可玩。');
+    (agreeErase?'清除本浏览器在新旧两版的线上统计，保留本机存档。':!network?'此为离线预览，统计已停用。':first?'':active?(keys().length?'还有 '+keys().length+' 局待同步，联网后自动重试。':get(sync)?'记录已同步。':'已开启，实际开局后才会上报。'):'不上传新记录，照常可玩。');
  }
  function open(initial){
     first=initial;agreeErase=false;warning='';$('details').open=false;
@@ -1076,6 +1080,7 @@ const Trial=(()=>{
  function close(){if(panel.open)panel.close();first=false;refresh()}
  function resume(){
    const newKey=get(id);if(newKey!==key||get(pref)!=='yes'||get(drop))resetRound();
+   if(get(pref)==='no')clean();
    key=newKey;enabled=network&&valid(key)&&get(pref)==='yes'&&!get(drop);
    if(get(drop))revoke();else if(enabled)flush();
    refresh()
@@ -1458,42 +1463,173 @@ function pen(c) {
 module.exports = { TAU, clamp, len, mix, random, shuffle, pen };
 
 };
+lib["charms"]=function(require,module,exports){
+'use strict';
+// 每个图形在场上、状态栏和收藏册共用。图鉴数据永远只放本机。
+const relics = {
+  fork: ['分身镜', '紫珠第一次撞怪，分出两颗小弹珠。', '#d5a0ff', '#783dde'],
+  bolt: ['引雷针', '蓝珠命中后，电击最近的另一只怪。', '#81dfff', '#185ad6'],
+  lance: ['穿云箭', '青珠能穿过前两个目标。', '#87ffcf', '#038e8f'],
+  flame: ['焰火芯', '火珠第一次击中时炸开一小片。', '#ff9875', '#d23f57'],
+  echo: ['回音鼓', '从底线弹回一次，再打一轮。', '#ffda6f', '#e4782f'],
+  frost: ['雪花印', '冻住前排一只小怪，收球时碎裂。', '#9df3ff', '#407cbd'],
+  kite: ['纸鸢', '挂上纸鸢灯，撞楼时替你挡一次。', '#ff9da5', '#d04d7a'],
+  bell: ['招鱼铃', '挂上铃铛灯，四秒内吸来沿途金鱼。', '#ffda74', '#de7726'],
+  wing: ['风翎', '抓住风翎灯后，金圈松手能滑翔。', '#80f6df', '#278fbe'],
+  carp: ['锦鲤夜游', '连续三次金圈借力，唤来锦鲤和鱼群。', '#ffac78', '#db4559'],
+  split: ['双子球', '多一颗真球，先入网的球得一分。', '#cab2ff', '#824cd9'],
+  guard: ['冰晶盾', '六秒内在己方门前挡住一次射门。', '#81eaff', '#3571dd'],
+  spark: ['流星球', '穿过火花，冰球沿原方向急加速。', '#ffab73', '#e0414a'],
+  giant: ['巨掌星', '四秒内球拍变大，接球更稳。', '#ffe675', '#d28424'],
+};
+function jewel(d, key, x, y, r = 18, t = 0, glowOn = true) {
+  const { at, end, fade, box, line, arc, oval, dot, grad, glow, path, star, flare, cream, ink, gold } = d;
+  if (!relics[key]) return;
+  const [, , c, deep] = relics[key];
+  at(x, y, 0, r / 20);
+  if (glowOn) glow(0, 0, 35, c + '75');
+  dot(0, 2, 20, deep, ink, 2.2);
+  dot(0, 0, 19, grad(-17, 34, [c, deep]), '#fff7e7', 1.6);
+  dot(0, 0, 15.2, '#17203de5', ink, 1);
+  arc(0, 0, 17.4, 3.71, 4.76, '#ffffffd2', 1.8);
+  if (key === 'fork') {
+    line([0, 10, 0, 0, -7, -6], c, 3.2);
+    line([0, 0, 7, -6], c, 3.2);
+    for (const i of [-1, 1]) dot(i * 7, -6, 4.1, c, cream, 1.1);
+    dot(0, 8, 3.6, cream);
+  } else if (key === 'bolt') {
+    path([-1, -11, 9, -11, 2, -2, 9, -2, -6, 12, -3, 2, -9, 2], c, cream, 1.3);
+  } else if (key === 'lance') {
+    path([9, -10, 6, 4, 2, 1, -6, 9, -10, 5, -2, -3, -5, -6], c, cream, 1.3);
+    line([-10, 0, -6, -4], cream, 1.6);
+    line([0, 10, 5, 5], cream, 1.6);
+  } else if (key === 'flame' || key === 'spark') {
+    if (key === 'spark') {
+      line([-11, 3, -4, -5], c, 2);
+      line([-6, 9, 0, 3], cream, 2);
+      star(4, -3, 9, c, cream, 1.3);
+      dot(-8, 0, 1.4, gold);
+    } else {
+      path(
+        [
+          -7,
+          7,
+          [-13, -1, -6, -5, -6, -6],
+          [-4, -2, -1, -3],
+          [-2, -9, 3, -12],
+          [2, -4, 9, -3, 9, 3],
+          [8, 13, -5, 12, -7, 7],
+        ],
+        c,
+        cream,
+        1.3
+      );
+      path([-3, 7, [-5, 3, 1, 2, 0, -1], [7, 4, 4, 11, -3, 7]], gold);
+    }
+  } else if (key === 'echo') {
+    arc(0, 0, 8, 0.1, 5.0, c, 3.2);
+    path([0, -12, 9, -8, 2, -3], cream, cream, 1);
+    dot(0, 0, 3.2, c);
+  } else if (key === 'frost') {
+    for (let i = 0; i < 6; i++) {
+      at(0, 0, (i * Math.PI) / 3);
+      line([0, -11, 0, 0], c, 2);
+      line([-3, -8, 0, -5, 3, -8], cream, 1.8);
+      end();
+    }
+  } else if (key === 'bell') {
+    dot(0, -8, 3, gold, cream, 1);
+    dot(0, 8, 3, cream);
+    path([-9, 6, [-6, 2, -7, -7, 0, -7], [7, -7, 6, 2, 9, 6]], c, cream, 1.2);
+    line([-6, 3, 6, 3], deep, 1.5);
+    dot(-3, -3, 1.4, 'white');
+  } else if (key === 'kite') {
+    line([0, 4, [1, 11, 6, 6], [9, 5, 9, 10]], cream, 1.6);
+    path([-10, -4, 0, -11, 10, -4, 0, 8], c, cream, 1.3);
+    path([-9, -4, 0, -4, 0, 7, 9, -4, 0, -4, 0, -10], deep);
+    line([-9, -4, 9, -4], cream, 1.2);
+  } else if (key === 'wing') {
+    path(
+      [-10, 6, [-7, -7, 4, -10, 12, -8], [9, -4, 4, -3], 8, -2, [5, 3, 0, 3], 4, 4, [1, 9, -9, 9]],
+      c,
+      cream,
+      1.3
+    );
+    line([-10, 9, 4, -3], deep, 1.6);
+  } else if (key === 'carp') {
+    at(0, 0, -0.52, 0.98);
+    d.fish(0, 0, 0.88, c);
+    end();
+    flare(5, -7, 3.5, cream);
+  } else if (key === 'split') {
+    dot(-5, 4, 6.6, c, cream, 1.6);
+    dot(5, -4, 6.6, cream, c, 1.7);
+    dot(5, -4, 2.8, deep);
+    dot(-5, 4, 2.7, deep);
+  } else if (key === 'guard') {
+    path([0, -11, 10, -7, [11, 6, 0, 11], [-11, 6, -10, -7]], c, cream, 1.5);
+    path([0, -9, 8, -6, [8, 4, 0, 9]], deep);
+    line([-5, 0, -1, 4, 6, -3], cream, 2.3);
+  } else if (key === 'giant') {
+    for (let j of [-1, 0, 1]) oval(j * 6, -5 + Math.abs(j) * 2, 2.7, 3.9, c);
+    path([-8, 5, [-5, -2, 0, 0], [5, -2, 8, 5], [10, 11, 0, 8], [-10, 11, -8, 5]], c, cream, 1.1);
+  }
+  if (glowOn) flare(13, -13, 4.1 + Math.sin(t * 5) * 1.8, cream);
+  end();
+}
+module.exports = { relics, jewel };
+
+};
 lib["games/orb"]=function(require,module,exports){
 'use strict';
-const { clamp, len, shuffle, TAU } = require("art");
+const { clamp, len, shuffle, TAU, random } = require("art");
+const { relics, jewel } = require("charms");
+const book = ['fork', 'bolt', 'lance', 'flame', 'echo', 'frost'];
+const aimHint = {
+  fork: '撞怪分裂两颗小珠',
+  bolt: '闪电再击附近一只',
+  lance: '射穿前两个目标',
+  flame: '首击引发小爆炸',
+  echo: '触底再弹回一次',
+  frost: '冻住前排，收球击碎',
+};
 const meta = {
   id: 'orb',
   quest: '单轮弹珠连击',
-  badges: [15, 32, 60],
+  badges: [18, 38, 68],
   salt: 13861,
   title: '弹珠夜巡',
-  tag: '弹射防守',
+  tag: '连珠夜行',
   color: '#64f5cf',
-  lead: '守住 12 波，打散第 9 波出现的灯笼王。',
+  book,
+  bookTip: '第 4、8、12 轮朝左或右发射，顺手收下对应宝石。',
+  lead: '守住四段长街，击败最后一段的灯笼王。',
   how: [
     [
-      '拖动瞄准，松手连发',
-      '手放在想打的目标上，移动可预览反弹。',
-      '也可以直接点目标。拖到发射台下方取消。',
+      '点目标，发射一串弹珠',
+      '开局 12 颗，拖动可瞄准。拖到台下取消。',
+      '打红弹会连爆，金星给下一轮添一颗球。',
     ],
     [
-      '飞行中按住慢瞄',
-      '点目标让弹珠一起转向，或按住拖动慢瞄。',
-      '松手或一秒后改向。红弹会连爆，金星加球。',
+      '空中改向，攒出流星雨',
+      '球飞出后点一下让球群转弯，按住可慢瞄。',
+      '一轮连击达到刻度，会从天上砸下流星。',
     ],
-    ['挡住灯笼王', '每轮敌人下移，漏掉一只扣一盏灯。', '灯笼王越线会直接失败。最后可补射两次。'],
+    [
+      '边打边捡，一路带到关底',
+      '台上亮起宝石时，向哪侧发射就收下哪颗。',
+      '灯怪越线会扣灯，最后可补射两轮。',
+    ],
   ],
-  tip: '弹珠越过怪堆后再点改向，从背后再打一轮。',
+  tip: '点顶部图鉴看效果。改向可以把球送回灯怪背后。',
 };
-const gifts = [
-  ['双倍添珠', '每轮多发 2 颗弹珠', '+2'],
-  ['脉冲弹', '每 3 颗有 1 颗伤害增加 2', '×3'],
-  ['爆裂心脏', '每次击倒，附近敌人也掉血', '爆'],
-  ['磁力加倍', '每轮多一次全场改向', '引'],
-  ['修补灯阵', '恢复 2 盏灯，再加 1 颗珠', '灯'],
-  ['重力回环', '每颗弹珠可从底部弹回一次', '弹'],
-  ['追光束', '每轮开始，电击最靠下的敌人', '雷'],
-];
+const districts = {
+  street: ['灯市', '#78f7d4', '打爆红弹，串起连击'],
+  rain: ['星河渡', '#9dd9ff', '流星雨更早落下'],
+  fire: ['烟花巷', '#ffab89', '红弹更多，爆炸更猛'],
+  lake: ['镜湖', '#cfb2ff', '每三颗有一颗触底反弹'],
+  tower: ['钟楼', '#ffd471', '集火灯笼王'],
+};
 function ghost(d, x, y, r, kind, n, t = 0, pulse = 0) {
   const { at, end, dot, box, face, flare, line, path, oval, ink, cream, text, gold, star } = d;
   at(x, y + Math.sin(t * 3 + x) * 1.2, 0, (r / 20) * (1 + pulse * 0.08));
@@ -1520,8 +1656,8 @@ function ghost(d, x, y, r, kind, n, t = 0, pulse = 0) {
     box(-7, -19, 14, 8, 3, '#653a78', ink, 1.6);
   }
   if (boss) {
-    path([-14, -14, -16, -25, -6, -21, 0, -30, 6, -21, 16, -25, 14, -14], gold, ink, 2);
-    dot(0, -22, 2.5, '#e04b66');
+    path([-14, -14, -16, -21, -6, -18, 0, -23, 6, -18, 16, -21, 14, -14], gold, ink, 2);
+    dot(0, -19.7, 1.6, '#e04b66');
   }
   path(
     [
@@ -1553,7 +1689,17 @@ function ghost(d, x, y, r, kind, n, t = 0, pulse = 0) {
   }
   end();
 }
-function create(s) {
+const bossHP = 145,
+  hardBossHP = 213;
+function create(s, opts = {}) {
+  let hard = s.daily ? true : opts.hard == null ? s.data.settings.orbHard === true : !!opts.hard;
+  const adjust = (on) => {
+    if (s.live || wave !== 1 || phase !== 'aim' || s.daily || pointer != null) return;
+    hard = on;
+    lives = hard ? 2 : 3;
+    s.data.settings.orbHard = hard;
+    s.save();
+  };
   const d = s.d,
     R = s.rand,
     SX = 195,
@@ -1561,8 +1707,8 @@ function create(s) {
     top = 141,
     lower = 566;
   let wave = 0,
-    lives = 3,
-    shots = 5,
+    lives = hard ? 2 : 3,
+    shots = 12,
     score = 0,
     combo = 0,
     peak = 0,
@@ -1573,7 +1719,7 @@ function create(s) {
   let mobs = [],
     balls = [],
     available = [],
-    levels = [0, 0, 0, 0, 0, 0, 0],
+    equipped = [],
     phase = 'aim',
     pointer = null,
     aim = null,
@@ -1589,6 +1735,69 @@ function create(s) {
     miss = 0,
     redirect = null,
     turnStart = 0;
+  const routeRand = random(Math.imul(s.seed ^ 0x2c6ff6, 0x9e3779b1) >>> 0),
+    events = shuffle(['rain', 'lake', 'fire'], routeRand),
+    stops = ['street', events[0], events[1], 'tower'],
+    deck = shuffle([...book], routeRand);
+  const k = deck.indexOf(book[s.seed % 6]);
+  [deck[0], deck[k]] = [deck[k], deck[0]];
+  let zone = 'street',
+    skyfall = false,
+    showerCount = 0,
+    totalSent = 0,
+    fieldShift = 0,
+    flashTime = 0,
+    lastGift = '',
+    giftTimer = 0,
+    arrival = 0,
+    frostTarget = null,
+    rage = false;
+  let incoming = [],
+    sparks = [],
+    splash = 0,
+    activeCombo = 0;
+  const threshold = () => (zone === 'rain' ? 10 : 18);
+  const charged = (key) => equipped.includes(key);
+  function empower(key) {
+    equipped.push(key);
+    s.collect(key);
+    lastGift = key;
+    giftTimer = 2.15;
+    const color = relics[key][2];
+    s.ring(SX, SY - 14, color, 61, 0.42);
+    s.burst(SX, SY - 10, color, 14, 112);
+    s.sound('coin');
+  }
+  function rain() {
+    if (skyfall) return;
+    skyfall = true;
+    showerCount++;
+    splash = 0.8;
+    const n = zone === 'rain' ? 7 : 5;
+    for (let i = 0; i < n; i++) {
+      const target = mobs.filter((m) => m.hp > 0 && m.kind !== 'charge').sort((a, b) => b.y - a.y)[0];
+      const x = 43 + (304 * i) / (n - 1);
+      const dx = target ? clamp((target.x - x) * 0.39, -155, 155) : 0;
+      incoming.push({
+        x,
+        y: 148,
+        vx: dx,
+        vy: 508,
+        life: 0,
+        power: 2,
+        bounce: 0,
+        trail: [],
+        prev: 0,
+        stale: 0,
+        meteor: true,
+        delay: 0.048 * i,
+        pass: 1,
+        hitIds: [],
+      });
+    }
+    s.sound('zip');
+    s.ring(195, 154, '#ffe898', 57, 0.36);
+  }
   function mob(x, y, kind, hp) {
     mobs.push({
       x,
@@ -1598,64 +1807,83 @@ function create(s) {
       max: hp,
       r: kind === 'boss' ? 34 : kind === 'charge' ? 15 : 20,
       hit: 0,
+      oldY: y,
+      frozen: false,
       id: ++serial,
     });
   }
   function spawn() {
     wave++;
+    const district = stops[Math.min(3, Math.floor((wave - 1) / 4))];
+    if (zone !== district) {
+      zone = district;
+      arrival = 2.4;
+    }
     combo = 0;
     miss = 0;
     skill = magnets;
+    skyfall = false;
     turnStart = s.time;
+    activeCombo = 0;
+    frostTarget = null;
+    if ([4, 8, 12].includes(wave)) available = deck.slice(wave / 2 - 2, wave / 2);
+    else available = [];
     let row = shuffle([0, 1, 2, 3, 4, 5, 6], R);
-    if (wave === 8) row = row.filter((i) => i !== 3);
-    if (wave === 9) {
-      mob(195, 183, 'boss', 124);
+    if (wave === 12) row = row.filter((i) => i !== 3);
+    if (wave === 13) {
+      mob(195, 181, 'boss', hard ? hardBossHP : bossHP);
       row = row.filter((i) => Math.abs(i - 3) > 1);
     }
-    if (wave <= 12) {
-      let k = wave === 1 ? 4 : wave === 9 ? 3 : 3 + Math.floor(wave / 4);
+    const start = mobs.length;
+    if (wave <= 16) {
+      let k = wave === 1 ? 6 : wave === 13 ? (hard ? 4 : 3) : wave < 10 ? 5 : 6;
       for (let j = 0; j < Math.min(k, row.length); j++) {
-        let col = row[j],
-          x = 42 + 51 * col;
-        let t =
-          j === 0 && wave % 3 !== 0
+        const x = 42 + 51 * row[j];
+        let kind =
+          (j === 0 && wave % 4 !== 3) || (zone === 'fire' && j === 2)
             ? 'bomb'
             : j === 1 && wave % 2 === 1
               ? 'charge'
-              : wave >= 4 && R() < 0.28
+              : wave > 4 && R() < 0.27
                 ? 'tough'
                 : 'mini';
-        let hp =
-          t === 'charge'
+        const hp =
+          kind === 'charge'
             ? 1
-            : t === 'bomb'
-              ? 1 + Math.floor(wave / 5)
-              : Math.ceil(1 + wave * 0.79 + R() * 1.6) + (t === 'tough' ? 2 : 0);
-        mob(x, 171, t, hp);
+            : kind === 'bomb'
+              ? 1 + Math.floor(wave / 7)
+              : Math.ceil(1.3 + wave * (hard ? 1.03 : 0.9) + R() * 2) + (kind === 'tough' ? 4 : 0);
+        if (wave === 13 && hard && Math.abs(x - 195) === 102) {
+          mob(x, 171, 'tough', 14);
+          mobs[mobs.length - 1].ward = true;
+        } else mob(x, 171, kind, hp);
       }
     }
     if (wave === 1) {
-      mob(93, 227, 'mini', 1);
-      mob(195, 278, 'bomb', 1);
-      mob(246, 228, 'mini', 2);
-      mob(297, 278, 'mini', 1);
+      const xs = shuffle([0, 1, 2, 4, 5, 6], R);
+      for (let i = 0; i < 5; i++)
+        mob(42 + 51 * xs[i], 223, i === 0 ? 'bomb' : 'mini', i === 0 ? 1 : 2 + Math.floor(R() * 2));
+      mob(195, 223, 'mini', 2);
+      mob(195, 275, 'bomb', 1);
+      for (const col of [0, 2, 4, 6])
+        mob(42 + 51 * col, 275, col === 4 ? 'charge' : 'mini', col === 2 ? 2 : 3);
+    } else {
+      fieldShift = 0.25;
+      for (let i = wave === 13 ? start - 1 : start; i < mobs.length; i++) mobs[i].oldY = mobs[i].y - 54;
     }
-    // 关底与补射以外，所有站位都由本局种子决定。
-    if (levels[6]) {
-      let m = mobs.filter((a) => a.kind !== 'charge').sort((a, b) => b.y - a.y)[0];
-      if (m) {
-        s.ring(m.x, m.y, '#76ecff', 62);
-        hurt(m, levels[6] * 4);
-      }
-    }
-    if (wave === 9) s.notice('灯笼王来了，优先集火！', 2.1);
   }
   function hurt(m, a) {
     if (!m || m.hp <= 0) return;
     m.hp -= a;
     m.hit = 1;
     combo++;
+    activeCombo = 0.39;
+    if (combo >= threshold() && !skyfall && phase === 'fly') rain();
+    if (m.kind === 'boss' && m.hp > 0 && !rage && m.hp <= m.max * 0.5) {
+      rage = true;
+      s.ring(m.x, m.y, '#ffa576', 115);
+      s.burst(m.x, m.y, '#fb6a63', 20, 190);
+    }
     peak = Math.max(peak, combo);
     score += 4 * Math.min(4, Math.floor(combo / 6) + 1) * Math.min(3, Math.max(1, a));
     s.sound('plink');
@@ -1671,25 +1899,50 @@ function create(s) {
       kills++;
       score += boss ? 1800 : bomb ? 140 : 85;
     }
+    if (m.ward) {
+      const q = mobs.find((q) => q.kind === 'boss' && q.hp > 0);
+      if (q) {
+        sparks.push({ x: m.x, y: m.y, xx: q.x, yy: q.y, t: 0.3 });
+        hurt(q, 8);
+        s.note(m.x, m.y + 43, '反噬 −8', '#ffe6ad', 15);
+      }
+    }
     if (boss) {
       bossGone = true;
       s.note(m.x, m.y, '灯笼王击破！', '#ffe273', 23);
       s.shakeIt(6);
     }
     s.burst(m.x, m.y, bomb ? '#ff9b85' : '#89fce9', boss ? 28 : 12, 160);
-    if (bomb || levels[2]) {
-      let reach = bomb ? 77 : 56;
+    if (bomb) {
+      let reach = zone === 'fire' ? 110 : 78;
       s.ring(m.x, m.y, bomb ? '#ffa165' : '#ce9fff', reach);
       if (bomb) {
         s.shakeIt(3);
         s.sound('boom');
       }
       for (let q of mobs)
-        if (q.hp > 0 && len(q.x - m.x, q.y - m.y) < reach) hurt(q, bomb ? 2 : levels[2]);
+        if (q.hp > 0 && len(q.x - m.x, q.y - m.y) < reach) hurt(q, zone === 'fire' ? 4 : 2);
     }
   }
   function launch() {
+    if (phase !== 'aim') return;
     phase = 'fly';
+    fieldShift = 0;
+    s.start();
+    if (available.length) {
+      const side = angle > -Math.PI / 2 ? 1 : 0;
+      empower(available[side]);
+      available = [];
+    }
+    if (charged('frost')) {
+      frostTarget = mobs
+        .filter((x) => x.kind !== 'charge' && x.kind !== 'boss' && !x.iced)
+        .sort((a, b) => b.y - a.y)[0];
+      if (frostTarget) {
+        frostTarget.frozen = true;
+        frostTarget.iced = true;
+      }
+    }
     timer = 0;
     launched = 0;
     cool = 0;
@@ -1699,24 +1952,69 @@ function create(s) {
     redirect = null;
     focus = null;
     slowTime = 1;
-    s.start();
     s.sound('launch');
   }
   function emit() {
-    let strong = levels[1] && launched % 3 === 0;
-    balls.push({
+    const i = launched++;
+    const kind = equipped.length && i % 2 === 0 ? equipped[Math.floor(i / 2) % equipped.length] : '';
+    // 模拟颗粒分离。第一颗严格沿瞄准线走，后续球只做极轻微的左右散射。
+    const theta = angle + (i % 3 === 0 ? 0 : i % 3 === 1 ? -0.011 : 0.011);
+    const b = {
       x: SX,
-      y: SY,
-      vx: Math.cos(angle) * 610,
-      vy: Math.sin(angle) * 610,
+      y: SY - 8,
+      vx: Math.cos(theta) * 662,
+      vy: Math.sin(theta) * 662,
       life: 0,
-      power: strong ? 1 + 2 * levels[1] : 1,
-      bounce: levels[5],
+      power: kind === 'frost' ? 2 : 1,
+      bounce: +(kind === 'echo' || (zone === 'lake' && i % 3 === 0)),
       trail: [],
       prev: 0,
       stale: 0,
-    });
-    launched++;
+      kind,
+      pass: kind === 'lance' ? 2 : 0,
+      hitIds: [],
+      triggered: false,
+    };
+    balls.push(b);
+    totalSent++;
+  }
+  function ability(b, m) {
+    if (!b.kind || b.triggered) return;
+    b.triggered = true;
+    const key = b.kind,
+      c = relics[key][2];
+    if (key === 'fork') {
+      for (const z of [-1, 1]) {
+        const a = Math.atan2(b.vy, b.vx) + z * 0.76;
+        incoming.push({
+          x: b.x,
+          y: b.y,
+          vx: Math.cos(a) * 604,
+          vy: Math.sin(a) * 604,
+          life: 0.6,
+          power: 1,
+          bounce: 0,
+          trail: [],
+          prev: m.id,
+          stale: 0.6,
+          shard: true,
+          pass: 0,
+          hitIds: [],
+        });
+      }
+      s.ring(b.x, b.y, c, 21, 0.23);
+    } else if (key === 'bolt') {
+      const q = mobs
+        .filter((q) => q !== m && q.hp > 0 && q.kind !== 'charge')
+        .sort((u, v) => len(u.x - m.x, u.y - m.y) - len(v.x - m.x, v.y - m.y))[0];
+      if (q) {
+        sparks.push({ x: m.x, y: m.y, xx: q.x, yy: q.y, t: 0.25 });
+        hurt(q, 3);
+      }
+    } else if (key === 'flame') {
+      s.ring(m.x, m.y, c, 81, 0.31);
+      for (let q of mobs) if (q.hp > 0 && q !== m && len(q.x - m.x, q.y - m.y) < 81) hurt(q, 2);
+    }
   }
   function turn(x, y) {
     if (skill < 1 || !balls.length) return;
@@ -1734,11 +2032,15 @@ function create(s) {
     }
   }
   function tickBall(b, dt) {
+    if (b.delay > 0) {
+      b.delay -= dt;
+      return true;
+    }
     b.life += dt;
-    if (b.life > 3.26) return false;
+    if (b.life > (b.meteor ? 1.52 : 3.15)) return false;
     b.trail.push([b.x, b.y]);
     if (b.trail.length > 6) b.trail.shift();
-    let n = Math.ceil((dt * 660) / 4);
+    let n = Math.ceil((dt * 695) / 4);
     for (let z = 0; z < n; z++) {
       b.x += (b.vx * dt) / n;
       b.y += (b.vy * dt) / n;
@@ -1768,7 +2070,14 @@ function create(s) {
           dy = b.y - m.y,
           r = m.r + 5,
           ds = dx * dx + dy * dy;
-        if (ds >= r * r) continue;
+        if (ds >= r * r || b.hitIds.includes(m.id)) continue;
+        if (b.pass > 0) {
+          b.pass--;
+          b.hitIds.push(m.id);
+          hurt(m, b.power);
+          ability(b, m);
+          continue;
+        }
         let a = Math.sqrt(ds) || 1;
         dx /= a;
         dy /= a;
@@ -1780,6 +2089,7 @@ function create(s) {
         b.vy -= 2 * j * dy;
         if (b.prev !== m.id || b.life - b.stale > 0.052) {
           hurt(m, b.power);
+          ability(b, m);
           b.prev = m.id;
           b.stale = b.life;
         }
@@ -1790,25 +2100,34 @@ function create(s) {
   }
   function finish(win, why) {
     phase = 'done';
-    if (win) score += lives * 300 + 3000 + (14 - wave) * 1500;
+    if (win) score += lives * 300 + 3000 + (18 - wave) * 950;
     s.finish({
       win,
       metric: peak,
-      title: win ? '长街守住啦！' : '灯火熄灭了',
+      title: win ? (hard ? '挑战场守住啦！' : '长街守住啦！') : '灯火熄灭了',
       score,
       lines: [
         why,
         '击倒 ' + kills + ' 只   ·   最高 ' + peak + ' 连击',
-        win ? '每盏灯加 300 分，提前击败可得速决分' : '试试把改向留给逼近底线的灯怪。',
+        !hard && win
+          ? '试试挑战场，击破双卫能反噬灯笼王。'
+          : '本局触发流星雨 ' + showerCount + ' 次  ·  装备 ' + equipped.length + ' 件',
       ],
     });
   }
   function next() {
     focus = null;
-    shots = Math.min(22, shots + queued);
+    if (frostTarget && frostTarget.hp > 0) {
+      s.ring(frostTarget.x, frostTarget.y, '#adebff', 36, 0.36);
+      frostTarget.hp = 0;
+      kills++;
+      score += 85;
+    }
+    shots = Math.min(24, shots + queued);
     queued = 0;
     for (let m of mobs)
       if (m.hp > 0) {
+        m.oldY = m.y;
         m.y += 52;
         if (m.y + m.r >= lower) {
           if (m.kind === 'boss') return finish(false, '灯笼王越过防线');
@@ -1823,42 +2142,32 @@ function create(s) {
       }
     mobs = mobs.filter((m) => m.hp > 0);
     if (lives <= 0) return finish(false, '第 ' + wave + ' 波失守，留意红线附近的灯怪');
-    if (wave >= 12 && bossGone) return finish(true, '击败灯笼王，成功守住 12 波');
-    if (wave >= 14) return finish(false, '两轮补射结束，灯笼王逃走了');
+    if (wave >= 16 && bossGone) return finish(true, '击败灯笼王，成功守住四段长街');
+    if (wave >= 18) return finish(false, '两轮补射结束，灯笼王逃走了');
     if (miss) {
       s.note(195, 542, '漏怪，灯火 −' + miss, '#ff9d92');
       s.sound('down');
     }
-    if (wave <= 10 && wave % 2 === 0) {
-      available = shuffle(
-        [0, 1, 2, 3, 4, 5, 6].filter((k) => (k !== 3 && k !== 5) || !levels[k]),
-        R
-      ).slice(0, 3);
-      phase = 'choose';
-      s.cleartouch();
-      s.lock = s.clock + 0.23;
-      s.sound('clear');
-    } else {
-      phase = 'aim';
-      spawn();
-    }
-  }
-  function choose(k) {
-    if (phase !== 'choose' || !available.includes(k)) return;
-    levels[k]++;
-    if (!k) shots += 2;
-    if (k === 3) magnets++;
-    if (k === 4) {
-      lives = Math.min(5, lives + 2);
-      shots++;
-    }
-    shots = Math.min(shots, 22);
-    available = [];
     phase = 'aim';
-    s.cleartouch();
+    balls = [];
+    incoming = [];
+    arrowClear();
     spawn();
   }
+  function arrowClear() {
+    pointer = null;
+    aim = null;
+    focus = null;
+    redirect = null;
+  }
   function step(dt) {
+    giftTimer = Math.max(0, giftTimer - dt);
+    arrival = Math.max(0, arrival - dt);
+    splash = Math.max(0, splash - dt);
+    activeCombo = Math.max(0, activeCombo - dt);
+    fieldShift = Math.max(0, fieldShift - dt);
+    for (const spark of sparks) spark.t -= dt;
+    sparks = sparks.filter((x) => x.t > 0);
     if (phase === 'fly') {
       // 每次改向最多慢瞄一秒。暂停、滑出或取消不会消耗改向，也不刷新慢瞄预算。
       if (focus) {
@@ -1873,17 +2182,25 @@ function create(s) {
       }
       timer += dt;
       cool -= dt;
-      if (launched < count && cool <= 0) {
+      while (launched < count && cool <= 0) {
         emit();
-        cool += 0.066;
+        cool += 0.055;
       }
       if (redirect) {
         redirect.t -= dt;
         if (redirect.t <= 0) redirect = null;
       }
       balls = balls.filter((b) => tickBall(b, dt));
+      if (incoming.length) {
+        balls.push(...incoming);
+        incoming = [];
+      }
       mobs = mobs.filter((m) => m.hp > 0);
-      if ((!balls.length && launched >= count) || !mobs.length || timer > 6.8) {
+      if (
+        (!balls.length && launched >= count) ||
+        (!mobs.length && launched >= count && timer > 1.18) ||
+        timer > 5.9
+      ) {
         balls = [];
         next();
       }
@@ -1917,6 +2234,8 @@ function create(s) {
     }
     aim = { x, y };
     angle = Math.atan2(Math.min(y - SY, -34), x - SX);
+    if (available.length && y > 560 && y < 617 && Math.abs(x - SX) > 34)
+      angle = -Math.PI / 2 + (x < SX ? -0.31 : 0.31);
     angle = clamp(angle, -Math.PI + 0.27, -0.27);
     if (kind === 'up') {
       if (y > SY + 24 || x < 0 || x > 390) cancel();
@@ -1951,17 +2270,30 @@ function create(s) {
       flare,
       badge,
     } = d;
-    d.sky(18, 765, ['#151741', '#41306a', '#34214e']);
+    const [zoneName, tint, info] = districts[zone];
+    d.sky(18, 765, [
+      '#121731',
+      zone === 'tower' ? '#6d364b' : zone === 'lake' ? '#243a68' : '#332253',
+      '#1b1734',
+    ]);
     s.hud([
-      ['巡夜波次', wave > 12 ? '补射 ' + (wave - 12) + '/2' : wave + ' / 12'],
+      [zoneName, wave > 16 ? '补射 ' + (wave - 16) + '/2' : wave + ' / 16', tint],
       ['得分', score, teal],
       ['灯火', '●'.repeat(Math.max(0, lives)) || '熄灭', gold],
     ]);
-    box(13, 134, 364, 487, 23, '#122041', '#896da8', 2);
+    box(13, 134, 364, 487, 23, '#122041', tint + '8c', 1.7);
     box(17, 138, 356, 479, 19, grad(140, 477, ['#202454', '#202151', '#333061']), '#131731', 2);
     at();
     d.clip(18, 140, 354, 473, 18);
-    glow(200, 300, 198, '#8f70ff34');
+    glow(193, 287, 218, tint + '2d');
+    if (zone === 'rain' || zone === 'tower') {
+      for (let j = 0; j < 8; j++) {
+        const tx = (38 + j * 113 - s.time * 33) % 435,
+          ty = ((j * 77 + (s.time % 7) * 58) % 444) + 147;
+        line([tx, ty, tx + 16, ty - 26], tint + '44', 1.6);
+        dot(tx, ty, 1.4, tint + '72');
+      }
+    }
     for (let i = 0; i < 7; i++)
       for (let j = 0; j < 9; j++) dot(42 + i * 51, 171 + j * 52, 1.35, '#97ace738');
     d.city(600, 44, '#171d46', '#a28aba5a', 130);
@@ -1996,24 +2328,76 @@ function create(s) {
         if (aim) dot(aim.x, aim.y, 13, null, '#ffffffbb', 1.6);
       }
     }
-    for (let m of mobs)
-      if (m.hp > 0) ghost(d, m.x, m.y, m.r, m.kind, m.kind === 'charge' ? null : m.hp, s.time, m.hit);
-    if (phase === 'aim' && wave === 1) {
-      let y = 420 + Math.sin(s.time * 2.7) * 3;
-      box(61, y - 31, 268, 62, 20, '#151b40ed', '#b3b3ed55', 1.2);
-      text(aim ? '松开，发射！' : '拖动瞄准，松手发射', 195, y - 8, 18, cream);
-      text('想直接打哪只，也可以点它', 195, y + 14, 12.5, '#d5cff4');
+    for (const m of mobs) {
+      if (m.hp <= 0) continue;
+      const yy = m.y + (m.oldY - m.y) * Math.pow(fieldShift / 0.25, 2);
+      if (m.kind === 'boss' && rage) {
+        glow(m.x, yy, 75, '#ff5e5ccc');
+        arc(m.x, yy, 38, s.time * 3, s.time * 3 + 4.2, '#ffbf61', 2.1);
+      }
+      if (m.frozen) {
+        dot(m.x, yy, 24, '#5ee9ff4f', '#93e7ff', 2);
+      }
+      ghost(d, m.x, yy, m.r, m.kind, m.kind === 'charge' ? null : m.hp, s.time, m.hit);
+      if (m.ward) {
+        d.star(m.x + 13, yy - 13, 8, gold, ink, 1.4);
+      }
+      if (m.frozen) {
+        jewel(d, 'frost', m.x + 12, yy + 9, 10, s.time, false);
+      }
+    }
+    for (const f of sparks) {
+      let dx = f.xx - f.x,
+        dy = f.yy - f.y;
+      at(f.x, f.y, Math.atan2(dy, dx));
+      d.fade(f.t * 6);
+      const l = len(dx, dy);
+      let pts = [0, 0, l * 0.26, -6, l * 0.45, 5, l * 0.62, -5, l, 0];
+      line(pts, '#377bff', 6);
+      line(pts, '#a7faff', 2.5);
+      end();
+    }
+    if (phase === 'aim' && wave === 1 && !aim) {
+      const yy = 400 + Math.sin(s.time * 3) * 3;
+      at(195, yy);
+      box(-88, -18, 176, 36, 18, '#111735f0', '#ac94d866', 1.1);
+      dot(-64, 0, 7, '#fb7290', '#ffd6c3', 1);
+      text('点红弹，试试连爆', 9, 0, 15, cream, 800);
+      end();
+      for (let a of [-1, 1]) {
+        line([195 + a * 37, 262, 195 + a * 31, 268, 195 + a * 37, 274], gold, 2.4);
+      }
     }
     if (phase === 'fly') {
       if (combo >= 3) {
-        text(combo + ' 连击', 195, 515, 24, gold, 900, 'center', 180, ink, 4);
+        const size = 19 + Math.min(0.15, activeCombo) * 18;
+        text(
+          splash > 0 ? '流星雨！' : combo + ' 连击',
+          195,
+          542,
+          size,
+          splash > 0 ? '#fff6b5' : gold,
+          900,
+          'center',
+          180,
+          ink,
+          4
+        );
       }
       for (let b of balls) {
+        if (b.delay > 0) continue;
+        const hue = b.meteor ? '#ffb94f' : b.shard ? '#ddbaff' : b.kind ? relics[b.kind][2] : teal;
         for (let j = 0; j < b.trail.length; j++) {
-          let q = b.trail[j];
-          dot(q[0], q[1], 1 + j * 0.45, b.power > 1 ? '#ffc76aaa' : '#7affdd92');
+          const q = b.trail[j];
+          dot(q[0], q[1], (b.meteor ? 1.65 : 0.83) * (1 + j * 0.48), hue + '83');
         }
-        dot(b.x, b.y, 6, b.power > 1 ? gold : teal, '#fcfff8', 1.7);
+        if (b.meteor) {
+          flare(b.x, b.y, 10, gold);
+          dot(b.x, b.y, 4, cream);
+        } else {
+          dot(b.x, b.y, b.shard ? 4.1 : b.kind ? 6.35 : 5.6, hue, b.kind ? cream : '#ecfffa', 1.45);
+          if (b.kind) dot(b.x - 1, b.y - 1, 1.9, '#ffffffdc');
+        }
       }
       if (focus) {
         const { x, y } = focus;
@@ -2034,28 +2418,120 @@ function create(s) {
       }
     }
     end();
-    dot(195, 593, 24, teal, ink, 2.5);
+    dot(195, 593, 25, tint, ink, 2.5);
+    if (s.complete)
+      for (let j = 0; j < 3; j++)
+        flare(
+          195 + Math.cos(s.time * 2 + j * 2.09) * 31,
+          593 + Math.sin(s.time * 2 + j * 2.09) * 23,
+          5,
+          gold
+        );
     cat(195, 597, 0.76, cream, phase === 'fly' ? 'yay' : 'happy');
     if (phase === 'aim') dot(SX, 568, 6, teal, 'white', 1.7);
-    box(16, 638, 358, 76, 19, '#131934', '#7771a566', 1);
-    let flying = phase === 'fly';
-    if (phase === 'aim') {
+    const firing = phase === 'fly';
+    if (available.length) {
+      const side = (aim ? angle : -Math.PI / 2) > -Math.PI / 2 ? 1 : 0;
+      available.forEach((key, i) => {
+        const xx = i ? 294 : 96;
+        let [name, , hue] = relics[key],
+          sel = side === i;
+        box(xx - 63, 574, 126, 40, 15, sel ? hue : '#171d3a', sel ? cream : hue, sel ? 1.9 : 1.4);
+        jewel(d, key, xx - 41, 594, 14, s.time, sel);
+        text(name, xx + 8, 594, 15, sel ? ink : hue, 850, 'center', 65);
+        icon(i ? 'next' : 'back', xx + (i ? 46 : 45), 594, 0.72, sel ? ink : hue);
+      });
+    } else {
+      const left = equipped.length;
+      if (left) {
+        for (let i = 0; i < left; i++)
+          jewel(d, equipped[i], 52 + i * 37, 592, 15, s.time, giftTimer > 0 && i === left - 1);
+      } else text('首颗宝石 · 第 4 轮', 92, 592, 12.5, '#d4cee7', 700, 'center', 131);
       text(
-        wave > 12 ? '最后机会，集中攻击灯笼王' : wave === 1 ? '点红弹，试试连爆' : '点目标，松手连发',
-        34,
-        660,
-        15.5,
-        cream,
-        800,
-        'left',
-        185
-      );
-      text('飞行中按住可慢瞄改向', 34, 688, 13.5, teal, 700, 'left', 185);
-      s.btn(
+        firing ? '场上 ' + balls.length + ' 颗' : '连发 × ' + shots,
         294,
-        675,
-        133,
-        46,
+        592,
+        15,
+        tint,
+        850,
+        'center',
+        120
+      );
+    }
+    box(16, 634, 358, 79, 18, '#121630', '#8582b155', 1);
+    const title =
+      phase === 'aim'
+        ? available.length
+          ? '往哪边打，就拿哪颗'
+          : wave > 16
+            ? '补射，瞄准灯笼王'
+            : arrival > 0
+              ? zoneName + '  ·  ' + info
+              : wave === 1
+                ? '拖动瞄准，松手连发'
+                : '瞄准下一击'
+        : focus
+          ? '松手改向   ' + slowTime.toFixed(1) + ' 秒'
+          : skill
+            ? '再点目标，全体改向'
+            : '已改向';
+    const desc =
+      phase === 'aim'
+        ? available.length
+          ? aim
+            ? (angle > -Math.PI / 2 ? '右 · ' : '左 · ') + aimHint[available[angle > -Math.PI / 2 ? 1 : 0]]
+            : '拖动看效果，直射选左侧'
+          : wave === 1
+            ? '飞行中按住可以慢瞄'
+            : wave >= 13 && !bossGone
+              ? rage
+                ? '灯笼王发怒，留意底线'
+                : '留一次改向，绕到王冠背后'
+              : info
+        : giftTimer > 0
+          ? relics[lastGift][0] + ' · ' + aimHint[lastGift]
+          : focus
+            ? '拖到你想集火的位置'
+            : '本轮 ' + combo + ' 连击  ·  可改向 ' + skill + ' 次';
+    const recall = firing && !focus && launched >= count && timer >= 1.25;
+    if (!s.live && phase === 'aim' && !s.daily) {
+      text(
+        hard ? '两盏灯 · 双卫护王' : '拖动瞄准，松手连发',
+        127,
+        654,
+        14.5,
+        hard ? gold : cream,
+        800,
+        'center',
+        195
+      );
+      for (let i = 0; i < 2; i++) {
+        const sel = !!i === hard;
+        const xx = 76 + i * 101,
+          hue = i ? gold : teal;
+        box(xx - 45, 671, 90, 31, 11, sel ? hue + '33' : '#262940', sel ? hue : '#515676', 1.35);
+        text(i ? '挑战场' : '普通场', xx, 686.5, 14, sel ? hue : '#c5c7df', 750);
+        s.hit(xx, 686, 96, 41, () => adjust(!!i), i ? '挑战场' : '普通场');
+      }
+    } else {
+      text(title, 34, 658, 15.8, cream, 850, 'left', firing && !recall ? 305 : 195);
+      text(
+        hard && wave === 13 ? '击破带星护卫，反噬灯笼王' : desc,
+        34,
+        687,
+        13.2,
+        giftTimer > 0 && firing ? relics[lastGift][2] : tint,
+        650,
+        'left',
+        firing && !recall ? 297 : 192
+      );
+    }
+    if (phase === 'aim') {
+      s.btn(
+        300,
+        673,
+        123,
+        48,
         '直射 × ' + shots,
         () => {
           if (phase === 'aim' && pointer == null) {
@@ -2065,53 +2541,42 @@ function create(s) {
         },
         teal,
         ink,
-        16,
+        15.4,
         'play',
         true
       );
-    } else if (flying) {
-      text(
-        focus ? '拖动瞄准，松手改向' : skill ? '再点目标改向，按住可慢瞄' : '已改向，等待弹珠回收',
-        195,
-        661,
-        18,
-        focus ? gold : teal,
-        800
+    } else if (recall) {
+      const frameWave = wave;
+      s.btn(
+        301,
+        673,
+        107,
+        42,
+        '提前收球',
+        () => {
+          if (frameWave === wave && phase === 'fly' && !focus && launched >= count) next();
+        },
+        '#383f64',
+        cream,
+        14.4
       );
-      text(
-        focus
-          ? '还剩 ' + slowTime.toFixed(1) + ' 秒自动改向'
-          : '还可改向 ' + skill + ' 次   ·   在场 ' + balls.length + ' 颗',
-        195,
-        688,
-        13.4,
-        '#dcd9f7'
-      );
+    } else if (firing) {
+      for (let k = 0; k < 3; k++)
+        dot(310 + k * 17, 673, 3.4, tint + (Math.floor(s.time * 6) % 3 === k ? 'ff' : '45'));
     }
-    let boss = mobs.find((m) => m.kind === 'boss' && m.hp > 0);
+    const boss = mobs.find((m) => m.kind === 'boss' && m.hp > 0);
     if (boss) {
-      text('灯笼王', 52, 737, 13, cream);
-      box(91, 731, 203, 10, 5, '#17132d');
-      box(91, 731, (203 * boss.hp) / boss.max, 10, 5, gold);
-      text(boss.hp + ' / ' + boss.max, 332, 737, 13, gold);
-    } else text('金星加球   /   红弹连爆   /   别让灯怪越过红线', 195, 736, 12.8, '#dcc7e5');
-    if (phase === 'choose') {
-      box(0, 61, 390, 699, 0, '#14112dcf');
-      box(19, 174, 352, 430, 26, '#2f305a', '#a098d1', 1.7);
-      text('挑一件夜巡装备', 195, 218, 24, cream, 900);
-      text('第 ' + wave + ' 波结束   ·   效果持续到本局结束', 195, 253, 13.4, '#ceccf7');
-      available.forEach((k, i) => {
-        let y = 324 + i * 99,
-          col = [teal, gold, '#ff9db2'][i],
-          g = gifts[k];
-        box(40, y - 40, 310, 81, 17, '#171f40', col, 1.6);
-        dot(78, y, 23, col);
-        text(g[2], 78, y + 1, 17, ink, 900);
-        text(g[0], 115, y - 13, 17, col, 800, 'left', 173);
-        text(g[1], 115, y + 13, 13.1, cream, 600, 'left', 199);
-        icon('next', 328, y, 0.78, col);
-        s.hit(195, y, 308, 81, () => choose(k), g[0]);
-      });
+      text(rage ? '狂暴' : '灯笼王', 54, 736, 13, cream);
+      box(91, 731, 191, 10, 5, '#17132d');
+      box(91, 731, (191 * boss.hp) / boss.max, 10, 5, rage ? '#ff8a7b' : gold);
+      text(boss.hp + ' / ' + boss.max, 332, 736, 13, gold);
+    } else {
+      const n = threshold();
+      d.star(36, 736, 8, gold, gold, 1);
+      text('流星雨', 80, 736, 13, cream, 800);
+      for (let i = 0; i < n; i++)
+        box(119 + (175 * i) / n, 731, 175 / n - 1.6, 10, 2, i < combo ? gold : '#615375');
+      text(skyfall ? '已触发' : combo + ' / ' + n, 332, 736, 12.9, skyfall ? gold : cream, 750);
     }
   }
   return {
@@ -2119,6 +2584,7 @@ function create(s) {
     step,
     touch,
     cancel,
+    replay: () => ({ hard }),
     status: () => ({
       phase,
       wave,
@@ -2132,7 +2598,19 @@ function create(s) {
       combo,
       peak,
       kills,
-      levels: levels.slice(),
+      hard,
+      wardCount: mobs.filter((m) => m.ward && m.hp > 0).length,
+      held: equipped.slice(),
+      currentZone: zone,
+      route: stops.slice(),
+      deck: deck.slice(),
+      totalSent,
+      skyfall,
+      showerCount,
+      rage,
+      launched,
+      sparks: sparks.length,
+      ballTypes: balls.map((b) => b.kind || (b.shard ? 'shard' : b.meteor ? 'rain' : '')),
       available: available.slice(),
       mobs: mobs.filter((m) => m.hp > 0).map((m) => ({ x: m.x, y: m.y, hp: m.hp, kind: m.kind })),
       balls: balls.length,
@@ -3037,37 +3515,35 @@ module.exports = { ...meta, create, levels, train };
 };
 lib["games/sky"]=function(require,module,exports){
 'use strict';
-const { clamp, mix, len, random } = require("art");
+const { clamp, mix, len, random, shuffle } = require("art");
+const { relics, jewel } = require("charms");
 const meta = {
   id: 'sky',
   quest: '一局金圈借力',
   badges: [3, 9, 18],
   title: '飞檐猫',
-  tag: '单指飞索',
+  tag: '花灯飞索',
   salt: 14641,
   color: '#ffba86',
-  lead: '抓住灯笼荡过楼顶，飞到 1200 米外的钟楼。',
+  book: ['kite', 'bell', 'wing', 'carp'],
+  bookTip: '每条路有两种彩灯，换局能遇到不同组合。',
+  lead: '从夜市一路飞向 1200 米外的钟楼。',
   how: [
-    ['按住挂绳', '按住任意位置，自动挂到前方发光的灯笼。', '还够不到时不用松手，靠近后会自动抓住。'],
     [
-      '见到金圈就松手',
-      '越过悬挂点、刚开始上升时松手可借力。',
-      '飞向下一盏灯时再按住。长按不放只荡一次。',
+      '按住挂灯，金圈松手',
+      '按住等绳子接上灯，见到金圈就松开。',
+      '再次按下可提前等下一盏。一直按只能荡一次。',
     ],
-    ['避开沿途屋顶', '掉到屋檐上会消耗一枚护符，开局有两枚。', '拾取五条金鱼能补一枚，最多保留两枚。'],
+    ['看准彩灯，再抓一下', '纸鸢挡撞，铃铛吸鱼，风翎借力后滑翔。', '连续三次金圈借力会唤来锦鲤和鱼群。'],
+    ['选一条更快的路线', '提早松手飞得低，下一个灯更容易抓住。', '穿过月环加分。吃五条金鱼补护符。'],
   ],
-  tip: '按住等金圈，松手，再按住。飞得越远，楼越高。',
+  tip: '开局有两枚护符。挂上彩灯就能点亮图鉴。',
 };
 function runner(d, x, y, r = 0, s = 1, t = 0, win = false) {
   let { at, end, box, line, path, cat, oval, dot, ink, cream } = d;
   at(x, y, r, s);
   let sway = Math.sin(t * 11) * 3;
-  path(
-    [-6, 5, -32, 1 + sway, -44, 5 + sway, -40, 12 + sway, -27, 8 + sway, -5, 13],
-    '#fc4e47',
-    ink,
-    1.8
-  );
+  path([-6, 5, -32, 1 + sway, -44, 5 + sway, -40, 12 + sway, -27, 8 + sway, -5, 13], '#fc4e47', ink, 1.8);
   line([-8, 13, [-22, 20, -28, 10]], ink, 7);
   line([-8, 13, [-22, 20, -28, 10]], '#6c5786', 3.5);
   oval(-4, 12, 14, 8, '#fc7051', ink, 2.6);
@@ -3110,10 +3586,103 @@ function course(rand) {
   }
   return { hooks, fish, roofs };
 }
+function flyingKoi(d, x, y, t) {
+  const { at, end, glow, path, oval, line, dot, grad, arc, flare, cream, gold } = d;
+  // 由尾部摆幅与背鳍分层画出飞鱼，留出前景的挂灯与飞索。
+  at(x, y, -0.13 + 0.06 * Math.cos(t * 3.6), 0.9);
+  glow(-4, 0, 103, '#fff5bc6e');
+  let sw = Math.sin(t * 8.5) * 12;
+  for (let j = 0; j < 15; j++) {
+    const u = (j * 37 + t * 78) % 112;
+    flare(-50 - u, sw * (j % 2 ? 1 : -1) + ((j * 19) % 42) - 20, 2 + (j % 4), gold);
+  }
+  path(
+    [
+      -35,
+      0,
+      [-62, -6 + sw, -70, -25 + sw, -94, -19 + sw],
+      [-75, -8 + sw, -91, 9 + sw, -99, 24 + sw],
+      [-68, 23 + sw, -71, 9 + sw, -35, 1],
+    ],
+    '#f46650',
+    cream,
+    1.6
+  );
+  path([-27, -10, [-15, -35, 11, -38, 27, -12]], '#ff9852', cream, 1.6);
+  path(
+    [-52, 0, [-20, -10, 8, -42, 48, -10], [76, 9, 30, 24, 4, 18], [-19, 15, -29, 5, -52, 0]],
+    grad(-20, 43, ['#ff832d', '#ffedd4', '#ffbf60']),
+    cream,
+    2
+  );
+  path(
+    [
+      -24,
+      -8,
+      [-17, -7, -4, 1, -5, 15],
+      [3, 17, 11, 18],
+      [11, 7, 6, -7, 13, -21],
+      [-3, -21, -13, -13, -24, -8],
+    ],
+    '#ed6141'
+  );
+  path([18, -22, [53, -17, 62, -3, 53, 2], [38, 1, 29, -9, 18, -22]], '#ff703d');
+  path([12, 7, [4, 23, -15, 32, -26, 30], [-18, 24, -10, 17, -10, 8]], '#ff8550', cream, 1.4);
+  dot(37, -5, 4.8, cream);
+  dot(38, -5, 2.7, '#482c39');
+  dot(39, -6, 1, 'white');
+  arc(45, -4, 11, 0.25, 1.7, '#94402b', 1.6);
+  oval(32, 1, 4.7, 2.6, '#ff847a');
+  line([52, 5, [78, -3, 70, 11, 91, 4]], gold, 1.6);
+  line([52, 6, [67, 6, 73, 22, 91, 16]], cream, 1.5);
+  end();
+}
 function create(s) {
   let route = course(s.rand),
     { hooks, fish, roofs } = route;
-  const d = s.d;
+  const d = s.d,
+    lootRand = random(s.seed ^ 0xd382ca);
+  // 自由局两种花灯交替出现。额外序列不改变基础挂点。
+  let lastKey = '',
+    picked = [],
+    bonusFish = [],
+    kites = 0,
+    magnet = 0,
+    glide = 0,
+    carp = 0,
+    bursts = 0,
+    superFish = 0,
+    vfxTimer = 0,
+    lastItem = '',
+    dragged = 0,
+    saved = 0,
+    mark = 0;
+  const special = [],
+    duo = ['kite', 'bell', 'wing'].filter((_, i) => i !== s.seed % 3);
+  for (let i = 1; i < hooks.length - 1;) {
+    let deck = shuffle([...duo], lootRand);
+    if (deck[0] === lastKey) [deck[0], deck[1]] = [deck[1], deck[0]];
+    for (const key of deck) {
+      if (i >= hooks.length - 1) break;
+      hooks[i].item = key;
+      special.push([i, key]);
+      lastKey = key;
+      i += 3 + (lootRand() < 0.56 ? 1 : 0);
+    }
+  }
+  const arches = [4, 11, 18].map((id, k) => {
+    const h = hooks[id];
+    return {
+      x: h.x + 136,
+      y: clamp(h.y + 132 + (lootRand() - 0.5) * 42, 293, 389),
+      taken: false,
+      passed: false,
+      id: k,
+    };
+  });
+  let ringCount = 0,
+    fishBase = 0,
+    lastCarp = -1;
   let x = 0,
     y = 382,
     vx = 216,
@@ -3151,9 +3720,42 @@ function create(s) {
         h.x - x < Math.max(157, (y - h.y) * 1.42)
     );
   const good = () => !!(attached && x - attached.x > r * 0.19 && x - attached.x < r * 0.71 && vy < -29);
+  function capture(key) {
+    if (!key) return;
+    s.collect(key);
+    lastItem = key;
+    vfxTimer = 1.65;
+    picked.push(key);
+    const color = relics[key][2];
+    if (key === 'kite') kites = 1;
+    if (key === 'bell') magnet = 4;
+    s.sound('coin');
+    s.ring(104, y, color, 43, 0.36);
+    s.burst(104, y - 28, color, 6, 90);
+  }
+  function koiFlight() {
+    bursts++;
+    carp = 3.6;
+    capture('carp');
+    score += 220;
+    // 鱼群排在前方的飞行弧线上，按常规摆荡也可收取。
+    for (let i = 0; i < 8; i++) {
+      let fx = x + 104 + 59 * i;
+      if (fx > goal - 15) break;
+      bonusFish.push({
+        x: fx,
+        y: clamp(y - 23 - 57 * Math.sin(i * 0.85), 296, 425),
+        rare: true,
+        taken: false,
+      });
+    }
+    s.sound('clear');
+  }
   function latch(h) {
     attached = h;
+    glide = 0;
     seen = h.id;
+    if (h.item) capture(h.item);
     ropetime = 0;
     auto = false;
     times++;
@@ -3177,6 +3779,19 @@ function create(s) {
       vx = Math.min(421, vx + 59);
       vy = Math.min(-167, vy - 36);
       effect = 0.65;
+      if (attached.item === 'wing') {
+        glide = 1.04;
+        vx = Math.min(487, vx + 77);
+        vy = clamp(vy, -232, -168);
+        lastItem = 'wing';
+        vfxTimer = 1.12;
+        s.ring(104, y, '#9effdb', 82, 0.45);
+        s.sound('zip');
+      }
+      if (chain >= 3 && milestone !== lastCarp && goal - x > 200) {
+        koiFlight();
+        lastCarp = milestone;
+      }
       s.burst(105, y, '#ffd25c', 11, 124);
       s.note(135, y - 56, chain === 1 ? '借力！' : '借力 × ' + chain, '#fff287', 18);
       s.sound('coin');
@@ -3217,14 +3832,14 @@ function create(s) {
     score += dist * 2 + count * 65 + (win ? 800 + guard * 200 : 0);
     s.finish({
       metric: perfect,
-      title: win ? '钟楼准时送达！' : '屋顶迫降',
+      title: win ? (ringCount === 3 ? '三环满月！' : '钟楼准时送达！') : '屋顶迫降',
       win,
       score,
       lines: [
-        dist + ' / 1200 米    ·    金鱼 ' + count + ' 条',
-        '借力 ' + perfect + ' 次    ·    最长连击 ' + peak,
+        dist + ' 米   ·   金鱼 ' + count + ' 条   ·   月环 ' + ringCount + '/3',
+        '借力 ' + perfect + ' 次  ·  连击 ' + peak + '  ·  锦鲤 ' + bursts + ' 次',
         win
-          ? '试试串起更多次金圈借力。'
+          ? '飞得漂亮！这一局收下了 ' + picked.length + ' 次奇遇。'
           : auto
             ? '长按只能挂一次，看到金圈就松手。'
             : '飞起来就可以提前按住，等下一盏灯。',
@@ -3233,12 +3848,24 @@ function create(s) {
   }
   function hitRoof() {
     if (immune > 0) return;
-    if (guard === 0) return finish(false);
-    guard--;
+    const protectedOnce = kites > 0;
+    if (!guard && !protectedOnce) return finish(false);
+    if (protectedOnce) {
+      kites--;
+      saved++;
+      s.ring(104, y, '#ffb5c9', 68, 0.4);
+    } else guard--;
+    glide = 0;
     immune = 1.25;
     s.shakeIt(4);
     s.burst(103, y, '#faf2bc', 22, 180);
-    s.note(127, y - 40, '护符 −1', '#ffddaf', 16);
+    s.note(
+      129,
+      y - 43,
+      protectedOnce ? '纸鸢接住了！' : '护符 −1',
+      protectedOnce ? '#ffdae1' : '#ffddaf',
+      16
+    );
     y = Math.min(y, 418);
     vx = 235;
     vy = -338;
@@ -3248,13 +3875,18 @@ function create(s) {
   }
   function move(dt) {
     immune = Math.max(0, immune - dt);
+    for (const f of bonusFish) if (f.x < x - 180) f.taken = true;
+    magnet = Math.max(0, magnet - dt);
+    glide = Math.max(0, glide - dt);
+    carp = Math.max(0, carp - dt);
+    vfxTimer = Math.max(0, vfxTimer - dt);
     effect = Math.max(0, effect - dt);
     flash = Math.max(0, flash - dt);
     if (!attached && pressed && !auto) {
       let h = ahead();
       if (h) latch(h);
     }
-    vy += 830 * dt;
+    vy += (glide > 0 ? 430 : 830) * dt;
     if (!attached) vx += (221 - vx) * dt * 0.52;
     x += vx * dt;
     y += vy * dt;
@@ -3279,17 +3911,46 @@ function create(s) {
       vy = Math.max(20, vy);
       if (attached) release(false);
     }
-    for (let f of fish) {
-      if (f.taken || Math.abs(x - f.x) > 40 || len(f.x - x, f.y - y) > 39) continue;
+    function catchFish(f) {
+      if (f.taken || Math.abs(x - f.x) > 220) return;
+      const initial = len(f.x - x, f.y - y);
+      if ((magnet > 0 && initial < 196) || (f.rare && carp > 0 && initial < 104)) {
+        if (!f.moving && initial > 46 && magnet > 0) dragged++;
+        f.moving = true;
+        const u = Math.min(1, dt * 13.8);
+        f.x += (x - f.x) * u;
+        f.y += (y - f.y) * u;
+      }
+      if (len(f.x - x, f.y - y) > 39) return;
+      if (f.rare) {
+        superFish++;
+        score += 55;
+      }
       f.taken = true;
       count++;
       s.burst(102, y, '#ffdc5e', 10, 95);
       s.sound('coin');
-      if (count % 5 === 0 && guard < 2) {
+      if (!f.rare) fishBase++;
+      if (!f.rare && fishBase % 5 === 0 && guard < 2) {
         guard++;
         s.note(135, y - 35, '护符 +1', '#a5ffc7');
       }
     }
+    for (const gate of arches) {
+      if (gate.passed || gate.x > x) continue;
+      gate.passed = true;
+      if (Math.abs(gate.y - y) < 46) {
+        gate.taken = true;
+        ringCount++;
+        score += [150, 300, 550][ringCount - 1];
+        s.ring(104, gate.y, '#fffab2', 75, 0.5);
+        s.burst(104, gate.y, '#ffda85', 17, 142);
+        s.note(182, y + 50, '穿月 ' + ringCount + '/3  +' + [150, 300, 550][ringCount - 1], '#fff9c5', 15);
+        s.sound('coin');
+      }
+    }
+    for (const f of fish) catchFish(f);
+    for (const f of bonusFish) catchFish(f);
     if (y > 581 || roofs.some((b) => x + 12 > b.x && x - 12 < b.x + b.w && y + 15 > b.y)) hitRoof();
     if (s.finished) return;
     if (x >= goal) {
@@ -3298,11 +3959,12 @@ function create(s) {
     }
     if (x >= 2000 * (milestone + 1)) {
       milestone++;
-      s.notice(milestone === 1 ? '400 米 · 河畔长街' : '800 米 · 钟楼在前面！', 1.1);
+      mark = 1.2;
     }
   }
   function step(dt) {
     if (!s.live) return;
+    mark = Math.max(0, mark - dt);
     let n = Math.max(1, Math.ceil(dt * 120));
     for (let k = 0; k < n && !s.finished; k++) move(dt / n);
     if (!trail.length || trail[trail.length - 1].x + 5 < x) trail.push({ x, y, lit: effect > 0 });
@@ -3381,6 +4043,18 @@ function create(s) {
             box(xx + 9 + (k % 2) * 11, top + 9 + k * 15, 6, 8, 1, i ? '#e4908175' : '#ffbe964a');
       }
     }
+    if (carp > 0) {
+      const passed = 3.6 - carp;
+      at();
+      fade(Math.min(1, passed * 3, carp * 3) * 0.94);
+      flyingKoi(
+        d,
+        -101 + passed * 163,
+        281 - 67 * Math.sin(passed * 1.01) + 10 * Math.sin(passed * 5.3),
+        s.time
+      );
+      end();
+    }
     let dx = 104 - x;
     if (goal + dx < 515) {
       let xx = goal + dx;
@@ -3403,6 +4077,19 @@ function create(s) {
       box(-55 + dx, 416, 90, 222, 2, '#282445');
       box(-74 + dx, 402, 116, 17, 5, '#dd7158', ink, 2);
     }
+    for (const gate of arches) {
+      let xx = gate.x + dx,
+        yy = gate.y;
+      if (xx < -38 || xx > 435 || gate.passed) continue;
+      glow(xx, yy, 70, '#fff3b472');
+      oval(xx, yy, 21, 49, '#fffccd24', '#bc6e42', 5.5);
+      oval(xx, yy, 21, 49, null, '#ffe78f', 3.2);
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.57 + s.time * 2;
+        flare(xx + Math.sin(a) * 21, yy + Math.cos(a) * 49, 5, cream);
+      }
+      dot(xx, yy - 49, 4, gold, cream, 1.5);
+    }
     for (let h of hooks) {
       let xx = h.x + dx;
       if (xx < -20 || xx > 414) continue;
@@ -3412,14 +4099,25 @@ function create(s) {
         glow(xx, h.y, 52, '#fff29496');
         dot(xx, h.y, 23 + 2 * Math.sin(5 * s.time), null, focus ? cream : gold, 2);
       }
-      lantern(xx, h.y, 1.22, h === attached ? '#ffb342' : '#fa6551');
+      if (h.item && h.id >= seen) {
+        const c = relics[h.item][2];
+        line([xx, h.y + 12, xx, h.y + 29], c, 2.1);
+        box(xx - 6, h.y + 19, 12, 7, 2, c, ink, 1.5);
+        jewel(d, h.item, xx, h.y, 17, s.time, true);
+      } else lantern(xx, h.y, 1.22, h === attached ? '#ffb342' : '#fa6551');
     }
-    for (let f of fish) {
+    for (let f of [...fish, ...bonusFish]) {
       if (f.taken || f.x + dx < -18 || f.x + dx > 420) continue;
       let xx = f.x + dx,
         yy = f.y + 3 * Math.sin(s.time * 4);
       flare(xx - 12, yy - 11, 4, gold);
-      d.fish(xx, yy, 1.05, gold, -0.21);
+      d.fish(
+        xx,
+        yy,
+        f.rare ? 0.89 : 1.05,
+        f.rare ? '#ff8582' : gold,
+        f.moving ? Math.atan2(yy - y, xx - 104) : -0.21
+      );
     }
     if (attached) {
       let xx = attached.x + dx;
@@ -3433,6 +4131,32 @@ function create(s) {
     for (let i = 0; i < trail.length; i++) {
       let q = trail[i];
       dot(q.x + dx, q.y, 1 + i / 6, q.lit ? '#fff0a3a6' : '#ffc4aa72');
+    }
+    if (magnet > 0) {
+      let radius = 45 + ((s.time * 51) % 42);
+      dot(104, y, radius, null, '#ffda7778', 1.45);
+      arc(104, y, 42, s.time * 4, s.time * 4 + magnet * 1.56, gold, 2);
+    }
+    if (kites) {
+      const ky = y - 43 + 4 * Math.cos(s.time * 4);
+      line([94, y - 6, [70, y - 13, 58, ky]], cream, 1.5);
+      jewel(d, 'kite', 56, ky, 11, s.time, false);
+    }
+    if (glide > 0) {
+      for (const off of [-1, 1]) {
+        at(104 + off * 11, y, 0, off, 1);
+        path(
+          [0, 0, [10, -11, 22, -13, 35, -18], [31, -7, 24, -4], 29, -4, [20, 7, 4, 6, 0, 0]],
+          '#82f9df',
+          cream,
+          2
+        );
+        end();
+      }
+    }
+    if (s.complete) {
+      for (let j = 0; j < 4; j++)
+        flare(74 - j * 12, y - 10 + Math.cos(s.time * 5 + j) * 9, j % 2 ? 4 : 2.5, gold);
     }
     if (good()) dot(104, y, 29 + 2 * Math.sin(s.time * 35), null, gold, 4);
     if (!s.live || immune <= 0 || Math.cos(immune * 27) > 0.05)
@@ -3456,12 +4180,65 @@ function create(s) {
             : pressed
               ? '等待下一盏灯笼'
               : '按住，挂上下一盏灯';
-    d.fish(39, 624, 0.91);
-    text(count + ' 条', 61, 624, 14, cream, 700, 'left');
-    text('终点 1200 米', 351, 624, 14, '#e2d3e6', 600, 'right');
+    for (const g of arches) {
+      const u = 22 + (346 * g.x) / goal;
+      dot(u, 131, 5, g.taken ? '#8affde' : g.passed ? '#795575' : '#ffe0a1', ink, 1.4);
+    }
+    d.fish(38, 624, 0.9);
+    text(count, 56, 624, 14, cream, 700, 'left', 48);
+    if (vfxTimer > 0 && lastItem) {
+      const [label, desc, c] = relics[lastItem];
+      jewel(d, lastItem, 110, 624, 12, s.time, true);
+      text(
+        lastItem === 'kite'
+          ? '纸鸢护身'
+          : lastItem === 'wing'
+            ? glide
+              ? '滑翔中'
+              : '金圈松手，展开风翎'
+            : lastItem === 'carp'
+              ? '锦鲤夜游！'
+              : '吸鱼 ' + magnet.toFixed(1) + ' 秒',
+        131,
+        624,
+        14,
+        c,
+        800,
+        'left',
+        144
+      );
+    } else if (!s.live) {
+      jewel(d, duo[0], 145, 624, 12, s.time, false);
+      jewel(d, duo[1], 176, 624, 12, s.time, false);
+      text('本局彩灯', 225, 624, 13.5, cream);
+    } else if (mark > 0) text(milestone === 1 ? '河畔长街' : '钟楼在前方', 188, 624, 14, gold, 800);
+    else {
+      const progress = chain >= 3 && lastCarp === milestone;
+      text(
+        progress ? '本段锦鲤已现身' : '借力 ' + Math.min(3, chain) + ' / 3 唤锦鲤',
+        188,
+        624,
+        13.4,
+        progress ? '#ffb089' : '#f6e7df',
+        700
+      );
+    }
+    text('月环 ' + ringCount + '/3', 354, 624, 13.4, gold, 750, 'right');
     box(23, 651, 344, 59, 20, good() ? gold : pressed ? '#ffeac6' : '#ffba86', ink, 2);
     text(message, 195, 681, 19, ink, 900);
-    text('按住屏幕任意位置或空格键   ·   五条鱼补一枚护符', 195, 735, 12.6, '#efdbed');
+    text(
+      !s.live
+        ? '连续三次金圈借力   ·   唤出锦鲤'
+        : magnet > 0 && !(vfxTimer > 0 && lastItem === 'bell')
+          ? '招鱼铃生效中   ·   ' + magnet.toFixed(1) + ' 秒'
+          : kites
+            ? '纸鸢守护   ·   穿过月环多拿分'
+            : '五条金鱼补护符   ·   红鱼加分',
+      195,
+      735,
+      12.9,
+      '#efdbed'
+    );
   }
   return {
     paint,
@@ -3485,6 +4262,22 @@ function create(s) {
       guard,
       count,
       perfect,
+      ringCount,
+      arches,
+      duo,
+      fishBase,
+      chain,
+      magnet,
+      glide,
+      kites,
+      carp,
+      bursts,
+      superFish,
+      saved,
+      dragged,
+      picked: picked.slice(),
+      special,
+      supply: attached && attached.item,
       peak,
       times,
       hook: ahead() || null,
@@ -3492,31 +4285,39 @@ function create(s) {
     }),
   };
 }
-module.exports = { ...meta, create, runner, course };
+module.exports = { ...meta, create, runner, course, flyingKoi };
 
 };
 lib["games/duel"]=function(require,module,exports){
 'use strict';
-const { clamp, mix, len, TAU } = require("art");
+const { clamp, mix, len, TAU, shuffle, random } = require("art");
+const { relics, jewel } = require("charms");
+const deck = ['split', 'guard', 'spark', 'giant'];
 const meta = {
   id: 'duel',
   quest: '单球最长对拉',
   badges: [3, 7, 14],
   salt: 72541,
   title: '喵爪冰球',
-  tag: '单人 / 同屏',
+  tag: '同屏对战',
   color: '#8bf4ec',
-  lead: '拖动球拍把冰球打进对方的球门，先得 5 分赢。',
+  book: deck,
+  bookTip: '用你的球拍把球打过中线道具。双人同屏共用图鉴。',
+  lead: '先得五分。选道具赛抢中线，经典赛纯拼球技。',
   how: [
-    ['单人或双人', '单人控制下方青色球拍。双人在同一块屏幕上，', '各用一根手指控制自己半场的球拍。'],
+    ['一人或两人都能玩', '单人守下面的青色门。两人各管一个半场。', '按住半场内任意位置即可移动。'],
     [
-      '从球的侧面出手',
-      '按住半场内任意位置即可移动，向前扫能加力。',
-      '让球碰边反弹，更容易绕开门前的防守。',
+      '快速挥拍，打穿中线道具',
+      '最后一拍的人拿到道具，直接生效。',
+      '巨掌星变大，流星球加速，冰晶盾救一次。',
     ],
-    ['抢中线星标', '双方回击几次后，中线会亮起金星。', '让球穿过星标，你的拍子会变大 4 秒。'],
+    [
+      '抢到双子球，盯紧两条球路',
+      '银球和金球都能进门，先进去的算一分。',
+      '经典赛关闭道具。平局加时二十秒。',
+    ],
   ],
-  tip: '双人键盘可用 WASD 和方向键。平局加时 20 秒。',
+  tip: '键盘用方向键，双人时粉方用 WASD。',
 };
 const colors = ['#ff7caa', '#68f4e0'],
   modes = ['轻松练习', '高手对战', '双人同屏'];
@@ -3550,6 +4351,38 @@ function create(s, opts = {}) {
     rd = s.rand;
   let mode = clamp(Math.floor(opts.vs == null ? +s.data.settings.vs || 0 : opts.vs), 0, 2);
   if (s.daily) mode = 1;
+  let items = s.daily || (opts.items == null ? s.data.settings.items !== false : !!opts.items);
+  const lot = random(s.seed ^ 0x7f206678);
+  let bag = [],
+    turn = 0,
+    prevItem = '',
+    nItems = 0,
+    defends = 0,
+    twinGoals = 0,
+    twin = null,
+    nextItem = 0,
+    elapsed = 0,
+    pulse = 0;
+  const gained = [[], []],
+    ice = [0, 0];
+  function newBag() {
+    bag = shuffle([...deck], lot);
+    if (!turn) {
+      const k = bag.indexOf(deck[s.seed % deck.length]);
+      [bag[k], bag[0]] = [bag[0], bag[k]];
+    } else if (bag[0] === prevItem) [bag[0], bag[1]] = [bag[1], bag[0]];
+  }
+  newBag();
+  function pad() {
+    if (!items || star || twin) return;
+    if (!bag.length) newBag();
+    const key = bag.shift();
+    turn++;
+    prevItem = key;
+    const side = lot() > 0.5 ? 1 : -1;
+    const x = C + side * (36 + lot() * 51);
+    star = { x, center: x, key, y: mid, offset: lot() * TAU };
+  }
   let bats = [0, 1].map((_, i) => ({
     x: C,
     y: i ? 560 : 218,
@@ -3568,18 +4401,13 @@ function create(s, opts = {}) {
     overtime = 20,
     wait = 0,
     serveTo = 1;
-  let last = null,
-    rally = 0,
+  let rally = 0,
     peak = 0,
     hits = 0,
     star = null,
-    starDelay = 3,
     aiTime = 0,
-    hush = 0,
     trail = [],
     note = '',
-    wall = 0,
-    idle = 0,
     press = {};
   function begin() {
     if (modeStep !== 'ready') return;
@@ -3592,16 +4420,17 @@ function create(s, opts = {}) {
     wait = secs;
     serveTo = side;
     modeStep = 'wait';
-    last = null;
+
     rally = 0;
     star = null;
-    starDelay = 3;
+    twin = null;
+    nextItem = 0;
+    ice.fill(0);
+    pulse = 0;
     trail = [];
-    idle = 0;
-    Object.assign(ball, { x: C, y: mid, vx: 0, vy: 0 });
-    bats.forEach((a, i) =>
-      Object.assign(a, { vx: 0, vy: 0, power: 0, r: 25, ty: i ? 557 : 221, tx: C })
-    );
+
+    Object.assign(ball, { x: C, y: mid, vx: 0, vy: 0, owner: null, hush: 0, idle: 0, fire: 0 });
+    bats.forEach((a, i) => Object.assign(a, { vx: 0, vy: 0, power: 0, r: 25, ty: i ? 557 : 221, tx: C }));
   }
   function release() {
     modeStep = 'play';
@@ -3609,6 +4438,7 @@ function create(s, opts = {}) {
     let v = mode === 1 ? 313 : 261;
     ball.vx = Math.sin(ang) * v;
     ball.vy = (serveTo ? 1 : -1) * Math.cos(ang) * v;
+    pad();
     s.sound('snap');
   }
   function over() {
@@ -3620,6 +4450,8 @@ function create(s, opts = {}) {
       peak * 15 +
       (win && !both ? (mode === 1 ? 650 : 350) : 0);
     modeStep = 'done';
+    twin = null;
+    star = null;
     s.finish({
       metric: peak,
       title: tie
@@ -3637,15 +4469,19 @@ function create(s, opts = {}) {
       bestLabel: '青色在左   ·   粉色在右',
       lines: [
         modes[mode] + '    ·    最长对拉 ' + peak + ' 拍',
-        '全场有效击球 ' + hits + ' 次',
+        items
+          ? '道具 ' + nItems + ' 次  ·  挡球 ' + defends + ' 次  ·  银球进门 ' + twinGoals
+          : '全场有效击球 ' + hits + ' 次',
         both ? '交换场地，再来一次？' : '用边墙做折射，避开对手的正面。',
       ],
-      nextLabel: '再打一场',
+      nextLabel: s.daily ? '再战今日同局' : '再打一场',
       altLabel: s.daily ? '自由对战' : '更换模式',
       alt: () => s.retry(false, { daily: false, vs: mode === 1 ? 0 : 1 }),
     });
   }
-  function goal(side) {
+  function goal(side, b) {
+    if (modeStep !== 'play') return;
+    if (b === twin) twinGoals++;
     tally[side]++;
     let txt = side ? '青方得分！' : '粉方得分！';
     s.burst(C, side ? top + 13 : bot - 13, colors[side], 32, 260);
@@ -3660,6 +4496,10 @@ function create(s, opts = {}) {
     a.ty = i ? clamp(y, mid + a.r + 13, bot - a.r - 26) : clamp(y, top + a.r + 26, mid - a.r - 13);
   }
   function ai(dt) {
+    const threat =
+      twin && twin.vy < 0 && (ball.vy >= 0 || (twin.y - top) / -twin.vy < (ball.y - top) / -ball.vy)
+        ? twin
+        : ball;
     if (mode === 2) return;
     let a = bats[0],
       strong = mode === 1;
@@ -3667,17 +4507,18 @@ function create(s, opts = {}) {
     if (aiTime > 0) return;
     aiTime = strong ? 0.058 + rd() * 0.031 : 0.123 + rd() * 0.085;
     let error = (rd() - 0.5) * (strong ? 22 : 56);
-    if (ball.y < mid + 21 || ball.vy < 0) {
-      let u = strong ? 0.083 : 0.036;
-      let aim = ball.x + u * ball.vx + error;
+    const b = threat;
+    if (b.y < mid + 21 || b.vy < 0) {
+      const u = strong ? 0.083 : 0.036;
+      let aim = b.x + u * b.vx + error;
       if (aim > R - pr) aim = (R - pr) * 2 - aim;
       if (aim < L + pr) aim = (L + pr) * 2 - aim;
-      if (ball.y < mid - 12 && ball.y > top + 49) {
-        let spread = strong ? Math.sin(s.time * 4) * 17 : 6;
-        target(a, aim + spread, ball.y > 260 ? ball.y - 10 : ball.y + 11, 0);
-      } else if (ball.y <= top + 49) target(a, aim, top + 40, 0);
+      if (b.y < mid - 12 && b.y > top + 49) {
+        const spread = strong ? Math.sin(s.time * 4) * 17 : 6;
+        target(a, aim + spread, b.y > 260 ? b.y - 10 : b.y + 11, 0);
+      } else if (b.y <= top + 49) target(a, aim, top + 40, 0);
       else target(a, mix(C, aim, strong ? 0.78 : 0.59), strong ? 224 : 205, 0);
-    } else target(a, C + 0.26 * (ball.x - C), 191 + rd() * 23, 0);
+    } else target(a, C + 0.26 * (b.x - C), 191 + rd() * 23, 0);
   }
   function moveBat(a, i, dt) {
     a.power = Math.max(0, a.power - dt);
@@ -3706,9 +4547,8 @@ function create(s, opts = {}) {
     a.x += a.vx * dt;
     a.y += a.vy * dt;
   }
-  function strike(a, i) {
-    let b = ball,
-      dx = b.x - a.x,
+  function strike(a, i, b) {
+    let dx = b.x - a.x,
       dy = b.y - a.y,
       dist = len(dx, dy),
       rr = a.r + pr;
@@ -3730,23 +4570,20 @@ function create(s, opts = {}) {
       newV = clamp(speed, 301 + Math.min(155, rally * 22), mode === 1 ? 785 : 715);
     b.vx *= newV / speed;
     b.vy *= newV / speed;
-    if (hush <= 0 || last !== i) {
+    if (b.hush <= 0 || b.owner !== i) {
       hits++;
-      last = i;
+      b.owner = i;
+      b.fire = 0;
       rally++;
       peak = Math.max(peak, rally);
       s.sound('puck');
       s.burst(b.x, b.y, colors[i], 7, 84);
-      if (rally >= starDelay && !star) {
-        star = { x: 66 + rd() * 258, y: mid };
-      }
     }
-    hush = 0.11;
-    idle = 0;
+    b.hush = 0.11;
+    b.idle = 0;
   }
-  function bounce(x, y, r) {
-    let b = ball,
-      dx = b.x - x,
+  function bounce(x, y, r, b) {
+    let dx = b.x - x,
       dy = b.y - y,
       h = len(dx, dy);
     if (h >= pr + r || h < 0.001) return;
@@ -3761,35 +4598,88 @@ function create(s, opts = {}) {
       s.sound('plink');
     }
   }
-  function physics(dt) {
-    let b = ball;
-    hush -= dt;
-    wall -= dt;
-    idle += dt;
+  function award(b) {
+    const pick = star.key,
+      i = b.owner,
+      c = relics[pick][2];
+    nItems++;
+    gained[i].push(pick);
+    pulse = 0.6;
+    if (i === 1 || mode === 2) s.collect(pick);
+    if (pick === 'guard') ice[i] = 6;
+    if (pick === 'giant') bats[i].power = 4;
+    if (pick === 'spark') {
+      const v = len(b.vx, b.vy) || 1,
+        u = Math.min(856, Math.max(552, v * 1.42)) / v;
+      b.vx *= u;
+      b.vy *= u;
+      b.fire = 1.25;
+    }
+    if (pick === 'split') {
+      const theta = Math.atan2(b.vx, Math.max(1, Math.abs(b.vy)));
+      const turn = clamp(-theta * 0.86 + (theta >= 0 ? -0.41 : 0.41), -1.22, 1.22);
+      const v = clamp(len(b.vx, b.vy) * 0.92, 315, 662);
+      twin = {
+        x: b.x,
+        y: b.y,
+        vx: Math.sin(turn) * v,
+        vy: (b.vy < 0 ? -1 : 1) * Math.cos(turn) * v,
+        owner: i,
+        fire: 0,
+        idle: 0,
+        hush: 0,
+        time: 6,
+        tail: [],
+      };
+    }
+    s.sound('coin');
+    s.burst(star.x, mid, c, 13, 142);
+    s.ring(star.x, mid, c, 52, 0.32);
+    s.note(clamp(star.x, 83, 307), mid - 31, (i ? '青方' : '粉方') + ' · ' + relics[pick][0], c, 15, 0.74);
+    star = null;
+    nextItem = 3.7;
+  }
+  function rescue(b, i) {
+    ice[i] = 0;
+    defends++;
+    b.y = i ? bot - pr - 5 : top + pr + 5;
+    b.vy = (i ? -1 : 1) * Math.max(285, Math.abs(b.vy));
+    b.fire = 0;
+    b.owner = i;
+    b.idle = 0;
+    s.ring(b.x, b.y, '#9eeeff', 48);
+    s.burst(b.x, b.y, '#bcecff', 18, 164);
+    s.sound('snap');
+  }
+  function physics(dt, b) {
+    b.hush -= dt;
+    b.idle += dt;
+    b.fire = Math.max(0, b.fire - dt);
+    let wall = false;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     if (len(b.vx, b.vy) > 303) {
       b.vx *= 1 - dt * 0.099;
       b.vy *= 1 - dt * 0.099;
     }
-    bats.forEach(strike);
+    bats.forEach((a, i) => strike(a, i, b));
     if (b.x < L + pr) {
       b.x = L + pr;
       b.vx = Math.abs(b.vx);
-      wall = 0.13;
+      wall = true;
     }
     if (b.x > R - pr) {
       b.x = R - pr;
       b.vx = -Math.abs(b.vx);
-      wall = 0.13;
+      wall = true;
     }
-    if (wall === 0.13) {
+    if (wall) {
       s.sound('plink');
       s.ring(b.x, b.y, '#bbbcff', 18, 0.2);
     }
     for (let z of [-1, 1]) {
-      bounce(C + z * G, top, 4.6);
-      bounce(C + z * G, bot, 4.6);
+      bounce(C + z * G, top, 4.6, b);
+      bounce(C + z * G, bot, 4.6, b);
     }
     if (Math.abs(b.x - C) > G) {
       if (b.y <= top + pr) {
@@ -3800,21 +4690,16 @@ function create(s, opts = {}) {
         b.y = bot - pr;
         b.vy = -Math.abs(b.vy);
       }
-    } else if (b.y < top - 5) return goal(1);
-    else if (b.y > bot + 5) return goal(0);
-    if (star && last != null && len(b.x - star.x, b.y - mid) < 30) {
-      bats[last].power = 4;
-      s.sound('coin');
-      s.burst(star.x, mid, '#ffe47a', 20);
-      s.note(star.x, mid - 32, (last ? '青方' : '粉方') + '大拍！', '#ffe880', 17);
-      star = null;
-      starDelay = rally + 3;
-    }
-    if (idle > 1.2 && Math.abs(b.vy) < 90) {
+    } else if (b.y < top + pr && b.vy < 0 && ice[0] > 0) rescue(b, 0);
+    else if (b.y > bot - pr && b.vy > 0 && ice[1] > 0) rescue(b, 1);
+    else if (b.y < top - 5) return goal(1, b);
+    else if (b.y > bot + 5) return goal(0, b);
+    if (star && b.owner != null && len(b.x - star.x, b.y - mid) < 35) award(b);
+    if (b.idle > 1.2 && Math.abs(b.vy) < 90) {
       b.vy = (b.y < mid ? 1 : -1) * (133 + rd() * 45);
-      idle = 0;
+      b.idle = 0;
     }
-    if (Math.abs(b.vx) < 19 && idle > 1.3) b.vx = rd() < 0.5 ? -75 : 75;
+    if (Math.abs(b.vx) < 19 && b.idle > 1.3) b.vx = rd() < 0.5 ? -75 : 75;
   }
   function step(dt) {
     if (!s.live || dt <= 0) return;
@@ -3830,11 +4715,29 @@ function create(s, opts = {}) {
       overtime -= dt;
       if (tally[0] !== tally[1] || overtime <= 0) return over();
     }
+    elapsed += dt;
+    for (let i = 0; i < 2; i++) ice[i] = Math.max(0, ice[i] - dt);
+    pulse = Math.max(0, pulse - dt);
+    if (star) star.x = clamp(star.center + Math.sin(elapsed * 1.84 + star.offset) * 46, 52, 338);
+    else if (items && !twin && (nextItem -= dt) <= 0) pad();
     ai(dt);
     let n = Math.max(1, Math.ceil(dt * 245));
     for (let j = 0; j < n && modeStep === 'play'; j++) {
       bats.forEach((a, i) => moveBat(a, i, dt / n));
-      physics(dt / n);
+      const prior = twin;
+      physics(dt / n, ball);
+      if (modeStep === 'play' && prior && twin === prior) physics(dt / n, twin);
+    }
+    if (modeStep !== 'play') return;
+    if (twin) {
+      twin.time -= dt;
+      twin.tail.push({ x: twin.x, y: twin.y });
+      if (twin.tail.length > 10) twin.tail.shift();
+      if (twin.time <= 0) {
+        s.burst(twin.x, twin.y, '#c6c7ff', 10, 90);
+        twin = null;
+        nextItem = 1.1;
+      }
     }
     trail.push({ x: ball.x, y: ball.y });
     if (trail.length > 10) trail.shift();
@@ -3860,6 +4763,12 @@ function create(s, opts = {}) {
       return;
     }
     target(bats[j], x, y, j);
+  }
+  function setItems(enable) {
+    if (s.daily || modeStep !== 'ready') return;
+    items = enable;
+    s.data.settings.items = enable;
+    s.save();
   }
   function setMode(i) {
     if (!s.daily) {
@@ -3911,8 +4820,18 @@ function create(s, opts = {}) {
       }
     }
     if (star) {
-      glow(star.x, mid, 36, '#ffd87188');
-      d.star(star.x, mid, 14 + 2 * Math.sin(s.time * 6), gold, cream, 1.6);
+      const c = relics[star.key][2];
+      arc(star.x, mid, 25 + 1.7 * Math.cos(5 * s.time), s.time * 2, s.time * 2 + 4.3, c + '8f', 2.3);
+      jewel(d, star.key, star.x, mid, 18, s.time);
+    } else if (twin) {
+      glow(C, mid, 100, '#865eff38');
+      arc(C, mid, 52, -Math.PI / 2, (twin.time / 6) * TAU - Math.PI / 2, '#d0b4ff9e', 3);
+    }
+    if (pulse > 0) {
+      at();
+      fade(pulse);
+      line([L, mid, R, mid], '#fff9e598', 2.5);
+      end();
     }
     end();
     for (let i of [0, 1]) {
@@ -3921,28 +4840,12 @@ function create(s, opts = {}) {
       for (let sign of [-1, 1]) {
         let x = C + G * sign;
         line(
-          [
-            x,
-            u,
-            C + sign * 159,
-            u,
-            [C + sign * 178, u, C + sign * 178, u + q * 22],
-            C + sign * 178,
-            mid,
-          ],
+          [x, u, C + sign * 159, u, [C + sign * 178, u, C + sign * 178, u + q * 22], C + sign * 178, mid],
           colors[i] + '54',
           8
         );
         line(
-          [
-            x,
-            u,
-            C + sign * 159,
-            u,
-            [C + sign * 178, u, C + sign * 178, u + q * 22],
-            C + sign * 178,
-            mid,
-          ],
+          [x, u, C + sign * 159, u, [C + sign * 178, u, C + sign * 178, u + q * 22], C + sign * 178, mid],
           colors[i],
           2.2
         );
@@ -3965,47 +4868,116 @@ function create(s, opts = {}) {
           cream,
           800
         );
-        text('先得 5 分', 120, 0, 14, '#c2c6e9', 600);
+        if (ice[i] > 0 || bats[i].power > 0) {
+          const typ = ice[i] > 0 ? 'guard' : 'giant';
+          jewel(d, typ, 87, 0, 11, s.time, false);
+          text((ice[i] || bats[i].power).toFixed(1) + ' 秒', 131, 0, 14, relics[typ][2], 800);
+        } else text('先得 5 分', 120, 0, 14, '#c2c6e9', 600);
         end();
       }
-      text(
-        both
-          ? '一人一边，各用一根手指'
-          : rally >= 2
-            ? '连续对拉 ' + rally + ' 拍   ·   碰星星可以变大'
-            : '按住下半场拖动，快速挥拍能加速',
-        195,
-        731,
-        13,
-        '#ccc8ef'
-      );
-    } else {
-      text(
-        both ? '各守半场，打进对方球门先得 5 分' : '把冰球打进粉色球门，先得 5 分',
-        195,
-        91,
-        16,
-        cream,
-        700
-      );
+      let info = both
+        ? '一人一边，各用一根手指'
+        : rally >= 2
+          ? '连续对拉 ' + rally + ' 拍  ·  利用两边反弹射门'
+          : '按住下半场拖动，快速挥拍能加速';
+      let tint = '#cfcdef';
+      if (items && star) {
+        const [, , col] = relics[star.key];
+        tint = col;
+        info = {
+          guard: '冰晶盾  ·  挡住一次射门',
+          spark: '流星球  ·  穿过火花急加速',
+          giant: '巨掌星  ·  球拍变大四秒',
+          split: '双子球  ·  先入网的一颗得分',
+        }[star.key];
+        jewel(d, star.key, 54, 731, 12, s.time, false);
+      } else if (twin) {
+        info = '两球同时在场   ·   先入网得分   ' + twin.time.toFixed(1) + ' 秒';
+        tint = '#e1d8ff';
+      } else if (items && modeStep === 'wait' && bag[0]) {
+        info = '下一件  ·  ' + relics[bag[0]][0];
+        tint = relics[bag[0]][2];
+      }
+      text(info, 195, 731, 13.6, tint, 670, 'center', star ? 249 : 337);
+    } else if (!s.daily) {
+      text('先得 5 分', 78, 92, 16, cream, 750);
+      for (let i = 0; i < 2; i++) {
+        const sel = items === (i === 0);
+        s.btn(
+          193 + i * 117,
+          91,
+          108,
+          38,
+          i ? '经典赛' : '道具赛',
+          () => setItems(i === 0),
+          sel ? blue : '#302e52',
+          sel ? ink : cream,
+          15
+        );
+      }
+    } else text('今日同局   ·   道具赛   ·   先得 5 分', 195, 92, 15.7, cream, 800);
+    for (let a = 0; a < 2; a++) {
+      const y0 = a ? bot - 5 : top + 5;
+      if (ice[a] > 0) {
+        glow(C, y0, 87, '#71edff44');
+        for (let j = 0; j < 7; j++) {
+          let x0 = C - 69 + 23 * j;
+          const edge = [
+            x0 - 11,
+            y0,
+            x0 - 5,
+            y0 - 9,
+            x0 + 5,
+            y0 - 9,
+            x0 + 11,
+            y0,
+            x0 + 5,
+            y0 + 9,
+            x0 - 5,
+            y0 + 9,
+          ];
+          d.path(edge, '#73e9ffbe', cream, 1.4);
+          line([x0 - 6, y0 + 3, x0 + 2, y0 - 5], '#d9feff', 1.6);
+        }
+      }
     }
     for (let [i, a] of bats.entries()) paddle(d, a.x, a.y, a.r, i, s.time, a.power > 0);
-    for (let [i, q] of trail.entries()) dot(q.x, q.y, i * 0.95 + 1, '#ffdc8688');
+    if (twin) {
+      for (let [i, q] of twin.tail.entries()) dot(q.x, q.y, i * 0.86 + 1, '#cab1ff9a');
+      const { x, y } = twin;
+      glow(x, y, 34, '#c384ff94');
+      dot(x, y + 1, pr + 1.6, '#7253b0', ink, 2);
+      dot(x, y - 1, pr, '#e4dfff', cream, 1.5);
+      dot(x, y - 2, 7, '#9973e5', cream, 1);
+      d.flare(x, y - 2, 5, '#ffffff');
+    }
+    for (let [i, q] of trail.entries())
+      dot(q.x, q.y, i * 0.95 + 1, ball.fire > 0 ? '#ff773dba' : '#ffdc8688');
+    if (ball.fire > 0) glow(ball.x, ball.y, 47, '#ff4b238e');
     let b = ball;
     glow(b.x, b.y, 31, '#ffdd6266');
     dot(b.x, b.y, pr + 1.4, '#e8983f', ink, 2);
     dot(b.x, b.y - 1.5, pr, gold, cream, 1.7);
     dot(b.x, b.y - 2, 6, '#ffbd45', '#fff8db', 1.4);
     dot(b.x - 4, b.y - 5, 2, cream);
+    if (s.complete) {
+      for (let j = 0; j < 3; j++)
+        d.flare(
+          b.x + Math.cos(s.time * 2 + j * 2.095) * 21,
+          b.y + Math.sin(s.time * 2 + j * 2.095) * 21,
+          4,
+          gold
+        );
+    }
     if (inside) {
-      text('选对手，拖动球拍', 195, 299, 22, cream, 900, 'center', 315, ink);
-      text(
-        both ? '两个人可以同时控制各自的半场' : '单人控制青色，向上挥拍射门',
-        195,
-        329,
-        14,
-        '#cbc3ed'
-      );
+      text(items ? '用球抢中线道具' : '拖动球拍，瞄准球门', 195, 296, 22, cream, 900, 'center', 312, ink);
+      if (items) {
+        const key = bag[0],
+          col = relics[key][2];
+        jewel(d, key, 118, 332, 13, s.time);
+        text('第一件  ·  ' + relics[key][0], 207, 332, 14.5, col, 750);
+      } else
+        text(both ? '两人各守一边，先到五分获胜' : '你守青色球门，挥拍能加速', 195, 328, 14, '#d4cef3');
       modes.forEach((k, i) => {
         let yes = mode === i;
         if (s.daily && !yes) return;
@@ -4027,7 +4999,7 @@ function create(s, opts = {}) {
           ? s.host.home
             ? '双指各守半场，或粉方用 WASD、青方用方向键'
             : '请两人面对面坐好，按住各自半场'
-          : '支持手指、鼠标与方向键',
+          : '你守青色球门   ·   按住下半场挥拍',
         195,
         742,
         12.8,
@@ -4050,7 +5022,7 @@ function create(s, opts = {}) {
     touch,
     cancel,
     key,
-    replay: () => ({ vs: mode }),
+    replay: () => ({ vs: mode, items }),
     status: () => ({
       mode,
       modeStep,
@@ -4060,7 +5032,15 @@ function create(s, opts = {}) {
       rally,
       peak,
       hits,
-      star,
+      star: star && { ...star },
+      items,
+      next: bag[0],
+      ice: ice.slice(),
+      twin: twin ? { x: twin.x, y: twin.y, vx: twin.vx, vy: twin.vy, time: twin.time } : null,
+      nItems,
+      defends,
+      twinGoals,
+      gained: gained.map((a) => a.slice()),
       ball: { ...ball },
       bats: bats.map((a) => ({ ...a })),
     }),
@@ -4072,9 +5052,11 @@ module.exports = { ...meta, create, paddle };
 lib["session"]=function(require,module,exports){
 'use strict';
 const { pen, clamp, random, TAU } = require("art");
+const { relics, jewel } = require("charms");
 const W = 390,
   H = 760,
-  storeKey = 'yeyou.1.';
+  storeKey = 'yeyou.2.',
+  oldKey = 'yeyou.1.';
 function today() {
   let d = new Date();
   return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -4082,7 +5064,12 @@ function today() {
 function read(host, id) {
   let v = {};
   try {
-    v = JSON.parse(host.read(storeKey + id) || '{}') || {};
+    const raw = host.read(storeKey + id);
+    if (raw == null) {
+      const old = JSON.parse(host.read(oldKey + id) || '{}') || {};
+      // 只继承长期进度，不把初版的局数、得分、投票、时长混进新版。
+      v = { stars: old.stars, rank: old.rank, medal: old.medal, settings: old.settings };
+    } else v = JSON.parse(raw || '{}') || {};
   } catch (_) {}
   let safe = {};
   for (let k of [
@@ -4105,13 +5092,21 @@ function read(host, id) {
     safe[k] = Math.max(0, Math.min(1e9, Math.floor(+v[k] || 0)));
   }
   safe.stars = Array.from({ length: 36 }, (_, i) => clamp(Math.floor(+(v.stars || [])[i] || 0), 0, 3));
+  safe.found = Array.isArray(v.found)
+    ? [
+        ...new Set(
+          v.found.filter((k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(relics, k))
+        ),
+      ]
+    : [];
   safe.settings = typeof v.settings === 'object' && v.settings ? v.settings : {};
   return safe;
 }
 const chimeKey = storeKey + 'audio';
 function soundOn(h) {
   try {
-    return h.read(chimeKey) !== 'off';
+    const choice = h.read(chimeKey);
+    return (choice == null ? h.read(oldKey + 'audio') : choice) !== 'off';
   } catch (_) {
     return true;
   }
@@ -4157,9 +5152,18 @@ class Session {
     if (this.live && !this.finished) this.record(false);
     if (opts.daily != null) this.daily = !!opts.daily;
     this.day = same && this.day ? this.day : today();
-    if (!same || !this.seed)
+    if (!same || !this.seed) {
+      const prev = this.seed;
       this.seed =
-        opts.seed || (this.daily ? this.seedFor(this.day) : (Math.random() * 4294967295) >>> 0);
+        opts.seed || (this.daily ? this.seedFor(this.day) : Math.floor(Math.random() * 4294967294) + 1);
+      // 自由局再开时，避免连续两次抽到同一组彩灯、同一颗首选宝石或同一件中线道具。
+      if (!opts.seed && !this.daily && this.m.book) {
+        const variants = this.id === 'sky' ? 3 : this.id === 'duel' ? 4 : 6;
+        const previous = prev || this.data.settings.lastSeed;
+        if (previous && this.seed % variants === previous % variants)
+          this.seed = (this.seed % 4294967292) + 1;
+      }
+    }
     if (opts.mode != null) this.mode = opts.mode;
     this.rand = random(this.seed);
     this.cosmetic = random(this.seed ^ 991934);
@@ -4181,7 +5185,26 @@ class Session {
     this.shake = 0;
     this.flush = 0;
     this.cleartouch();
+    this.fresh = [];
     this.g = this.m.create(this, opts);
+  }
+  get found() {
+    return (this.m.book || []).filter((k) => this.data.found.includes(k)).length;
+  }
+  get complete() {
+    return !!this.m.book && this.found === this.m.book.length;
+  }
+  collect(key) {
+    if (!this.live || !this.m.book || !this.m.book.includes(key) || this.data.found.includes(key))
+      return false;
+    this.fresh.push(key);
+    this.data.found.push(key);
+    this.save();
+    return true;
+  }
+  again() {
+    if (this.m.book && !this.daily) this.retry(false, { daily: false });
+    else this.retry(true);
   }
   cleartouch() {
     this.token++;
@@ -4192,6 +5215,7 @@ class Session {
     if (this.live || this.finished) return;
     this.live = true;
     let b = this.data;
+    if (this.m.book && !this.daily) b.settings.lastSeed = this.seed;
     b.starts++;
     Trial.start(this.id,this.replay);
     if (this.replay) {
@@ -4325,7 +5349,19 @@ class Session {
     });
 
     text(this.title, 55, 30, 21, '#fff5d9', 900, 'left', 162);
-    if (this.daily) this.d.badge(223, 30, 74, 24, this.col, '今日同局', 12);
+    if (this.m.book) {
+      const color = this.complete ? '#ffdb76' : this.col;
+      box(177, 14, 99, 32, 16, color + '1d', color + '76', 1);
+      if (this.daily) text('今日', 194, 30, 11.2, color);
+      else if (this.complete) this.d.star(193, 30, 8, color, color, 1.3);
+
+      if (!this.daily && !this.complete) {
+        this.d.box(188, 23, 11, 14, 2, null, color, 1.6);
+        this.d.line([191, 23, 191, 36], color, 1.2);
+      }
+      text('图鉴 ' + this.found + '/' + this.m.book.length, 238, 30, 13, color, 750, 'center', 61);
+      this.hit(226, 30, 99, 43, () => this.show('cabinet'), '道具图鉴');
+    } else if (this.daily) this.d.badge(223, 30, 74, 24, this.col, '今日同局', 12);
     else if (this.m.tag) text(this.m.tag, 261, 30, 11.5, this.col, 700, 'right', 83);
     this.pill(307, 30, 'help', () => this.help());
     this.pill(359, 30, 'pause', () => this.show('pause'));
@@ -4459,7 +5495,7 @@ class Session {
     }
     if (k === 'Escape' || k.toLowerCase() === 'p') {
       if (!this.modal) this.show('pause');
-      else if (this.modal === 'pause') this.show('');
+      else if (this.modal === 'pause' || this.modal === 'cabinet') this.show('');
       else if (this.modal === 'help') this.show(this.prev);
       return;
     }
@@ -4468,7 +5504,7 @@ class Session {
       return;
     }
     if (this.modal === 'result' && (k === 'Enter' || k === ' ')) {
-      if (this.clock > this.lock) this.retry();
+      if (this.clock > this.lock) this.again();
       return;
     }
     if (!this.modal && this.g.key) this.g.key(k, down);
@@ -4495,7 +5531,49 @@ class Session {
     let top = (y, label, action) => this.btn(xx, y, 280, 49, label, action, accent, ink, 17);
     let row = (y, label, action) => this.btn(xx, y, 280, 43, label, action, alt, cream, 15);
     const done = () => this.show('');
-    if (m === 'pause') {
+    if (m === 'cabinet') {
+      const list = this.m.book,
+        count = list.length,
+        sep = count > 4 ? 65 : 94;
+      const y = 75,
+        h = 620;
+      frame(
+        y,
+        h,
+        '奇遇图鉴   ' + this.found + ' / ' + count,
+        this.complete ? '已集齐！本款的金色星光已点亮' : this.m.bookTip
+      );
+      list.forEach((k, i) => {
+        const [name, desc, c] = relics[k],
+          on = this.data.found.includes(k),
+          cy = y + 132 + sep * i + (count === 4 ? 17 : 0);
+        box(
+          38,
+          cy - (sep - 7) / 2,
+          314,
+          sep - 7,
+          16,
+          on ? c + '18' : '#141933af',
+          on ? c + '6e' : '#474e71',
+          1
+        );
+        d.at();
+        if (!on) d.fade(0.58);
+        jewel(d, k, 69, cy, count > 4 ? 19 : 22, this.clock, on);
+        d.end();
+        text(name, 99, cy - 12, 16, on ? c : fg, 850, 'left', 122);
+        text(on ? '已点亮' : '未收集', 337, cy - 11, 11.8, on ? c : dim, 700, 'right');
+        text(desc, 99, cy + 12, 12.8, fg, 600, 'left', 238);
+      });
+      text(
+        this.noStore ? '当前设备仅在本次游戏中记录' : '自动记在本机，集齐可点亮金色星光',
+        195,
+        588,
+        12.5,
+        dim
+      );
+      top(635, this.live ? '继续游戏' : '返回', done);
+    } else if (m === 'pause') {
       frame(147, 456, '休息一下', this.title + '   /   本局 ' + Math.floor(this.elapsed) + ' 秒');
       cat(xx, 139, 1.05, cream, 'happy', -0.12);
       top(272, '继续游戏', done);
@@ -4560,18 +5638,23 @@ class Session {
         'center',
         294
       );
-      o.lines
-        .slice(0, 3)
-        .forEach((line, i) => text(line, 195, 284 + i * 24, 14.1, fg, 600, 'center', 294));
-      top(380, o.nextLabel || '同一局再试', () => (o.next ? o.next() : this.retry(true)));
-      const alt2 = o.altLabel || (this.daily ? '自由玩一局' : '换一局');
+      o.lines.slice(0, 3).forEach((line, i) => text(line, 195, 284 + i * 24, 14.1, fg, 600, 'center', 294));
+      top(380, o.nextLabel || (this.m.book && !this.daily ? '换个开局再玩' : '同一局再试'), () =>
+        o.next ? o.next() : this.again()
+      );
+      const alt2 = o.altLabel || (this.daily ? '自由玩一局' : this.m.book ? '同一局再试' : '换一局');
       this.btn(
         122,
         443,
         134,
         45,
         alt2,
-        () => (o.alt ? o.alt() : this.retry(false, { daily: false })),
+        () =>
+          o.alt
+            ? o.alt()
+            : this.m.book && !this.daily
+              ? this.retry(true)
+              : this.retry(false, { daily: false }),
         alt,
         cream,
         14.8
@@ -4610,7 +5693,9 @@ class Session {
         b.medal >= 3 ? '金爪已点亮' : this.m.quest + '  ' + b.highCombo + ' / ' + this.m.badges[b.medal];
       let prize = o.stamp
         ? '新印章 · ' + ['', '铜爪', '银爪', '金爪'][b.medal]
-        : '本局 ' + b.last + ' 秒';
+        : this.fresh.length
+          ? '新发现 ' + this.fresh.length + ' 件'
+          : '本局 ' + b.last + ' 秒';
       text(prize + '    /    ' + goal, 195, 631, 13, o.stamp ? gold : dim, 700, 'center', 300);
     }
   }
@@ -4662,7 +5747,7 @@ lib["web/posters"]=function(require,module,exports){
 const { pen, random, TAU } = require("art");
 const { ghost } = require("games/orb");
 const { skewer } = require("games/grill");
-const { runner } = require("games/sky");
+const { runner, flyingKoi } = require("games/sky");
 const { paddle } = require("games/duel");
 const { train } = require("games/rail");
 
@@ -4817,8 +5902,7 @@ function draw(canvas, id, time = 0) {
     box(0, 321, 485, 34, 0, grad(321, 34, ['#171a3700', '#171a37b0']));
   } else if (id === 'grill') {
     box(0, 0, 480, 221, 0, grad(0, 211, ['#ffbe63', '#db6658', '#703956']));
-    for (let i = 0; i < 11; i++)
-      box(-12 + i * 48, -17, 47, 75, 19, i % 2 ? '#ffe5a4' : '#e04c35', ink, 2);
+    for (let i = 0; i < 11; i++) box(-12 + i * 48, -17, 47, 75, 19, i % 2 ? '#ffe5a4' : '#e04c35', ink, 2);
     for (let a of [44, 435]) {
       line([a, 0, a, 59], ink, 3);
       lantern(a, 77, 1.76);
@@ -4900,7 +5984,9 @@ function draw(canvas, id, time = 0) {
     lantern(332, 29, 2.2);
     lantern(422, 52, 1.5);
     line([422, 0, 422, 30], ink, 3);
-    fish(379, 112 + Math.cos(time * 2) * 10, 1.72, gold, -0.39);
+    at(368, 123 + Math.sin(time * 3) * 8, -0.22, 0.94);
+    flyingKoi(d, 0, 0, time);
+    end();
     flare(402, 79, 12, cream);
   } else if (id === 'duel') {
     box(0, 0, 480, 221, 0, grad(0, 221, ['#351d55', '#493987', '#2c3c7a']));
@@ -4914,7 +6000,14 @@ function draw(canvas, id, time = 0) {
     let w = Math.sin(time * 2.5);
     paddle(d, 111, 131 + w * 12, 59, 1, time);
     paddle(d, 380, 89 - w * 9, 60, 0, time);
-    at(229 + w * 42, 100 - w * 8, -0.25);
+    at(270 + w * 29, 147 + w * 11, 0.47);
+    for (let k of [-1, 1]) line([-60, k * 9, -19, k * 4], '#b5abff', 4);
+    glow(0, 0, 48, '#e3ceff8f');
+    dot(0, 0, 22, '#a797eb', ink, 4);
+    dot(0, -3, 20, '#eee7ff', cream, 2);
+    flare(0, -4, 13, '#9c74db');
+    end();
+    at(229 + w * 42, 90 - w * 8, -0.25);
     for (let i of [-1, 0, 1]) line([-65, 14 * i, -19, 7 * i], i ? gold : cream, 4);
     glow(0, 0, 66, '#ffc35490');
     dot(0, 0, 27, '#e47c34', ink, 4);
@@ -4948,11 +6041,11 @@ const hall = $('hall'),
   board = $('board'),
   game = $('play');
 const labels = [
-  ['弹射防守', '按住慢瞄，半空改向'],
+  ['12 珠连发', '连击落下流星雨'],
   ['60 秒经营', '把握火候，连出完美串'],
   ['36 关解谜', '扳动道岔，送猫车回家'],
-  ['单指飞索', '抓住灯笼，松手飞跃'],
-  ['支持同屏', '同屏对打，先得五分'],
+  ['锦鲤夜游', '荡过月环，唤出锦鲤'],
+  ['道具对战', '抢双子球，先得五分'],
 ];
 const icon = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
 let session = null,
@@ -5233,7 +6326,7 @@ function home(clean) {
   game.hidden = true;
   markSound();
   summary();
-  document.title = '夜猫游艺场 · 今晚玩哪一局？';
+  document.title = '夜猫游艺场 · 奇遇版';
   if (clean)
     try {
       history.replaceState(null, '', location.pathname + location.search);
@@ -5315,8 +6408,7 @@ screen.addEventListener('lostpointercapture', (e) => {
 screen.addEventListener('contextmenu', (e) => e.preventDefault());
 for (let name of ['keydown', 'keyup'])
   window.addEventListener(name, (e) => {
-    if (Trial.modal() || !session || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.tagName === 'BUTTON')
-      return;
+    if (Trial.modal() || !session || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.tagName === 'BUTTON') return;
     if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key))
       e.preventDefault();
     if (name === 'keydown') soundInit();
@@ -5375,7 +6467,7 @@ function showBoard() {
   $('summary').textContent = summaryText;
   let table =
     '<table><thead><tr><th>游戏</th><th>开局</th><th>结算</th><th>重玩</th><th>时长</th><th>评价</th></tr></thead><tbody>';
-  report = '夜猫游艺场 · 单台设备试玩记录\n' + summaryText + '\n';
+  report = '夜猫游艺场 · 奇遇版 · 单台设备试玩记录\n' + summaryText + '\n';
   data.forEach((b, i) => {
     let name = all[i].title,
       vote = labels[b.vote] || '—';
