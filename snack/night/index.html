@@ -1143,12 +1143,12 @@ body:has(#share-room[open]){overflow:hidden}
 <dialog id="trial-box" aria-labelledby="trial-title" aria-describedby="trial-description">
 <div class="trial-top"><span class="trial-emblem"><svg aria-hidden="true"><use href="#paw"/></svg></span>夜猫游艺场 · 第 5 版</div>
 <h2 id="trial-title" tabindex="-1" autofocus>愿意分享试玩数据吗？</h2>
-<p id="trial-description">帮我挑出最值得继续做的游戏。参加后会匿名汇总游戏名称、局数、有效时长、结算、重玩和你给的评价。</p>
-<p class="trial-highlight">不用登录，选「不参加」也能玩全部 16 款。</p>
+<p id="trial-description">选一次就好。同意后，本浏览器每次开局都会自动同步游戏、局数、有效时长、结算、重玩和评价，帮我挑出最值得上架的游戏。</p>
+<p class="trial-highlight">不参加也能玩全部 16 款。随时可在「试玩统计」关闭。</p>
 <details id="trial-details"><summary>记录哪些信息，怎么删除？</summary>
-<p>同意后，用随机浏览器标识估算人数，每局用随机局号去重。仅在实际开局后发送游戏版本、游戏代号、开局时间、有效时长、结算和重玩标记，以及选择的评价与时间。暂停、后台和超过 30 秒的闲置不计时。</p>
+<p>同意后，用随机浏览器标识估算人数，每局用随机局号去重。仅在实际开局后发送游戏版本、游戏代号、开局时间、有效时长、结算和重玩标记，以及选择的评价与时间。暂停和切到后台不计时。连续 30 秒没操作就停止累计，再操作后继续。</p>
 <p>游戏托管于 GitHub Pages，统计由 ChatGPT Sites 处理。开发者的统计库不保存 IP、手机号、位置、名字或操作轨迹。只有开发者可以查看汇总。</p>
-<p>按版本分别汇总，同版合并无尽和经典等玩法。所有版本的总人数按浏览器去重。难度、奖品和道具只存本机。</p>
+<p>可以分版本或合并查看。人数按浏览器去重，合并同款的无尽和经典玩法。难度、奖品和道具只存本机。</p>
 <p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器在全部版本中的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
 </details>
 <p id="trial-state" role="status"></p>
@@ -1158,12 +1158,45 @@ body:has(#share-room[open]){overflow:hidden}
 </dialog>
 
 <script>(function(){'use strict';const exportsByName={},lib={};
+// Real foreground time is independent of the capped animation delta. Keep one
+// clock for the session UI, local totals and (only after consent) sync.
+function makePlayClock(now=()=>performance.now()){
+ const idle=30000,maximum=21600000;
+ let live=false,paused=false,hidden=false,total=0,last=0,touched=0;
+ function measure(){
+   if(!live)return total;
+   const stop=Math.max(last,now());
+   if(!paused&&!hidden){
+     const span=Math.max(0,Math.min(stop,touched+idle)-last);
+     total=Math.min(maximum,total+span)
+   }
+   last=stop;return total
+ }
+ function begin(background=false){
+   last=touched=now();live=true;hidden=!!background;paused=false;total=0
+ }
+ function activity(){
+   if(!live)return;
+   measure();if(!hidden&&!paused)touched=last
+ }
+ function pause(value){
+   measure();
+   if(live&&paused&&!value&&!hidden)touched=last;
+   paused=!!value;return total
+ }
+ function visibility(value){
+   measure();hidden=!!value;return total
+ }
+ function stop(){measure();live=false;return total}
+ return {begin,activity,pause,visibility,measure,stop}
+}
+
 // This module is included only in the separate, public H5 edition.
 const Trial=(()=>{
  'use strict';
  const base='https://snack-playtest-cat7.violetlily4096.chatgpt.site/api/night/';
  const P='night.trial.1.',pref=P+'choice',id=P+'browser',legacy=P+'queued.',v2=P+'vol2.',v3=P+'vol3.',v4=P+'vol4.',pending=P+'vol5.',drop=P+'erase',sync=P+'sent';
- const days=7*86400000-60000,limit=200,MAX=21600000,IDLE=30000;
+ const days=7*86400000-60000,limit=200,clock=makePlayClock();
  const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
  const remove=k=>{try{localStorage.removeItem(k)}catch{}};
@@ -1176,9 +1209,9 @@ const Trial=(()=>{
  const $=name=>document.getElementById('trial-'+name);
  const panel=$('box');
  let key=get(id),enabled=network&&get(pref)==='yes'&&valid(key)&&!get(drop);
- let round=null,playing=false,activeMs=0,inputAt=0,saveAt=0,busy=0,failAt=0,fails=0,deleting=false,agreeErase=false,first=false,warning='',jobTimer=0,lastVoteAt=0;
+ let round=null,playing=false,saveAt=0,busy=0,failAt=0,fails=0,deleting=false,agreeErase=false,first=false,warning='',jobTimer=0,lastVoteAt=0;
  function current(){return enabled&&get(pref)==='yes'&&key===get(id)&&!get(drop)}
- function resetRound(){round=null;playing=false;activeMs=0}
+ function resetRound(){round=null;playing=false}
  function clean(){keys().forEach(remove);clearTimeout(jobTimer)}
  function disable(){
     enabled=false;resetRound();put(pref,'no');clean();failAt=0;fails=0;
@@ -1248,27 +1281,37 @@ const Trial=(()=>{
  }
  function save(force=false){
     if(!round||!current())return;
-    round.t=Math.round(activeMs);
+    round.t=Math.round(clock.measure());
     if(!put(pending+round.r,JSON.stringify(round))){warning='本机存储已满，本次无法上报。';refresh();return}
     saveAt=performance.now();flush(force);
  }
  function start(game,again){
-   resetRound();if(!current())return;
+   clock.begin(document.hidden);resetRound();if(!current())return;
    const uid=random();if(!valid(uid))return;
    round={r:uid,g:game,s:Date.now(),t:0,f:0,q:+!!again,v:0,a:0};
-   inputAt=performance.now();playing=true;save()
+   playing=true;save()
  }
- function step(dt){
-   if(!playing||!round||!enabled||document.hidden)return;
-   const t=performance.now();
-   if(t-inputAt<IDLE)activeMs=Math.min(MAX,activeMs+Math.min(.06,dt)*1000);
-   if(t-saveAt>6000&&Math.round(activeMs)>round.t)save();
+ // Sync a short first interval to reduce the loss if a mobile browser is
+ // force-closed. All updates keep the same round id. No network before consent.
+ function step(){
+   const active=clock.measure();
+   if(playing&&round&&enabled&&!document.hidden&&performance.now()-saveAt>=(round.t<1500?1500:5000)&&Math.round(active)>round.t)save();
+   return active/1000
  }
- function checkpoint(){if(playing&&round&&Math.round(activeMs)>round.t)save(true)}
+ function checkpoint(){
+   const active=clock.measure();
+   if(playing&&round&&Math.round(active)>round.t)save(true);
+   return active/1000
+ }
+ function pause(held){clock.pause(held);return held?checkpoint():clock.measure()/1000}
+ function visibility(hidden){clock.visibility(hidden);return hidden?checkpoint():clock.measure()/1000}
  function end(complete){
-   if(!playing||!round)return;
-   playing=false;round.f=+!!complete;save(true);
-   if(!complete)resetRound()
+   const seconds=clock.stop()/1000;
+   if(playing&&round){
+     playing=false;round.f=+!!complete;save(true);
+     if(!complete)resetRound()
+   }
+   return seconds
  }
  function vote(n){
    if(!round||!round.f||!current())return;
@@ -1282,8 +1325,8 @@ const Trial=(()=>{
    $('settings').dataset.status=pendingCount?'pending':'normal';
    if(!panel.open)return;
    $('title').textContent=first?'愿意分享试玩数据吗？':'管理试玩统计';
-   $('yes').textContent=first?'同意并试玩':active?'保持开启':'开启统计';
-   $('no').textContent=first?'不参加，直接玩':active?'关闭统计':'保持关闭';
+   $('yes').textContent=first?'同意自动统计':active?'保持开启':'开启统计';
+   $('no').textContent=first?'不统计，直接玩':active?'关闭统计':'保持关闭';
    $('yes').disabled=waiting||!network;
    $('erase').hidden=first||(!valid(get(id))&&!waiting);
    $('erase').disabled=deleting;
@@ -1294,7 +1337,7 @@ const Trial=(()=>{
    $('retry').textContent=busy?'同步中…':'重新同步';
    const pendingText=busy?'正在同步 '+pendingCount+' 局…':'还有 '+pendingCount+' 局待同步，联网后自动重试。请用这个浏览器重新打开，暂时保留缓存。';
    $('state').textContent=waiting?(deleting?'正在清除…':'统计已停用。联网后自动重试删除，请先保留浏览器缓存。'):warning||
-    (agreeErase?'清除本浏览器在五个版本的线上统计，保留本机存档。':!network?'此为离线预览，统计已停用。':first?'':active?(pendingCount?pendingText:saved?'已同步到开发者的私人看板。这里只显示本机成绩。':'已开启，实际开局后才会上报。'):'不上传新记录，照常可玩。');
+    (agreeErase?'清除本浏览器在五个版本的线上统计，保留本机存档。':!network?'此为离线预览，统计已停用。':first?'':active?(pendingCount?pendingText:saved?'已同步到开发者的私人看板。这里只显示本机成绩。':'已开启，每局自动同步，无需再次同意。'):'不上传新记录，照常可玩。');
  }
  function open(initial){
     first=initial;agreeErase=false;warning='';$('details').open=false;
@@ -1330,15 +1373,18 @@ const Trial=(()=>{
    panel.addEventListener('cancel',e=>{e.preventDefault();if(first)disable();close()});
    window.addEventListener('storage',e=>{if(!e.key||[pref,id,drop].includes(e.key))resume();else if(e.key.startsWith(P))refresh()});
    for(const kind of ['pointerdown','pointermove','pointerup','keydown','keyup'])window.addEventListener(kind,e=>{
-      if(playing&&(kind!=='pointermove'||e.buttons||e.pointerType==='touch'))inputAt=performance.now()
+      if(kind!=='pointermove'||e.buttons||e.pointerType==='touch')clock.activity()
    },{capture:true,passive:true});
    window.addEventListener('online',()=>{failAt=0;resume()});
-   window.addEventListener('pagehide',()=>{checkpoint();if(current()&&keys().length)flush(true)});
-   document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint();else resume()});
+   window.addEventListener('pagehide',()=>{visibility(true);if(current()&&keys().length&&!busy)flush(true)});
+   window.addEventListener('pageshow',e=>{if(e.persisted){visibility(document.hidden);resume()}});
+   document.addEventListener('visibilitychange',()=>{visibility(document.hidden);if(!document.hidden)resume()});
+   document.addEventListener('freeze',()=>visibility(true));
+   document.addEventListener('resume',()=>visibility(document.hidden));
    setInterval(()=>{if(!document.hidden){if(get(drop))revoke();else if(current()&&keys().length)flush()}},13000);
    resume();if(network&&!get(drop)&&!get(pref))open(true);
  }
- return {init,start,step,end,checkpoint,vote,current,activity(){if(playing)inputAt=performance.now()},modal:()=>panel.open};
+ return {init,start,step,end,pause,visibility,checkpoint,vote,current,activity:clock.activity,modal:()=>panel.open};
 })();
 
 
@@ -8067,7 +8113,7 @@ class Session {
   record(ended) {
     if (!this.live) return;
     let b = this.data;
-    Trial.end(ended);
+    this.elapsed=Trial.end(ended);
     b.secs += Math.round(this.elapsed);
     b.last = Math.round(this.elapsed);
     if (!ended) b.abandons++;
@@ -8122,7 +8168,7 @@ class Session {
     this.notice(this.audio ? '音效已开启' : '音效已关闭');
   }
   show(modal, hold = 0.07) {
-    if(modal)Trial.checkpoint();
+    if(this.live)this.elapsed=Trial.pause(!!modal);
     if (this.g && this.g.cancel) this.g.cancel();
     this.modal = modal;
     this.cleartouch();
@@ -8260,7 +8306,7 @@ class Session {
     this.clock += dt;
     if (!this.modal) {
       this.time += dt;
-      if (this.live){ this.elapsed += dt;Trial.step(dt) }
+      if (this.live) this.elapsed=Trial.step();
       this.g.step(dt);
     }
     this.shake = Math.max(0, this.shake - dt * 22);
@@ -9511,7 +9557,7 @@ const other=shelf.filter(g=>g.series!=='night');
 const totalList=all.concat(other);
 const played=g=>read(host,g.id);
 const extra=$('cartridge'),votes=$('cart-vote'),slot=$('cart-view');
-let currentRoom=null,cart=null,roomTimer=0,playingCart=false,cartPaused=false,finishedCart=false,cartTime=0,cartPrev=0;
+let currentRoom=null,cart=null,roomTimer=0,playingCart=false,cartPaused=false,finishedCart=false,cartTime=0;
 let savedAt=0,filter='all',stamp=0,classic=false;
 function renderShelf(){
   const root=$('cards');
@@ -9589,10 +9635,9 @@ votes.onclick=e=>{
   host.write(storeKey+currentRoom.id,JSON.stringify(d));Trial.vote(d.vote);
   showVote(true)
 };
-function tickRoom(now){
- if(!playingCart||cartPaused||document.hidden||Trial.modal()){cartPrev=0;return}
- const dt=cartPrev?Math.max(0,Math.min(.06,(now-cartPrev)/1000)):0;
- cartPrev=now;cartTime+=dt;Trial.step(dt);
+function tickRoom(){
+ if(!playingCart||cartPaused||document.hidden||Trial.modal())return;
+ cartTime=Trial.step();
  if(cartTime-savedAt>=8)writeCartTime(false);
 }
 function writeCartTime(final){
@@ -9605,8 +9650,8 @@ function writeCartTime(final){
 }
 function endRoom(ended){
  if(!playingCart)return;
- writeCartTime(ended?1:-1);Trial.end(ended);
- playingCart=false;cartPrev=0;finishedCart=ended;
+ cartTime=Trial.end(ended);writeCartTime(ended?1:-1);
+ playingCart=false;finishedCart=ended;
  showVote(ended)
 }
 function closeRoom(clean=true){
@@ -9658,18 +9703,23 @@ window.nightInput=(w,action,value)=>{
    case 'ready':endRoom(false);finishedCart=false;cartPaused=false;showVote(false);break;
    case 'play':{
      if(playingCart||finishedCart||document.hidden||Trial.modal())break;
-     playingCart=true;cartPaused=false;cartTime=savedAt=0;cartPrev=performance.now();
+     playingCart=true;cartPaused=false;cartTime=savedAt=0;
      const d=played(currentRoom);d.starts++;if(value===true)d.quick++;
      host.write(storeKey+currentRoom.id,JSON.stringify(d));Trial.start(currentRoom.id,value===true);break;
    }
    case 'finish':endRoom(true);break;
    case 'leave':endRoom(false);break;
    case 'input':Trial.activity();break;
-   case 'pause':cartPaused=!!value;cartPrev=0;if(cartPaused&&playingCart){writeCartTime(false);Trial.checkpoint()}break;
-   case 'hidden':cartPrev=0;if(playingCart){writeCartTime(false);Trial.checkpoint()}break;
+   case 'pause':
+     cartPaused=!!value;
+     if(playingCart){cartTime=Trial.pause(cartPaused);if(cartPaused)writeCartTime(false)}
+     break;
+   case 'hidden':
+     if(playingCart){cartTime=Trial.checkpoint();writeCartTime(false)}
+     break;
  }
 };
-window.addEventListener('pagehide',e=>{if(e.persisted){writeCartTime(false);Trial.checkpoint()}else endRoom(false)});
+window.addEventListener('pagehide',e=>{if(e.persisted){if(playingCart){cartTime=Trial.visibility(true);writeCartTime(false)}}else endRoom(false)});
 function clearLocalGameSaves(){
  LevelPicker.clear();
  try{
