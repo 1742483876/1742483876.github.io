@@ -1049,6 +1049,25 @@ body:has(#share-room[open]){overflow:hidden}
  #cart-rank{padding:5px 8px}
 }
 @media(max-width:340px){#cart-title{font-size:14px}}
+#level-picker{font-family:inherit;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff7eb;flex:0 0 auto;min-width:0;width:100%;height:56px;padding:3px 12px 6px;background:linear-gradient(180deg,#1d2040,#171b35);user-select:none;touch-action:manipulation}
+#level-picker[hidden]{display:none!important}
+#play.with-level{padding-top:calc(env(safe-area-inset-top) + 56px)}
+#play>#level-picker{position:absolute;top:env(safe-area-inset-top);left:0;z-index:3}
+.level-inner{width:min(100%,425px);display:flex;gap:9px;align-items:center;justify-content:space-between}
+.level-caption{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.3}
+.level-caption b{font-size:14px;line-height:1.3;font-weight:760;white-space:nowrap}
+#level-note{font-size:12px;line-height:1.42;color:#c7cce9;white-space:nowrap}
+.level-switch{display:flex;align-items:center;padding:3px;gap:3px;border-radius:15px;background:#0d112a;box-shadow:0 0 0 1px #414463;max-width:62%;flex:1}
+.level-switch button{flex:1 1 auto;min-height:36px;line-height:1.3;font-size:15px;border-radius:12px;padding:7px 6px;color:#dce0fc;font-weight:730;touch-action:manipulation;white-space:nowrap}
+.level-switch [aria-pressed=true]{color:#0c302c;background:#78efd0;box-shadow:inset 0 1px 0 #fff6}
+#level-picker[data-level="1"] [aria-pressed=true]{color:#192454;background:#a2cfff}
+#level-picker[data-level="2"] [aria-pressed=true]{color:#51253c;background:#ffb086}
+#level-picker button:disabled{opacity:.56;cursor:default}
+#level-picker [aria-pressed=true]:disabled{opacity:1}
+#cartridge #cart-load{top:calc(106px + env(safe-area-inset-top))}
+@media(max-width:360px){#level-picker{padding-inline:8px}.level-inner{gap:5px}.level-switch{max-width:58%}.level-switch button{padding-inline:3px;font-size:14px}#level-note{font-size:11px}}
+@media(max-height:490px){#level-picker{height:41px;padding-block:2px}.level-switch button{min-height:30px;padding:3px 6px}.level-caption{gap:0}.level-caption b{font-size:12px}#play.with-level{padding-top:calc(41px + env(safe-area-inset-top))}#cartridge #cart-load{top:calc(80px + env(safe-area-inset-top))}}
+
 </style>
 </head>
 <body>
@@ -1129,8 +1148,8 @@ body:has(#share-room[open]){overflow:hidden}
 <details id="trial-details"><summary>记录哪些信息，怎么删除？</summary>
 <p>同意后，用随机浏览器标识估算人数，每局用随机局号去重。仅在实际开局后发送游戏版本、游戏代号、开局时间、有效时长、结算和重玩标记，以及选择的评价与时间。暂停、后台和超过 30 秒的闲置不计时。</p>
 <p>游戏托管于 GitHub Pages，统计由 ChatGPT Sites 处理。开发者的统计库不保存 IP、手机号、位置、名字或操作轨迹。只有开发者可以查看汇总。</p>
-<p>各版本分别汇总，同一版本内合并无尽和经典等玩法。奖品和道具只存本机。</p>
-<p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器在四个版本中的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
+<p>按版本分别汇总，同版合并无尽和经典等玩法。所有版本的总人数按浏览器去重。难度、奖品和道具只存本机。</p>
+<p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器在全部版本中的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
 </details>
 <p id="trial-state" role="status"></p>
 <button id="trial-retry" type="button" hidden>重新同步</button>
@@ -2008,14 +2027,14 @@ function createRush(s,opts,ghost) {
    if(lastHit+1.35<time)combo=0;
    if(Math.floor(time/30)!==section){section++;wake(zone()[0]+' · '+zone()[4],2.05);writeBest(true)}
    if(bossIn<=0)boss();
-   if(rowIn<=0){wave();rowIn=Math.max(1.2,3.01-.011*time)+rows()*.37}
+   if(rowIn<=0){wave();rowIn=(Math.max(1.2,3.01-.011*time)+rows()*.37)*(s.skill===0?1.18:s.skill===2?.91:1)}
    if(fireIn<=0){
      if(balls.length<58)shoot();
      fireIn+=(superUntil>time?.133:.191)/(1+Math.min(.29,kills*.0018))
    }
    for(let j=drops.length-1;j>=0;j--)if((drops[j].t+=dt)>.46)drops.splice(j,1);
    for(let j=sparks.length-1;j>=0;j--)if((sparks[j].t-=dt)<=0)sparks.splice(j,1);
-   let breach=0;const velocity=Math.min(98,16.5+time*.263);
+   let breach=0;const velocity=Math.min(98,16.5+time*.263)*(s.skill===0?.76:s.skill===2?1.2:1);
    for(const m of mobs){
      m.hit=Math.max(0,m.hit-6*dt);m.age+=dt;
      if(m.frozen>0){m.frozen-=dt;continue}
@@ -2216,7 +2235,7 @@ const meta = {
   how: [
     [
       '点目标，发射一串弹珠',
-      '普通五颗、挑战四颗。松手发射，台下取消。',
+      '轻松六颗，标准五颗，挑战四颗。松手发射。',
       '打红弹会连爆，金星给下一轮添一颗球。',
     ],
     [
@@ -2350,7 +2369,8 @@ function create(s, opts = {}) {
   const level=k=>stars[k]||1;
   const powerBase=()=>Math.min(8,street);
   function giftLabel(k) { return !street?relics[k][0]:!charged(k)?relics[k][0]:level(k)>=3?'超载':'升至 '+(level(k)+1)+'★' }
-  let hard = s.daily ? true : opts.hard == null ? s.data.settings.orbHard === true : !!opts.hard;
+  const staged=!!s.host.skillFor,soft=staged&&!s.daily&&s.skill===0;
+  let hard = s.daily ? true : staged?s.skill===2:opts.hard == null ? s.data.settings.orbHard === true : !!opts.hard;
   const adjust = (on) => {
     if (s.live || wave !== 1 || phase !== 'aim' || s.daily || pointer != null) return;
     hard = on;
@@ -2367,7 +2387,7 @@ function create(s, opts = {}) {
     lower = 566;
   let wave = 0,
     lives = hard ? 2 : 3,
-    shots = hard?4:5,
+    shots = hard?4:soft?6:5,
     score = 0,
     combo = 0,
     peak = 0,
@@ -3451,7 +3471,7 @@ function create(s, opts = {}) {
       text(offer?charged(key)?level(key)>=3?'连续四轮全体增伤':'提升一级，增加威力':'再点取消选定，仍可瞄准':example,32,bar+19,12.2,'#c7cdea',650,'left',wide);
     }else if (!s.live && phase === 'aim' && !s.daily) {
       text(
-        (hard?'4 颗 · 双卫':'5 颗 · 普通')+' · '+bossAt+' 轮遇王',
+        (hard?'4 颗 · 双卫':soft?'6 颗 · 轻松':'5 颗 · 标准')+' · '+bossAt+' 轮遇王',
         127,
         bar-16,
         14.5,
@@ -3460,7 +3480,8 @@ function create(s, opts = {}) {
         'center',
         195
       );
-      for (let i = 0; i < 2; i++) {
+      if(staged)text('打彩标怪 · 拿道具',127,bar+12,14.3,teal,780,'center',183);
+      else for (let i = 0; i < 2; i++) {
         const sel = !!i === hard;
         const xx = 76 + i * 101,
           hue = i ? gold : teal;
@@ -3678,9 +3699,9 @@ function create(s) {
     R = s.rand,
     limit = 60,
     target = 22,
-    perfectAt = 1.12,
-    perfectEnd = 1.34,
-    deadline = 1.62;
+    perfectAt = s.skill===0?1.05:s.skill===2?1.15:1.12,
+    perfectEnd = s.skill===0?1.49:s.skill===2?1.29:1.34,
+    deadline = s.skill===0?1.92:s.skill===2?1.48:1.62;
   const long=s.endless, markets=[
     ['灯笼街','#ffbe75','每六单换一处夜市'],
     ['糖烟巷','#ffb8d9','金区变宽，更易完美'],
@@ -3759,7 +3780,7 @@ function create(s) {
     s.sound('tap');
     const factor=long?1-Math.min(.19,shifts*.018)-(market===2?.13:0):1-(.22*clock)/limit;
     grills[i]={k,age:0,dur:[2.1,2.55,1.86,2.96][k]*factor,warn:0,
-    low:market===1?1.06:perfectAt,high:market===1?1.43:perfectEnd};
+    low:market===1?perfectAt-.045:perfectAt,high:market===1?Math.min(deadline-.04,perfectEnd+.09):perfectEnd};
     falls.push({ k, from: ix(k), fy: 631, x: ix(i), y: 396, t: 0.18, dur: 0.18 });
   }
   function pick(i) {
@@ -3825,7 +3846,7 @@ function create(s) {
     frenzy = Math.max(0, frenzy - dt);
     for (let a of falls) a.t -= dt;
     falls = falls.filter((a) => a.t > 0);
-    for (let o of orders) o.life = Math.max(0, o.life - dt);
+    for (let o of orders) o.life = Math.max(0, o.life - dt*(s.skill===0?.78:s.skill===2?1.15:1));
     grills.forEach((a, i) => {
       if (!a) return;
       a.age += dt;
@@ -4111,13 +4132,13 @@ const meta = {
   longHow:[
     ['把车送回同号站台','点圆形道岔换轨。点车头可单独看路线。','全部对齐就发车，到站后自动接着玩。'],
     ['先三车，再到五车','锁定的灰扣不能改。相同字母一起切换。','每五站一班金色特快，得分翻倍。'],
-    ['找最短路线','点提示不扣分，使用后这站最多一星。','无尽不会跳过短局的 36 关。']
+    ['找最短路线','手动或自动提示后，这站最多一星。','无尽不会跳过短局的 36 关。']
   ],
   lead: '转动道岔，让上面的猫车停在同号站台。',
   how: [
     ['点圆形道岔', '每次在直行和交叉之间切换。', '点顶部猫车，可以单独查看它将经过的路线。'],
     ['留意联动', '灰色锁扣不可更改。标着相同字母的', '两个道岔会一起切换，最多三组联动。'],
-    ['发车到站', '数字全部对上后点「发车」。错了可以再试。', '不看提示、用最少步数过关可获三星。'],
+    ['发车到站', '数字全部对上后点「发车」。错了可以再试。', '自动指路最多一星。无提示最少步得三星。'],
   ],
   tip: '途中遇到困难可撤销，或点「提示」看下一步。',
 };
@@ -4187,7 +4208,8 @@ function create(s, opts = {}) {
     36
   );
   if(long)lv=1;
-  let l = long?station(s.seed,lv):levels[lv - 1],
+  const puzzleLevel=n=>s.skill===2?n+3:s.skill===0&&n>3?3+Math.ceil((n-3)*.7):n;
+  let l = long?station(s.seed,puzzleLevel(lv)):levels[lv - 1],
     mask = l.init,
     history = [],
     hints = 0,
@@ -4216,7 +4238,12 @@ function create(s, opts = {}) {
     endpoints = paths[paths.length - 1];
     hint = -2;
     mis = 0;
+    if(s.skill===0){
+      const {bits}=solve(l,mask);
+      if(bits){hint=31-Math.clz32(bits&-bits);hints=1}
+    }
   }
+  if(s.skill===0)update();
   function toggle(k) {
     if (k < 0 || rolling || page) return;
     s.start();
@@ -4233,6 +4260,7 @@ function create(s, opts = {}) {
     return hints > 0 ? 1 : history.length+slots <= l.min ? 3 : 2;
   }
   function tip() {
+    if(s.skill===2&&tries<2){s.notice('挑战档试车两次后开放提示',1.25);return}
     s.start();
     let sol = solve(l, mask);
     if (!sol.bits) {
@@ -4271,6 +4299,7 @@ function create(s, opts = {}) {
     rolling = 0;
     if (!matches(endpoints, l.target)) {
       let good = l.target.filter((a, i) => a === endpoints[i]).length;
+      if(s.skill===0)update();
       mis = 2.5;
       s.shakeIt(2.5);
       s.sound('down');
@@ -4309,7 +4338,7 @@ function create(s, opts = {}) {
         stars === 3
           ? '找到了最短路线！'
           : hints
-            ? '不看提示再试试，挑战三星。'
+            ? s.skill===0?'换标准档，不看提示挑战三星。':'不看提示再试试，挑战三星。'
             : '再省 ' + (history.length - l.min) + ' 步可以拿三星。',
       ],
       nextLabel: s.daily ? '再试今日同局' : lv < 36 ? '前往第 ' + (lv + 1) + ' 关' : '返回选关',
@@ -4329,7 +4358,7 @@ function create(s, opts = {}) {
     });
   }
   function nextMap(){
-    lv++;l=station(s.seed,lv,l);
+    lv++;l=station(s.seed,puzzleLevel(lv),l);
     n=l.n;if(n===5){a=43;b=347}
     dy=(bottom-start)/l.rows.length;mask=l.init;
     history=[];slots=0;hints=0;tries=0;focus=-1;rolling=0;
@@ -4479,7 +4508,7 @@ function create(s, opts = {}) {
           fixed = g.key < 0;
         let col =
           hint === g.key ? gold : fixed ? '#677396' : g.mark ? '#cab0fe' : on ? '#bff9ef' : '#f1f2fa';
-        if (hint === g.key || (lv === 1 && !history.length && !rolling && g.col === 0))
+        if (hint === g.key || (s.skill===1 && lv === 1 && !history.length && !rolling && g.col === 0))
           dot(cx, cy, 20 + Math.sin(s.time * 6) * 2, null, gold, 2);
         if (!on) line([x(g.col) + 6, cy, x(g.col + 1) - 6, cy], '#586588', 2.1);
         dot(cx, cy + 2.4, 16, ink);
@@ -4558,7 +4587,7 @@ function create(s, opts = {}) {
     );
     if (!rolling) {
       s.btn(61, 687, 83, 48, '撤回', undo, '#354567', cream, 15.5);
-      s.btn(153, 687, 83, 48, '提示', tip, '#3c5071', cream, 15.5);
+      s.btn(153, 687, 83, 48, s.skill===2&&tries<2?'提示锁定':'提示', tip, '#3c5071', cream, 15.5);
       s.btn(288, 687, 165, 48, '发车', launch, match ? teal : meta.color, ink, 18, 'play', true);
       if(long){
         text('★ '+starsTotal,51,736,13.8,gold);
@@ -5342,6 +5371,8 @@ function create(s) {
   }
   function step(dt) {
     if (!s.live) return;
+    // Rescale the physical simulation without changing wall-clock play time.
+    dt*=s.skill===0?.78:s.skill===2?1.16:1;
     if(long){
        route.extend(x);bonusFish=bonusFish.filter(f=>!f.taken&&f.x>=x-200);
        if(distance()>=lastMeter+10){lastMeter=distance();s.progress(lastMeter,total())}
@@ -5763,7 +5794,7 @@ const meta = {
   tip: '键盘用方向键，双人时粉方用 WASD。',
 };
 const colors = ['#ff7caa', '#68f4e0'],
-  modes = ['轻松练习', '高手对战', '双人同屏'];
+  modes = ['轻松', '挑战', '双人同屏', '标准'];
 const top = 131,
   bot = 647,
   mid = (top + bot) / 2,
@@ -5825,7 +5856,7 @@ function create(s, opts = {}) {
       items?'触发道具 '+nItems+' 次  ·  星门穿越 '+portals+' 次':'经典联赛  ·  有效击球 '+hits+' 次'],
       nextLabel:'再来一轮',altLabel:'同样开局',alt:()=>s.retry(true)})
   }
-  let mode = clamp(Math.floor(opts.vs == null ? +s.data.settings.vs || 0 : opts.vs), 0, 2);
+  let mode = clamp(Math.floor(opts.vs == null ? +((s.data.settings.vs??3)) : opts.vs), 0, 3);
   if (s.daily) mode = 1;
   let items = s.daily || (opts.items == null ? s.data.settings.items !== false : !!opts.items);
   const lot = random(s.seed ^ 0x7f206678);
@@ -5911,7 +5942,7 @@ function create(s, opts = {}) {
   function release() {
     modeStep = 'play';
     let ang = (rd() - 0.5) * 1.09;
-    let v = (mode === 1 ? 313 : 261)+(long&&items?Math.min(70,set*9):0);
+    let v = (mode === 1 ? 313 : mode===3?284:261)+(long&&items?Math.min(70,set*9):0);
     ball.vx = Math.sin(ang) * v;
     ball.vy = (serveTo ? 1 : -1) * Math.cos(ang) * v;
     pad();
@@ -5924,7 +5955,7 @@ function create(s, opts = {}) {
     let score =
       (both ? Math.max(...tally) : tally[1]) * 200 +
       peak * 15 +
-      (win && !both ? (mode === 1 ? 650 : 350) : 0);
+      (win && !both ? (mode === 1 ? 650 : mode===3?500:350) : 0);
     modeStep = 'done';
     twin = null;
     star = null;
@@ -5992,11 +6023,11 @@ function create(s, opts = {}) {
       strong = mode === 1;
     aiTime -= dt;
     if (aiTime > 0) return;
-    aiTime = (strong ? 0.058 + rd() * 0.031 : 0.123 + rd() * 0.085)*(long?1-Math.min(.27,Math.max(0,series[1]-series[0])*0.06):1);
-    let error = (rd() - 0.5) * (strong ? 22 : 56);
+    aiTime = (strong ? 0.058 + rd() * 0.031 : mode===3?.086+rd()*.053:0.123 + rd() * 0.085)*(long?1-Math.min(.27,Math.max(0,series[1]-series[0])*0.06):1);
+    let error = (rd() - 0.5) * (strong ? 22 : mode===3?39:56);
     const b = threat;
     if (b.y < mid + 21 || b.vy < 0) {
-      const u = strong ? 0.083 : 0.036;
+      const u = strong ? 0.083 : mode===3?.061:0.036;
       let aim = b.x + u * b.vx + error;
       if (aim > R - pr) aim = (R - pr) * 2 - aim;
       if (aim < L + pr) aim = (L + pr) * 2 - aim;
@@ -6027,7 +6058,7 @@ function create(s, opts = {}) {
     let dx = a.tx - a.x,
       dy = a.ty - a.y,
       dist = len(dx, dy);
-    let v = i || mode === 2 ? 1270 : mode === 1 ? 391 : 237,
+    let v = i || mode === 2 ? 1270 : mode === 1 ? 391 : mode===3?310:237,
       t = dist > 0 ? Math.min(1, (v * dt) / dist) : 0;
     a.vx = (dx * t) / dt;
     a.vy = (dy * t) / dt;
@@ -6504,13 +6535,14 @@ function create(s, opts = {}) {
         text('第一件  ·  ' + relics[key][0], 207, 332, 14.5, col, 750);
       } else
         text(long?'三分换场，暂停可结算':both ? '两人各守一边，先到五分获胜' : '你守青色球门，挥拍能加速', 195, 328, 14, '#d4cef3');
-      modes.forEach((k, i) => {
+      [0,3,1,2].forEach((i,pos) => {
+        const k=modes[i];
         let yes = mode === i;
         if (s.daily && !yes) return;
         s.btn(
-          s.daily ? 195 : 79 + i * 116,
+          s.daily ? 195 : 62 + pos * 89,
           468,
-          s.daily ? 213 : 105,
+          s.daily ? 213 : 82,
           42,
           k,
           () => setMode(i),
@@ -7917,9 +7949,12 @@ class Session {
   }
   reset(same = false, opts = {}) {
     if (this.live && !this.finished) this.record(false);
+    const wasDaily=this.daily;
     if (opts.daily != null) this.daily = !!opts.daily;
     if (opts.endless != null) this.endless = !!opts.endless;
     if (this.daily) this.endless = false;
+    const skill=this.daily?1:(this.host.skillFor?.(this.id)??opts.skill??1);
+    this.skill=skill===0?0:skill===2?2:1;
     this.day = same && this.day ? this.day : today();
     if (!same || !this.seed) {
       const prev = this.seed;
@@ -7971,6 +8006,7 @@ class Session {
     this.cleartouch();
     this.fresh = [];
     this.g = this.m.create(this, opts);
+    if(wasDaily!==this.daily)this.host.modeChange?.(this);
   }
   get found() {
     return (this.m.book || []).filter((k) => this.data.found.includes(k)).length;
@@ -9074,7 +9110,7 @@ function explain(m,long) {
 function setHash(m,s){
   try{history.replaceState(null,'','#'+m.id+(s.daily?'/today':s.endless?(m.id==='orb'&&!s.stream?'/turn':''):'/short'));}catch(_){}
 }
-host.modeChange=s=>{ mode(s.daily,s.endless); setHash(s.m,s);explain(s.m,s.endless) };
+host.modeChange=s=>{ LevelPicker.show(s.m,false,s.daily); size(); mode(s.daily,s.endless); setHash(s.m,s);explain(s.m,s.endless) };
 function openGame(m, init = {}) {
   if (!m || session) return;
   scroll = window.scrollY;
@@ -9086,6 +9122,7 @@ function openGame(m, init = {}) {
   session = new Session(host, m, { daily, endless:longPlay, ...init });
   document.title = m.title + ' · 夜猫游艺场';
   explain(m,session.endless);
+  LevelPicker.show(m,false,session.daily);
   size();
   screen.focus({ preventScroll: true });
   if (!init.viaHash) setHash(m,session);
@@ -9115,7 +9152,7 @@ function home(clean) {
   if (!session) return;
   suppressUntil = performance.now() + 420;
   host.silence();
-  session = null;
+  session = null;LevelPicker.hide();
   document.body.classList.remove('playing');
   hall.hidden = false;
   game.hidden = true;
@@ -9155,6 +9192,7 @@ function back() {
 }
 $('exit').onclick = back;
 function draw(t) {
+  LevelPicker.draw();
   if(currentRoom)tickRoom(t);
   if (!document.hidden && session) {
     let dt = prev == null ? 0 : (t - prev) / 1000;
@@ -9375,6 +9413,98 @@ $('copy').onclick = async () => {
     $('copied').textContent = '已选中文本，长按或按复制快捷键即可。';
   }
 };
+// Per-title preferences stay in the current browser. No training data,
+// difficulty parameter in a link, or added trial reporting fields.
+const LevelPicker=(()=>{
+ const names=['轻松','标准','挑战'];
+ const help={
+  toast:['慢速 · 前12层无风','保留少量宽度','快节奏 · 早点起风'],
+  pond:['大荷叶 · 慢蓄力','原速蓄力','小荷叶 · 快蓄力'],
+  reef:['多留换道时间','正常节奏','缩短反应时间'],
+  sky:['慢速摆荡','正常摆荡','快速摆荡'],
+  orb:['灯怪慢慢下落','正常推进','灯怪更密更快'],
+  grill:['火候更宽松','正常火候','火候更紧凑'],
+  rail:['自动指路 · 最高一星','手动提示','试车两次解锁提示'],
+  stars:['落得慢 · 间距大','正常星雨','更快更密'],
+  pairs:['记得久 · 多试错','正常记忆时间','快盖牌 · 少试错'],
+  rice:['餐盘多一格','正常饭盒','复杂路线起步'],
+  bloom:['多四颗种子','正常种子数','减少备用种子'],
+  floe:['多留送信步数','正常步数','少量备用步数'],
+  juice:['多留倒汁步数','正常步数','少量备用步数'],
+  light:['多留旋转次数','正常步数','少量备用步数']
+ };
+ const legacy={
+   toast:['慢速 · 保底宽度','保留少量宽度','原版切边'],
+   pond:['慢蓄力 · 大荷叶','正常蓄力','更快蓄力'],
+   stars:['慢速星雨','正常星雨','快速星雨'],
+   pairs:['多看一会','正常记忆时间','更快盖牌'],
+   rice:['闯关 4 次提示','闯关 2 次提示','自己规划路线'],
+   light:['不限提示','3 次提示','独立点灯'],
+   juice:['5 次提示','2 次提示','独立分色'],
+   reef:['多留换道时间','正常节奏','缩短反应时间'],
+   bloom:['多三滴水','正常水量','减少一滴水'],
+   floe:['更多步数','正常步数','更少余量']
+ };
+ const key=id=>'yeyou.4.save.skill.'+id,cache=new Map();
+ function skillFor(id){
+   if(cache.has(id))return cache.get(id);
+   let v=null;
+   try{v=host.read(key(id))}catch{}
+   let level=['0','1','2'].includes(v)?Number(v):id==='toast'?0:1;
+   if(v==null&&id==='orb'&&read(host,id).settings.orbHard===true)level=2;
+   cache.set(id,level);return level
+ }
+ const bar=document.createElement('div');bar.id='level-picker';bar.hidden=true;
+ bar.innerHTML='<div class="level-inner"><div class="level-caption"><b id="level-kind">难度</b><span id="level-note" aria-live="polite"></span></div><div class="level-switch" role="group" aria-label="选择难度">'+names.map((n,k)=>'<button type="button" id="level-'+k+'" data-level="'+k+'" aria-pressed="false">'+n+'</button>').join('')+'</div></div>';
+ const title=bar.querySelector('#level-kind'),note=bar.querySelector('#level-note'),options=Array.from(bar.querySelectorAll('button'));
+ let id='',isCart=false,last='',locked=false;
+ function show(m,standalone,day=false){
+   hide();if(!m||day||!help[m.id])return;
+   id=m.id;isCart=standalone;bar.hidden=false;
+   if(isCart)extra.insertBefore(bar,slot);
+   else{game.insertBefore(bar,game.firstChild);game.classList.add('with-level')}
+   draw()
+ }
+ function hide(){id='';last='';bar.hidden=true;game.classList.remove('with-level')}
+ function draw(){
+   if(!id)return;
+   const level=skillFor(id);
+   const flag=isCart?playingCart:session?.live&&!session?.finished;
+   const end=isCart?finishedCart:session?.finished;
+   const status=id+'|'+level+'|'+!!flag+'|'+!!end+'|'+(isCart?classic:!!session?.stream);
+   if(status===last)return;last=status;locked=!!flag;
+   const desc=!isCart&&id==='orb'&&!session?.stream?['起手 6 颗','起手 5 颗','4 颗 · 双护卫']:isCart&&classic?legacy[id]:help[id];
+   title.textContent=locked?'本局 · '+names[level]:end?'下一局难度':'难度';
+   note.textContent=locked?'结算后可调整':desc[level];
+   bar.dataset.level=String(level);bar.classList.toggle('playing-level',locked);
+   for(const [k,b] of options.entries()){
+     b.setAttribute('aria-pressed',String(k===level));b.disabled=locked;b.title=desc[k]
+   }
+ }
+ bar.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b||!id||Trial.modal())return;
+   draw();if(locked||b.disabled)return;
+   const value=Number(b.dataset.level);
+   if(![0,1,2].includes(value)||value===skillFor(id))return;
+   if(!isCart&&session?.modal&&!session.finished){note.textContent='返回游戏后再调整';last='';return}
+   cache.set(id,value);
+   try{host.write(key(id),String(value))}catch{}
+   if(isCart){
+     const m=currentRoom,wasClassic=classic,back=scroll;
+     if(!m)return;
+     closeRoom(false);openRoom(m,true,wasClassic);scroll=back
+   }else if(session){
+     const s=session;
+     s.retry(!s.finished,{daily:false,endless:s.endless,mode:s.mode});
+     prev=null;size();screen.focus({preventScroll:true})
+   }
+   draw()
+ });
+ host.skillFor=skillFor;
+ return {show,hide,draw,skillFor,clear:()=>{for(const id of Object.keys(help))delete mem[key(id)];cache.clear()}}
+})();
+
+
 // Runs in the hall module alongside the native six titles.
 const shelf=[{"id":"duel","title":"喵爪冰球","group":"action","series":"night"},{"id":"sky","title":"飞檐猫","group":"action","series":"night"},{"id":"orb","title":"弹珠夜巡","group":"action","series":"night"},{"id":"tank","title":"弹墙坦克","group":"action","series":"night"},{"id":"rice","title":"饭团请出列","group":"mind","series":"snack","tag":"餐盘解谜","hint":"顺着箭头送走同款饭团","color":"#ffce87","run":["特餐连关","三份消除，巧解四格盘"]},{"id":"reef","title":"鲀宝绕圈圈","group":"action","series":"tide","tag":"经典 · 反应","hint":"换轨吃珍珠，躲开海胆","color":"#83fada","run":["深海环游","换轨捡珍珠，长按潜水"]},{"id":"grill","title":"炭火小摊","group":"chill","series":"night"},{"id":"floe","title":"冰川邮差","group":"mind","series":"tide","tag":"经典 · 滑行","hint":"收齐信件，滑进红邮筒","color":"#a9d2ff","run":["极地送信","滑过薄冰，穿越紫门"]},{"id":"toast","title":"吐司叠高高","group":"chill","series":"snack","tag":"节奏堆叠","hint":"看准时机，叠一座早餐塔","color":"#ffbd85","run":["云端早餐","看风落下，连中加宽"]},{"id":"rail","title":"猫车换轨站","group":"mind","series":"night"},{"id":"pond","title":"荷塘小飞蛙","group":"action","series":"snack","tag":"蓄力跳跃","hint":"按住蓄力，跳到荷叶正中","color":"#a4ed98","run":["分岔荷塘","跳叶心连加 2、4、8 分"]},{"id":"bloom","title":"兔掌花房","group":"mind","series":"tide","tag":"经典 · 合成","hint":"用水滴种花，合成花束","color":"#ffbba3","run":["花房接单","连升收花，省水交单"]},{"id":"juice","title":"果汁调色铺","group":"mind","series":"snack","tag":"颜色分类","hint":"把同色果汁倒在一起","color":"#ffbb8a","run":["冰封调色","倒出纯色，解开冰封"]},{"id":"pairs","title":"甜点翻翻乐","group":"chill","series":"snack","tag":"记忆配对","hint":"翻出两张一样的甜点","color":"#ffafd2","run":["换位记忆","盯紧换位的双彩牌"]},{"id":"stars","title":"小猫捞星星","group":"chill","series":"snack","tag":"轻松收集","hint":"接住星星，小心带刺的云","color":"#dfbaff","run":["星际穿梭","追粉星，闪避陨石带"]},{"id":"light","title":"海湾点灯人","group":"mind","series":"snack","tag":"路线解谜","hint":"旋转小路，点亮整座海湾","color":"#9ce8ff","run":["灯塔联动","转动字母格，照亮海湾"]}];
 const other=shelf.filter(g=>g.series!=='night');
@@ -9482,7 +9612,7 @@ function endRoom(ended){
 function closeRoom(clean=true){
  if(!currentRoom)return;
  clearTimeout(roomTimer);endRoom(false);
- const backId=currentRoom.id;currentRoom=null;cart=null;
+ const backId=currentRoom.id;LevelPicker.hide();currentRoom=null;cart=null;
  slot.replaceChildren();extra.hidden=true;hall.hidden=false;
  document.body.classList.remove('playing');document.title='夜猫游艺场 · 16 款合集';
  if(clean)try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
@@ -9495,6 +9625,7 @@ function openRoom(g,fromHash=false,isClassic=!longPlay){
  host.silence();scroll=window.scrollY;focusCard=null;
  classic=isClassic;
  currentRoom=g;cartPaused=playingCart=finishedCart=false;
+ LevelPicker.show(g,true);
  document.body.classList.add('playing');hall.hidden=true;extra.hidden=false;
  document.title=g.title+' · 夜猫游艺场';$('cart-title').textContent=g.title;
  $('cart-rank').textContent=classic?'经典':'∞ 无尽';
@@ -9506,7 +9637,7 @@ function openRoom(g,fromHash=false,isClassic=!longPlay){
    $('load-state').textContent='暂时没能载入，检查网络后再试';$('cart-retry').hidden=false;
  },8500);
  cart=document.createElement('iframe');cart.title=g.title;cart.allow='autoplay';cart.referrerPolicy='no-referrer';
- cart.src=classic?'./play/'+(g.series==='tide'?'tide.html?v=5#'+g.id:g.id+'.html?v=5'):'./runs/'+g.id+'.html?v=5';
+ cart.src=classic?'./play/'+(g.series==='tide'?'tide.html?v=5b#'+g.id:g.id+'.html?v=5b'):'./runs/'+g.id+'.html?v=5b';
  slot.replaceChildren(cart);
  if(!fromHash)try{history.replaceState(null,'','#'+g.id+(classic?'/short':''))}catch(_){}
 }
@@ -9516,6 +9647,7 @@ window.nightInput=(w,action,value)=>{
  if(!cart||cart.contentWindow!==w||!currentRoom)return;
  switch(action){
    case 'loaded':clearTimeout(roomTimer);$('cart-load').hidden=true;break;
+   case 'skill':return LevelPicker.skillFor(currentRoom.id);
    case 'audio':return soundOn(host);
    case 'sfx':{
      if(!soundOn(host)||document.hidden||Trial.modal())return;
@@ -9539,6 +9671,7 @@ window.nightInput=(w,action,value)=>{
 };
 window.addEventListener('pagehide',e=>{if(e.persisted){writeCartTime(false);Trial.checkpoint()}else endRoom(false)});
 function clearLocalGameSaves(){
+ LevelPicker.clear();
  try{
   for(const key of Object.keys(localStorage))if(key.startsWith('yeyou.3.save.')||key.startsWith('yeyou.4.save.'))localStorage.removeItem(key);
  }catch(_){}

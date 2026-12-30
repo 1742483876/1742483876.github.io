@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>吐司叠高高 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#532f3366,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="吐司叠高高。吐司左右摇摆，点一下落在塔顶。偏出去的会切掉，落空三次就收工。连中正中另加 2、4、8 分，还能变宽。带标签的吐司接住就有道具，存着再用。有风时落下会偏，后面塔座也会动。黄油加宽，冰箱减速，夹子帮你对准。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>吐司叠高高 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#532f3366,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="吐司叠高高。吐司左右摇摆，点一下落在塔顶。偏出会变窄，轻松档保宽，三次落空收工。连中正中另加 2、4、8 分，还能变宽。带标签的吐司接住就有道具，存着再用。有风时落下会偏，后面塔座也会动。黄油加宽，冰箱减速，夹子帮你对准。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
 (()=>{
   'use strict';
   const send=(type,arg)=>{
@@ -6,7 +6,10 @@
     try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
   };
   let last='',started=false,ended=false,again=false;
+  const selected=send('skill');
   const wire=window.SnackTrial={
+    skill:selected===0?0:selected===2?2:1,
+    tune:(easy,normal,hard)=>selected===0?easy:selected===2?hard:normal,
     prepare(level,continued,numbered=true){
       if(started&&!ended)send('leave');
       again=started&&ended&&(!numbered||String(level)===last)&&!continued;
@@ -154,8 +157,9 @@ function createRun(def,io){
  function lives(x,y,count,max=3,size=10){
     for(let j=0;j<max;j++)heart(x+(j-(max-1)/2)*(2*size+6),y,size,j<count?'#ff6974':'#c8bec0',I,1.6)
  }
+ const skill=io.difficulty===0?0:io.difficulty===2?2:1;
  const s={
-  count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
+  skill,count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
   add(n){score+=Math.max(0,Math.round(n));if(score>book.best){book.best=score;save()}},
   progress(n){depth=n;if(depth>book.depth){book.depth=n;save()}},
   tell(m,t=1.35){message=m;toast=t},
@@ -273,7 +277,7 @@ function createRun(def,io){
  begin();
  return {input,update,draw,pause,key(k){if(mode==='end'&&(k==='Enter'||k===' ')&&delay<=0){begin();return}
  if(k==='Escape'){if(mode==='end'&&expanded){expanded=false;held=null;buttons=[];delay=.07}else if(!mode)pause();else if(mode==='pause')change('');else if(mode==='help'||mode==='prize')dismiss()}else if(!mode&&scene.key)scene.key(k)},
- state(){return {id,mode,expanded,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
+ state(){return {id,skill,mode,expanded,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
 }
 module.exports={createRun,emblem};
 
@@ -958,6 +962,7 @@ const skies=[
  ['极地面包车','#79cbee','#e5fffe','#92d8ea'],['云巅餐车','#c59ade','#ffcbe0','#ffd572']
 ];
 function create(s){
+ const soft=s.skill===0,hard=s.skill===2;
  const {d,clamp}=s,{r,e,line,tx,grad,I,o,at,end,glint,path,star,cloud}=d;
  let n=0,hp=3,total=0,perfects=0,peak=0,streak=0,offset=0,x=0,speed=0,phase='ride',stage=0,copy=0,
   time=0,wind=0,roller=0,pulse=0,sign=1,gift=-1,gold=false,limit=0,landing=0,hit=0,aimed=false,iced=0,
@@ -971,13 +976,13 @@ function create(s){
    stage=Math.floor(n/6);if(stage>0&&stage%6===0&&n>copy){const last=order[5];copy=n;order=s.shuffle([0,1,2,3,4,5],s.rand);if(order[0]===last)[order[0],order[1]]=[order[1],order[0]]}
    sign=sample(.5)?1:-1;phase='ride';phaseT=0;time=0;style=flavors[(n+1)%4];custom=s.rand()*6;
    const tier=Math.min(1,(n+1)/28);
-   speed=124+tier*162+s.rand()*29+Math.min(48,n*.9);
-   const swing=stage>=2&&(n%3!==0||n>24&&sample(.73));
+   speed=(124+tier*162+s.rand()*29+Math.min(48,n*.9))*(soft?.69:hard?1.04:.91);
+   const swing=stage>=(soft?4:2)&&(n%3!==0||n>24&&sample(.73));
    roller=swing?Math.min(13+tier*16,Math.max(0,Math.min(top().x,390-top().x)-top().w*.5-5)):0;
-   wind=(n>=5&&n%3===2||n>=15&&sample(.39))?(sample(.5)?-1:1)*Math.round(12+19*tier+s.rand()*9):0;
-   pulse=n>=8&&(n%4===0||n>=21&&sample(.56))?1:0;
+   wind=(n>=(soft?12:hard?5:8)&&n%3===2||n>=(soft?21:15)&&sample(.39))?(sample(.5)?-1:1)*Math.round((12+19*tier+s.rand()*9)*(soft?.60:hard?1:.89)):0;
+   pulse=n>=(soft?18:hard?8:12)&&(n%4===0||n>=21&&sample(.56))?1:0;
    x=sign===1?16+top().w/2:374-top().w/2;
-   limit=Math.max(6,14.5-Math.min(8.5,n*.36));
+   limit=soft?Math.max(12,24-n*.4):hard?Math.max(6,14.5-n*.36):Math.max(8,17.5-n*.35);
    gold=n%6===5;
    if(!bag.length)bag=s.shuffle([0,1,2],s.rand);
    gift=n%3===1||n>=10&&!gold&&sample(.12)?bag.pop():-1;
@@ -994,7 +999,7 @@ function create(s){
    const b=top(),delta=landing-place(b),miss=Math.abs(delta);
    phaseT=0;aimed=false;
    if(iced)iced--;
-   if(miss>b.w-11){
+   if(miss>b.w-(soft?4:hard?11:7)){
       ghost.push({x:landing,y:surface()-27,vx:Math.sign(delta)*117,vy:38,w:b.w,id:style,t:0});
       phase='miss';hp--;streak=0;message='落空了  ·  少一颗心';s.play('down');hold=.87;offset=0;
       s.pulse(place(b),surface(),6,['#ff9e77','#ef6063']);
@@ -1003,9 +1008,11 @@ function create(s){
    const center=miss<=limit;
    if(center){streak++;perfects++;peak=Math.max(peak,streak)}else streak=0;
    const extra=center?Math.min(8,2**Math.min(3,streak)):0;
-   const width=center?Math.min(157,b.w+(streak>=3?8:4)):Math.max(14,b.w-miss);
-   const px=clamp(center?b.x:b.x+delta/2,15+width/2,375-width/2);
-   if(!center)ghost.push({x:landing+Math.sign(delta)*(b.w-miss)/2,y:surface()-27,vx:Math.sign(delta)*103,vy:-40,w:miss,id:style,t:0});
+   // The forgiving tiers keep a minimum slice and only cut part of a near miss.
+   const floor=soft?Math.max(43,74-n*.72):hard?14:Math.max(25,41-n*.45);
+   const width=center?Math.min(157,b.w+(streak>=3?8:4)):Math.max(floor,b.w-miss*(soft?.52:hard?1:.84));
+   const px=clamp(center?b.x:b.x+delta*(soft?.29:hard?.5:.42),15+width/2,375-width/2);
+   if(b.w-width>.8)ghost.push({x:landing+Math.sign(delta)*width/2,y:surface()-27,vx:Math.sign(delta)*103,vy:-40,w:b.w-width,id:style,t:0});
    result=(1+(wind!==0?2:0)+(roller!==0?1:0)+pulse+extra)*(gold?2:1);
    let prize='';
    if(gift>=0){if(s.pick(tools[gift]))prize=' · '+labels[gift]+'入袋';else{result+=4;prize=' · 满袋奖 4 分'}}
@@ -1028,7 +1035,7 @@ function create(s){
     if(x>hi){x=hi*2-x;sign=-1}else if(x<lo){x=lo*2-x;sign=1}
    }else if(phase==='fall'&&phaseT>=.22)settle();
    else if((phase==='miss'||phase==='rise')&&phaseT>.32){
-      if(phase==='miss'){top().w=Math.min(151,top().w+20);top().x=clamp(top().x,18+top().w*.5,372-top().w*.5-0)}
+      if(phase==='miss'){top().w=Math.min(151,top().w+(soft?47:hard?20:30));top().x=clamp(top().x,18+top().w*.5,372-top().w*.5-0)}
       prepare()
    }else if(phase==='rise')offset*=Math.exp(-14*dt);
  }
@@ -1086,10 +1093,10 @@ function create(s){
      ['tongs','夹子',()=>{if(!can())return false;aimed=true},aimed,'对准一层']
    ])
  }
- return {draw,input,update,summary,key:k=>{if(k===' ')drop()},state:()=>({n,hp,phase,stage,style,wind,gold,roller,offset,sign,x,limit,pulse,perfects,peak,streak,iced,aimed,b:top(),gift,total,result})}
+ return {draw,input,update,summary,key:k=>{if(k===' ')drop()},state:()=>({n,hp,speed,phase,stage,style,wind,gold,roller,offset,sign,x,limit,pulse,perfects,peak,streak,iced,aimed,b:top(),gift,total,result})}
 }
 module.exports={id:'toast',title:'吐司叠高高',tools,ink:'#532f33',accent:'#ffd775',create,
- help:['吐司左右摇摆，点一下落在塔顶。','偏出去的会切掉，落空三次就收工。','连中正中另加 2、4、8 分，还能变宽。','带标签的吐司接住就有道具，存着再用。','有风时落下会偏，后面塔座也会动。','黄油加宽，冰箱减速，夹子帮你对准。'],
+ help:['吐司左右摇摆，点一下落在塔顶。','偏出会变窄，轻松档保宽，三次落空收工。','连中正中另加 2、4、8 分，还能变宽。','带标签的吐司接住就有道具，存着再用。','有风时落下会偏，后面塔座也会动。','黄油加宽，冰箱减速，夹子帮你对准。'],
  prizes:[['薄荷酥','叠到 5 层'],['莓果酱','连续正中 3 次'],['魔法糖','单局正中 2 次皇冠层'],['面包王','叠到 30 层']]};
 
 },
@@ -1130,7 +1137,7 @@ function fit(){
  ctx.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
 }
 fit();
-const game=require('./run').createRun(def,{trial,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
+const game=require('./run').createRun(def,{trial,difficulty:trial.skill,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
  save:saved?(k,v)=>localStorage.setItem(k,v):null});
 let pointer=null,last=0;
 const scaled=e=>{

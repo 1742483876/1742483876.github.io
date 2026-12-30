@@ -6,7 +6,10 @@
     try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
   };
   let last='',started=false,ended=false,again=false;
+  const selected=send('skill');
   const wire=window.SnackTrial={
+    skill:selected===0?0:selected===2?2:1,
+    tune:(easy,normal,hard)=>selected===0?easy:selected===2?hard:normal,
     prepare(level,continued,numbered=true){
       if(started&&!ended)send('leave');
       again=started&&ended&&(!numbered||String(level)===last)&&!continued;
@@ -154,8 +157,9 @@ function createRun(def,io){
  function lives(x,y,count,max=3,size=10){
     for(let j=0;j<max;j++)heart(x+(j-(max-1)/2)*(2*size+6),y,size,j<count?'#ff6974':'#c8bec0',I,1.6)
  }
+ const skill=io.difficulty===0?0:io.difficulty===2?2:1;
  const s={
-  count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
+  skill,count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
   add(n){score+=Math.max(0,Math.round(n));if(score>book.best){book.best=score;save()}},
   progress(n){depth=n;if(depth>book.depth){book.depth=n;save()}},
   tell(m,t=1.35){message=m;toast=t},
@@ -273,7 +277,7 @@ function createRun(def,io){
  begin();
  return {input,update,draw,pause,key(k){if(mode==='end'&&(k==='Enter'||k===' ')&&delay<=0){begin();return}
  if(k==='Escape'){if(mode==='end'&&expanded){expanded=false;held=null;buttons=[];delay=.07}else if(!mode)pause();else if(mode==='pause')change('');else if(mode==='help'||mode==='prize')dismiss()}else if(!mode&&scene.key)scene.key(k)},
- state(){return {id,mode,expanded,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
+ state(){return {id,skill,mode,expanded,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
 }
 module.exports={createRun,emblem};
 
@@ -991,7 +995,7 @@ function board(s,h){
  const p=puzzle(h.level,h.seed,h.rand,s.shuffle),{n,src,a,links,keys,locks,goal,par}=p;
  const {r,e,tx,o,at,end,line,glint,star,I,grad}=s.d;
  const w=340/n,spot=i=>[195+(i%n-(n-1)/2)*w,403+(Math.floor(i/n)-(n-1)/2)*w];
- let lit=connect(a,src,n),moves=0,spare=Math.max(4,Math.ceil(par*(h.level<5?.76:h.level<10?.48:.31))),
+ let lit=connect(a,src,n),moves=0,spare=s.skill===0?Math.max(8,par):s.skill===2?Math.max(2,Math.ceil(par*.16)):Math.max(4,Math.ceil(par*(h.level<5?.76:h.level<10?.48:.31))),
   remaining=par+spare,flash=-1,last=-1,angle=0,prior=null,marker=-1,timer=0;
  function step(i){
    if(i<0||i>=n*n||!h.alive)return;
@@ -1291,7 +1295,7 @@ function fit(){
  ctx.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
 }
 fit();
-const game=require('./run').createRun(def,{trial,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
+const game=require('./run').createRun(def,{trial,difficulty:trial.skill,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
  save:saved?(k,v)=>localStorage.setItem(k,v):null});
 let pointer=null,last=0;
 const scaled=e=>{

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>饭团请出列 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#52312666,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="饭团请出列。点一个餐点，沿箭头出列，不能穿人。相同三份消除。特餐多得 6 分。绿色牌子转向，凑一组解一层锁。后面只剩四格，记得留住加盘道具。过关送道具，不用道具和撤回可得巧解。盘满或无路扣心，用完三心才结算。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>饭团请出列 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#52312666,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="饭团请出列。点一个餐点，沿箭头出列，不能穿人。相同三份消除。特餐多得 6 分。绿色牌子转向，凑一组解一层锁。后面餐盘会变小，留好加盘道具。过关送道具，不用道具和撤回可得巧解。盘满或无路扣心，用完三心才结算。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
 (()=>{
   'use strict';
   const send=(type,arg)=>{
@@ -6,7 +6,10 @@
     try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
   };
   let last='',started=false,ended=false,again=false;
+  const selected=send('skill');
   const wire=window.SnackTrial={
+    skill:selected===0?0:selected===2?2:1,
+    tune:(easy,normal,hard)=>selected===0?easy:selected===2?hard:normal,
     prepare(level,continued,numbered=true){
       if(started&&!ended)send('leave');
       again=started&&ended&&(!numbered||String(level)===last)&&!continued;
@@ -154,8 +157,9 @@ function createRun(def,io){
  function lives(x,y,count,max=3,size=10){
     for(let j=0;j<max;j++)heart(x+(j-(max-1)/2)*(2*size+6),y,size,j<count?'#ff6974':'#c8bec0',I,1.6)
  }
+ const skill=io.difficulty===0?0:io.difficulty===2?2:1;
  const s={
-  count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
+  skill,count,pick,spend,pack,d,ink:paint(c),c,clamp,rng,shuffle,play,award,pulse,btn,target,stats,lives,ribbon,start,finish,book,
   add(n){score+=Math.max(0,Math.round(n));if(score>book.best){book.best=score;save()}},
   progress(n){depth=n;if(depth>book.depth){book.depth=n;save()}},
   tell(m,t=1.35){message=m;toast=t},
@@ -273,7 +277,7 @@ function createRun(def,io){
  begin();
  return {input,update,draw,pause,key(k){if(mode==='end'&&(k==='Enter'||k===' ')&&delay<=0){begin();return}
  if(k==='Escape'){if(mode==='end'&&expanded){expanded=false;held=null;buttons=[];delay=.07}else if(!mode)pause();else if(mode==='pause')change('');else if(mode==='help'||mode==='prize')dismiss()}else if(!mode&&scene.key)scene.key(k)},
- state(){return {id,mode,expanded,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
+ state(){return {id,skill,mode,expanded,score,depth,active:alive,age,seed:stamp,book:{...book,bag:{...storage}},gained:gained.slice(),game:scene.state(),controls:buttons.map(({x,y,label})=>({x,y,label}))}}}
 }
 module.exports={createRun,emblem};
 
@@ -989,7 +993,8 @@ function puzzle(n,rand,shuffle){
  return {id,l,k,favorite:types[Math.floor(rand()*types.length)],tile}
 }
 function board(s,h){
- const {l,id,k,favorite,tile}=puzzle(h.level,h.rand,s.shuffle);
+ const {l,id,k,favorite,tile}=puzzle(s.skill===0?Math.ceil(h.level*.7):s.skill===2?h.level+3:h.level,h.rand,s.shuffle);
+ if(s.skill===0)l.capacity=Math.min(6,l.capacity+1);
  const kitchen=tools(s.c),{r,o,tx,I,at,end,line,glint,e,star,grad,path}=s.d;
  const dim=Math.min(346/l.w,338/l.h,91),coord=(x,y)=>[195+(x-(l.w-1)/2)*dim,370+(y-(l.h-1)/2)*dim];
  const pos=i=>coord(i%l.w,i/l.w|0);
@@ -1098,7 +1103,7 @@ function board(s,h){
 }
 module.exports=relay({id:'rice',title:'饭团请出列',ink:'#523126',accent:'#ffd377',sky:['#ffa476','#ffe1ae','#fac997'],board,
  titles:['海苔君','樱花卷','紫米团','金饭勺'],items:[['route','路标','亮出可靠的下一步'],['rewind','倒带','回退最多三步'],['tray','加盘','本关多一格']],
- help:['点一个餐点，沿箭头出列，不能穿人。','相同三份消除。特餐多得 6 分。','绿色牌子转向，凑一组解一层锁。','后面只剩四格，记得留住加盘道具。','过关送道具，不用道具和撤回可得巧解。','盘满或无路扣心，用完三心才结算。']});
+ help:['点一个餐点，沿箭头出列，不能穿人。','相同三份消除。特餐多得 6 分。','绿色牌子转向，凑一组解一层锁。','后面餐盘会变小，留好加盘道具。','过关送道具，不用道具和撤回可得巧解。','盘满或无路扣心，用完三心才结算。']});
 module.exports.puzzle=puzzle;module.exports.remix=remix;
 
 },
@@ -2651,7 +2656,7 @@ function fit(){
  ctx.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
 }
 fit();
-const game=require('./run').createRun(def,{trial,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
+const game=require('./run').createRun(def,{trial,difficulty:trial.skill,ctx,sound:synth,load:k=>saved?localStorage.getItem(k):null,
  save:saved?(k,v)=>localStorage.setItem(k,v):null});
 let pointer=null,last=0;
 const scaled=e=>{

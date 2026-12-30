@@ -265,7 +265,10 @@ p{margin:8px 0 22px;font-size:clamp(13px,1.2vw,16px);color:#405874;line-height:1
     try{if(parent.location.origin===location.origin && typeof parent.nightInput==='function')return parent.nightInput(window,type,arg)}catch(_){}
   };
   let last='',started=false,ended=false,again=false;
+  const selected=send('skill');
   const wire=window.SnackTrial={
+    skill:selected===0?0:selected===2?2:1,
+    tune:(easy,normal,hard)=>selected===0?easy:selected===2?hard:normal,
     prepare(level,continued,numbered=true){
       if(started&&!ended)send('leave');
       again=started&&ended&&(!numbered||String(level)===last)&&!continued;
@@ -905,7 +908,7 @@ module.exports = {
     }
     function seconds(i) {
       const speedUp = waveLevel && i>=Math.floor(n/2) && i<n
-      return base * (1 - (lap-1)*.055) * (speedUp ? .86 : 1)
+      return base * window.SnackTrial.tune(1.26,1,.84) * (1 - (lap-1)*.055) * (speedUp ? .86 : 1)
     }
     function approaching() {
       if (phase==='won'||phase==='lost') return null
@@ -1396,6 +1399,8 @@ function plan(board,i,seed) {
 function create(api, level) {
   const [layout,supply,order,par] = days[level - 1]
   const seeds = supply.split('').map(Number)
+  if (window.SnackTrial.skill===0) seeds.push(1,2,1)
+  if (window.SnackTrial.skill===2) seeds.length=Math.max(par,seeds.length-1)
   const targets = order.split('').map(Number)
   const slots = [...new Set(targets)]
   let board = Array.from(layout.replace(/ /g,''), c => c === '#' ? -1 : c === '.' ? 0 : Number(c))
@@ -1976,7 +1981,7 @@ function create(api,level) {
   const n = b.side, unit = 348/n
   const xy = p => [21 + (p%n + .5)*unit, 192 + (Math.floor(p/n)+.5)*unit]
   const min = b.solve(b.start,Infinity).length
-  const limit = min + (level <= 3 ? 3 : level <= 15 ? 2 : 1)
+  const limit = min + (level <= 3 ? 3 : level <= 15 ? 2 : 1) + window.SnackTrial.tune(3,0,-1)
   const history = [], effects = []
   let state = b.start, ended = false, touch = null, motion = null, pending = null
   let hint = null, lead = 1, bump = 0, message = '', timer = 0, idle = 0
