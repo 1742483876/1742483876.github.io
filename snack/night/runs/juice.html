@@ -633,7 +633,7 @@ module.exports=inkFor
 function resultCard(c, bind, opt) {
   const dark=!!opt.dark, y=opt.y==null?(dark?214:251):opt.y, id=opt.id;
   const themes={
-    sky:['#ffb37c','#563247','#ae4c32'],orb:['#70f1dd','#164352','#147456'],
+    tank:['#82e9bd','#c6f3e3','#136055'],sky:['#ffb37c','#563247','#ae4c32'],orb:['#70f1dd','#164352','#147456'],
     duel:['#80ede8','#234564','#216479'],grill:['#ffd16a','#54412f','#b34d21'],
     rail:['#98ccff','#2c4167','#336cab'],pond:['#a4e793','#e2f6cb','#196447'],
     reef:['#68e3d7','#bef2f0','#116871'],toast:['#ffc86b','#ffdfad','#84402c'],
@@ -780,6 +780,15 @@ function resultCard(c, bind, opt) {
         poly([-16,-13,16,-13,12,19,-12,19],W,P,2.4);poly([-13,-4,13,-4,10,16,-10,16],'#ff9770');
         rr(-19,-15,38,6,3,A,P,2.2);dot(-14,-11,9,Y,P,2);ln([-19,-11,-9,-11],W,1.8);ln([-14,-16,-14,-6],W,1.8);
         smile(0,6,.75);break;
+      case 'tank':
+        for(const sign of [-1,1]){
+          rr(sign*15-6,-16,12,34,5,'#586688',P,2.3);
+          for(let j=0;j<4;j++)ln([sign*15-3,-12+j*8,sign*15+3,-12+j*8],'#97a4c3',2.5)
+        }
+        rr(-13,-14,26,30,6,'#3f9d9c',P,2.2);
+        rr(-4,-24,8,17,3,A,P,2.5);dot(0,1,12,A,P,2.6);
+        poly([-12,1,-11,-12,-3,-7,3,-7,11,-12,12,1],W,P,2);
+        dot(0,2,11,W,P,2);smile(0,3,.72);break;
       case 'pairs':
         poly([-17,0,17,0,13,18,-13,18],'#ffaaa5',P,2.4);
         for(const s of [-1,0,1])ln([s*8,6,s*7,14],W,2);
