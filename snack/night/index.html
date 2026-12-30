@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#14152e">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; connect-src https://snack-playtest-cat7.violetlily4096.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>夜猫游艺场 · 奇遇版</title>
-<meta name="description" content="五款原创小游戏，弹珠、烤串、换轨、飞索和双人冰球。免下载，打开就能玩。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; frame-src 'self'; connect-src https://snack-playtest-cat7.violetlily4096.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>夜猫游艺场 · 15 款合集</title>
+<meta name="description" content="15 款小游戏，5 种无尽玩法。免下载，打开就能玩。">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="夜猫游艺场 · 奇遇版">
-<meta property="og:description" content="12 珠连发、锦鲤夜游、双子冰球。还有烤串和换轨，一起试一局。">
+<meta property="og:title" content="夜猫游艺场 · 15 款合集">
+<meta property="og:description" content="冰球换场，飞檐猫飞过云鲸海，弹珠一路打到下一街。15 款游戏随手玩。">
 <meta property="og:url" content="https://1742483876.github.io/snack/night/">
 <meta property="og:image" content="https://1742483876.github.io/snack/night/cover.jpg">
 <link rel="icon" href="./icon.png">
@@ -832,6 +832,9 @@ summary {
     display: none;
   }
 }
+#head{gap:8px;flex-wrap:wrap}#modes button{min-height:34px}
+@media(max-width:540px){#head{margin:12px 0 14px;display:flex}#head h1{font-size:20px}#modes button{font-size:12px;padding:0 10px}}
+@media(max-width:385px){#head h1{font-size:17px}#modes button{padding:0 7px}}
 #cards{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto}
 #cards .game .image{flex:none;aspect-ratio:2.03}
 #cards .game .subtitle{font-size:14px;line-height:1.5;white-space:normal}
@@ -885,6 +888,144 @@ body:has(#trial-box[open]){overflow:hidden}
 }
 @media(max-height:470px) and (min-width:540px){#trial-box{max-width:min(610px,95vw);padding:16px 22px}#trial-title{font-size:1.25rem;margin:8px 0}
 #trial-box details{margin:4px 0}#trial-box p{font-size:.93rem;margin:4px 0}.trial-actions{margin-top:6px}}
+/* The same poster wall is used for all 15 hash routes. */
+#hall{max-width:1160px;padding-top:clamp(16px,3.4vh,32px);padding-bottom:max(34px,env(safe-area-inset-bottom))}
+#hall nav{padding-bottom:18px}
+#hall #head{display:flex;align-items:center;margin:24px 0 18px;gap:8px}
+#hall #head h1{font-size:clamp(28px,3vw,38px);margin:0;letter-spacing:-.02em}
+#head p{font-size:14px;letter-spacing:.02em;color:#c4c2de;margin:6px 0 0}
+#head b{color:var(--green);margin:0 3px}
+#hall #shuffle{background:#80efd4;color:#111932;border:1px solid #9dffec;border-radius:15px;justify-content:center;gap:8px;min-height:44px;box-shadow:0 3px #39a997;font-weight:850;font-size:15px;padding:0 18px;flex:0 0 auto}
+#hall #shuffle svg{width:21px;height:21px;fill:currentColor}
+#hall #shuffle:active{transform:translateY(2px);box-shadow:none}
+#filters{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;margin:0 0 21px}
+#filters button{height:38px;border-radius:20px;background-color:#202140;color:#cfceec;box-shadow:inset 0 0 0 1px #ffffff14;font-size:14px;font-weight:700;padding:0 21px;white-space:nowrap;transition:background .18s}
+#filters em{font:700 13px/1.2 system-ui;opacity:.85;margin-left:3px}
+#filters button[aria-pressed=true]{background-color:#f9edcb;color:#262445}
+#mode-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:-4px 0 16px;color:#cbc9ed;font-size:13px}
+#mode-bar #daynote{margin:0}
+#hall #cards{display:grid;grid-template-rows:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+#cards button.game{display:flex;flex-direction:column;grid-column:auto;grid-row:auto;align-items:stretch;border-radius:21px;padding:0;min-width:0;box-shadow:0 4px 0 #0b0d20,0 9px 20px #0707233d;background:linear-gradient(154deg,#343453,#232440)}
+#cards button .image{width:100%;aspect-ratio:1.91;flex:none;position:relative;background:#272942}
+#cards .image img,#cards .image canvas{display:block;position:absolute;inset:0;object-fit:cover;width:100%;height:100%;pointer-events:none;transition:transform .3s;object-position:50% 50%}
+#cards .image:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 -16px 24px -16px #17163238}
+#cards .game .chip{top:11px;left:11px;font-size:13px;line-height:1.2;padding:6px 9px;background:#10142ddc;color:#fffaea;border-radius:9px;box-shadow:0 1px 2px #0a102110}
+#cards .game .launch{display:grid;place-items:center;background:#13142cc7;border:1px solid #ffffff6b;border-radius:20px;width:31px;height:31px;position:absolute;right:11px;bottom:11px;color:#fff;z-index:2}
+#cards .game .launch svg{width:18px;height:18px}
+#cards button.game .desc{min-height:0;display:grid;align-items:center;gap:3px 10px;grid-template-columns:38px minmax(0,1fr);width:100%;padding:14px 17px 17px}
+#cards .place{grid-row:1 / 3;display:flex;align-items:center;justify-content:center;font:820 italic 21px/1 system-ui;color:#b8b9d7;letter-spacing:-.05em;padding-right:8px;border-right:1px solid #ffffff22;height:80%}
+#cards [data-rank="1"] .place{color:#ffd679}
+#cards [data-rank="2"] .place{color:#c4e3ff}
+#cards [data-rank="3"] .place{color:#ffb18f}
+#cards [data-rank="1"]{border-color:#f3d89185}
+#cards [data-rank="2"]{border-color:#b9ddff73}
+#cards [data-rank="3"]{border-color:#ffc4a268}
+#cards .desc strong{font-size:21px;line-height:1.4}
+#cards .game .subtitle{font-size:14px;line-height:1.44;white-space:normal;display:block;margin:0;color:#cfcee5;grid-column:2}
+#hall footer{margin:26px 0 8px}
+@media(hover:hover){
+ #cards button.game:hover{transform:translateY(-3px);border-color:var(--tone)}
+ #cards button.game:hover img,#cards button.game:hover canvas{transform:scale(1.035)}
+ #cards button.game:hover .launch{color:#15172d;background:var(--tone)}
+ #hall #shuffle:hover{background:#aeffe5}
+ #filters button[aria-pressed=false]:hover{background:#333456}
+}
+@media(max-width:960px){
+ #cards .game .subtitle{font-size:13px}
+ #cards button.game .desc{padding:11px 12px 14px;grid-template-columns:32px minmax(0,1fr)}
+ #cards .desc strong{font-size:18px}
+ #hall #cards{gap:18px 14px}
+}
+@media(max-width:790px){
+ #hall{padding-left:clamp(11px,3.8vw,26px);padding-right:clamp(11px,3.8vw,26px)}
+ #hall #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hall #head h1{font-size:26px}#head p{font-size:13px}
+ #cards button .image{aspect-ratio:1.7}
+ #cards button.game .desc{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:5px 7px;padding:10px 12px 13px}
+ #cards .place{grid-row:1;align-self:center;font-size:16px;padding-right:7px;height:15px}
+ #cards button.game .subtitle{grid-column:1/-1;font-size:13px;line-height:1.45}
+ #cards .game .chip{top:8px;left:8px;font-size:12px;padding:5px 7px}
+ #cards .game .launch{width:26px;height:26px;right:8px;bottom:8px}
+ #cards .game .launch svg{width:16px;height:16px}
+ #filters{gap:7px}#filters button{height:37px;padding:0 15px}
+}
+@media(max-width:540px){
+ #hall{padding-top:max(14px,env(safe-area-inset-top))}
+ #hall nav{padding-bottom:13px}
+ #hall #head{margin:17px 0 15px}
+ #hall #head h1{font-size:24px}
+ #head p{font-size:12px;letter-spacing:0}
+ #hall #shuffle{padding:0 12px;min-height:39px;gap:5px;font-size:13px;border-radius:12px}
+ #hall #shuffle svg{width:18px;height:18px}
+ #hall #cards{gap:15px 11px}
+ #cards button.game{border-radius:16px}
+ #cards button .image{aspect-ratio:1.57}
+ #cards button.game .desc{padding:9px 10px 11px;gap:4px 6px}
+ #cards .desc strong{font-size:clamp(15px,4.2vw,18px)}
+ #cards .game .chip{font-size:11px;left:6px;top:6px;padding:4px 6px;border-radius:7px}
+ #cards .game .launch{width:22px;height:22px;right:6px;bottom:6px}
+ #cards .game .launch svg{width:14px;height:14px}
+ #cards button.game .subtitle{font-size:12px;letter-spacing:0}
+ #filters{gap:6px;margin-bottom:15px;display:grid;grid-template-columns:1.38fr 1.26fr 1fr 1fr 1fr}
+ #filters button{height:35px;padding:0 4px;font-size:13px}
+ #filters em{margin-left:0;font-size:12px}
+ #mode-bar{gap:9px}
+ #mode-tip{font-size:12px}
+ #mode-bar #modes button{padding:0 11px}
+ #hall .brand small{letter-spacing:.13em}
+}
+@media(max-width:364px){
+ #hall{padding-left:10px;padding-right:10px}
+ #hall #head h1{font-size:21px}
+ #hall .brand{font-size:16px;gap:5px}
+ #cards button.game .desc{padding:9px 7px 10px;gap:3px 4px}
+ #cards .place{font-size:13.5px;padding-right:5px}
+ #head p{font-size:11px}
+ #cards .desc strong{font-size:14.5px}
+ #cards button.game .subtitle{font-size:11.6px}
+ #filters button{font-size:12.5px}
+ #mode-tip{display:none}
+}
+#cartridge{position:fixed;inset:0;display:flex;flex-direction:column;z-index:4;background:#12152c;touch-action:manipulation;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#cart-view{min-width:0;flex:1;min-height:0;position:relative}
+#cart-view iframe{width:100%;height:100%;display:block;border:0;position:absolute;inset:0}
+.cart-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;color:#fff5de;height:50px;padding:0 clamp(10px,3vw,25px)}
+.cart-head button{color:#baffed;font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px;min-height:37px;min-width:60px;justify-content:center}
+.cart-head svg{width:18px;height:18px;transform:rotate(180deg)}
+#cart-rank{color:#ced0ea;font-size:12px}
+#cart-vote{display:flex;align-items:center;gap:6px}
+#cart-vote button,#cart-retry{color:#eeeaff;background:#303453;border-radius:11px;padding:0 12px;font-size:13px}
+#cart-vote button[aria-pressed=true]{background:#7cf5d8;color:#131631}
+#cart-load{position:absolute;inset:50px 0 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background-color:#141630}
+.cart-symbol svg{width:64px;height:54px}
+#cart-retry{height:45px;font-size:16px}
+@media(max-width:512px){.rating #cart-title{display:none}#cart-vote{gap:4px}#cart-vote button{padding:0 9px;min-width:49px}}
+@media(max-height:470px){.cart-head{height:39px}}
+
+
+.choices,#share-top{display:flex;align-items:center;gap:13px}
+#share-top{justify-content:center;gap:6px;min-height:44px;padding:0 14px;font-size:14px;color:#e4e5fd;border:1px solid #ffffff33;border-radius:14px;background:#ffffff08;font-weight:700}
+#share-top svg{width:19px;height:19px}
+#share-last{display:none}
+#share-room{max-width:min(366px,94vw);text-align:center;padding:20px;color:var(--cream);border-radius:22px}
+#share-room h2{font-size:19px}
+#share-room img{width:min(222px,65vw,42dvh);height:auto;display:block;margin:13px auto 10px;border-radius:15px;user-select:auto;-webkit-touch-callout:default;image-rendering:pixelated}
+#share-message{padding:3px 0;margin:6px auto;color:#d9d9ed;line-height:1.5;font-size:14px}
+#share-url{display:block;color:#c6d2f7;background:#11152a;border:1px solid #43496a;width:100%;padding:10px 8px;font-size:13px;border-radius:10px;text-align:center;user-select:text}
+#copy-room{width:100%;background:#7aeed6;color:#16192f;font-size:16px;font-weight:800;min-height:44px;border-radius:14px;margin-top:10px}
+body:has(#share-room[open]){overflow:hidden}
+@media(max-width:790px){
+ #share-last{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed #8de6d677;border-radius:16px;background:#17253c;color:#8ef8dd}
+ #share-last img{border-radius:8px;image-rendering:pixelated}
+ #share-last small{font-size:12px;color:#cad0ec}
+}
+@media(max-width:600px){
+ #share-top{font-size:0;width:38px;min-height:39px;padding:0;background:#292948;border-radius:12px;gap:0}
+ .choices{gap:8px}
+ #share-last img{width:75px;height:75px}
+}
+@media(max-width:359px){#share-top{display:none}}
+
 </style>
 </head>
 <body>
@@ -898,18 +1039,51 @@ body:has(#trial-box[open]){overflow:hidden}
 <symbol id="brand" viewBox="0 0 68 56"><g stroke="#171631" stroke-width="2.8" stroke-linejoin="round"><path d="M5 34 7 6Q7 2 12 3L24 12Q34 9 43 12L56 3Q61 1 61 7L63 32Q66 52 34 53T5 34" fill="#ffe9b4" stroke="#ffe9b4" stroke-width="3.5"/><path d="M10 9 18 15 10 18m47-9-8 6 8 3" fill="#fc8a7f" stroke="none"/><path d="m24 13 7 8 4-7 6 5 4-7" fill="#ef9d46" stroke="none"/><path d="M6 28h57" fill="none"/><path d="M8 26q11-4 24 0-1 15-12 14T8 26m28 0q11-4 24 0-1 15-12 14T36 26" fill="#232646"/><path d="m15 32 6-4m22 4 6-4" stroke="#81e8d7"/><path d="M29 41q3 5 5 1 3 4 6-1" fill="none" stroke-width="2.1" stroke-linecap="round"/></g></symbol>
 </defs></svg>
 <div id="hall">
-<nav><div class="brand"><svg><use href="#brand"/></svg><span>夜猫游艺场<small>奇遇版 · VOL. 02</small></span></div>
+<nav><div class="brand"><svg><use href="#brand"/></svg><span>夜猫游艺场<small>15 款合集 · VOL. 03</small></span></div>
 <div class="actions"><button class="glass" id="sound" aria-label="切换音效"><svg><use href="#volume"/></svg></button>
 <button class="glass" id="stats"><svg><use href="#bars"/></svg>本机战报</button></div></nav>
 <main>
-<div id="head"><h1>今晚玩哪一局<span>？</span></h1>
-<div id="modes" role="group" aria-label="游戏模式"><button id="free" aria-pressed="true">自由玩</button><button id="today" aria-pressed="false">今日同局</button></div>
+<div id="head">
+  <div><h1>今晚玩哪一局<span>？</span></h1>
+  <p>按推荐顺序排列 <b>·</b> 点卡片直接玩</p></div>
+  <div class="choices"><button id="share-top" aria-label="分享合集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M4 13v5q0 3 3 3h10q3 0 3-3v-5"/></svg>分享合集</button><button id="shuffle"><svg><use href="#dice"/></svg>随机挑一款</button></div>
 </div>
-<p id="daynote" hidden>每天同一套开局，和朋友比一比。冰球固定为高手对战。</p>
-<div id="cards"><button id="shuffle" class="game" aria-label="帮我挑一局"><span class="image"><img src="./dice.jpg" alt=""><span class="chip">随机一款</span></span><span class="desc"><strong>帮我挑一局</strong><span class="subtitle">先玩试得少的那款</span></span></button></div>
+<div id="filters" role="group" aria-label="筛选游戏">
+  <button data-filter="all" aria-pressed="true">全部 <em>15</em></button>
+  <button data-filter="night" aria-pressed="false">无尽 <em>5</em></button>
+  <button data-filter="action" aria-pressed="false">动作</button>
+  <button data-filter="mind" aria-pressed="false">益智</button>
+  <button data-filter="chill" aria-pressed="false">休闲</button>
+</div>
+<div id="mode-bar" hidden>
+  <div id="modes" role="group" aria-label="切换五款游戏的玩法"><button id="infinite" aria-pressed="true">无尽</button><button id="free" aria-pressed="false">短局</button><button id="today" aria-pressed="false">今日同局</button></div>
+  <span id="mode-tip">五款都可切换玩法</span>
+  <p id="daynote" hidden></p>
+</div>
+
+<div id="cards"></div>
 <footer><button class="stamps" id="stamps" aria-label="打开集章册"></button><button id="trial-settings">试玩统计</button></footer>
 <p id="saveMsg" hidden>浏览器未允许长期存储，本次会话仍可玩。</p>
 </main>
+</div>
+<dialog id="share-room" aria-labelledby="share-caption">
+<div class="heading"><h2 id="share-caption">一起玩这 15 款</h2><button id="dismiss-share" class="glass" aria-label="关闭分享卡">×</button></div>
+<img src="./night-qr.png" alt="夜猫游艺场合集二维码" width="240" height="240">
+<p id="share-message" role="status">扫码或长按保存二维码，分享给朋友</p>
+<input id="share-url" readonly aria-label="合集链接" value="https://1742483876.github.io/snack/night/">
+<button id="copy-room">复制合集链接</button>
+</dialog>
+<div id="cartridge" hidden>
+  <div class="cart-head">
+    <button id="return-all"><svg><use href="#arrow"/></svg>大厅</button>
+    <strong id="cart-title"></strong>
+    <div id="cart-vote" hidden role="group" aria-label="这局玩下来，感觉怎么样">
+      <button value="1" aria-pressed="false">先放放</button><button value="2" aria-pressed="false">还行</button><button value="3" aria-pressed="false">还想玩</button>
+    </div>
+    <span id="cart-rank"></span>
+  </div>
+  <div id="cart-view"></div>
+  <div id="cart-load" role="status"><div class="cart-symbol"><svg><use href="#brand"/></svg></div><span id="load-state">正在装入游戏…</span><button id="cart-retry" hidden>重新加载</button></div>
 </div>
 <div id="play" hidden>
 <aside id="instructions"><div class="brand"><svg><use href="#brand"/></svg>夜猫游艺场</div><div id="guide"></div><button id="exit" class="glass">‹　回到游艺场</button></aside>
@@ -917,23 +1091,23 @@ body:has(#trial-box[open]){overflow:hidden}
 </div>
 <dialog id="pass"><div class="heading"><h2>夜猫集章册</h2><button class="glass" id="passClose" aria-label="关闭集章册">×</button></div>
 <p class="explain" id="passHow">每款游戏都有铜、银、金三档目标。五款各拿到一枚印章，解锁金爪招牌。</p>
-<div id="quests"></div><p class="explain">结算时自动记录。点一行即可出发，换轨站的星级只在自由玩中累计。</p></dialog>
+<div id="quests"></div><p class="explain">结算时自动记录。点一行即可出发，换轨站的关卡星级在短局中累计。</p></dialog>
 <dialog id="board"><div class="heading"><h2>本机战报</h2><button class="glass" id="close" aria-label="关闭">×</button></div>
-<p class="explain">这里显示奇遇版的本机记录。大厅底部可管理自愿统计。</p>
+<p class="explain">这里显示合集 15 款的本机记录。大厅底部可以管理自愿统计。</p>
 <div id="summary"></div><div id="scores"></div>
 <details><summary>怎样计算？</summary><p>首次操作记为一局。每局结算或返回大厅时记录有效时长，暂停和说明页不计时。换轨按「再试本关」才计重玩，正常进到下一关单独计一局。其他游戏结算后直接重开算一次重玩。只保留每款的最近一次评价。</p></details>
 <div class="bottom"><button id="copy">复制这份战报</button><button id="wipe">清空本机记录</button></div>
 <div id="reset" hidden><span>仅清除本机成绩、印章、评价和进度。线上数据请在大厅的「试玩统计」中清除。</span><button id="no">保留</button><button id="yes">确认清空</button></div>
 <p id="copied" aria-live="polite"></p><textarea aria-label="战报文本" id="backup" hidden readonly></textarea></dialog>
 <dialog id="trial-box" aria-labelledby="trial-title" aria-describedby="trial-description">
-<div class="trial-top"><span class="trial-emblem"><svg aria-hidden="true"><use href="#paw"/></svg></span>夜猫游艺场 · 奇遇版</div>
+<div class="trial-top"><span class="trial-emblem"><svg aria-hidden="true"><use href="#paw"/></svg></span>夜猫游艺场 · 15 款合集</div>
 <h2 id="trial-title" tabindex="-1" autofocus>愿意分享试玩数据吗？</h2>
-<p id="trial-description">帮我选出最值得继续做的游戏。参加后，会自动汇总你玩了哪款、玩了几局、玩了多久、是否结算和重玩，以及你主动给出的评价。</p>
-<p class="trial-highlight">不用登录，选「不参加」也能玩全部五款。</p>
+<p id="trial-description">帮我挑出最值得继续做的游戏。参加后会匿名汇总游戏名称、局数、有效时长、结算、重玩和你给的评价。</p>
+<p class="trial-highlight">不用登录，选「不参加」也能玩全部 15 款。</p>
 <details id="trial-details"><summary>记录哪些信息，怎么删除？</summary>
 <p>同意后，用随机浏览器标识估算人数，每局用随机局号去重。仅在实际开局后发送游戏版本、游戏代号、开局时间、有效时长、结算和重玩标记，以及选择的评价与时间。暂停、后台和超过 30 秒的闲置不计时。</p>
 <p>游戏托管于 GitHub Pages，统计由 ChatGPT Sites 处理。开发者的统计库不保存 IP、手机号、位置、名字或操作轨迹。只有开发者可以查看汇总。</p>
-<p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器在两版中的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
+<p>按北京时间统计最近 90 个自然日，过期数据在写入或查询时清理。断网时本机最多暂存 7 天内的 200 局。你可以随时在大厅底部关闭统计，或在清理浏览器缓存前删除本浏览器在三个版本中的线上记录。为防旧数据再次上传，短期保留 8 天撤销标记。本机游戏存档可另行清除。</p>
 </details>
 <p id="trial-state" role="status"></p>
 <div class="trial-actions"><button id="trial-no">不参加，直接玩</button><button id="trial-yes">同意并试玩</button></div>
@@ -945,12 +1119,12 @@ body:has(#trial-box[open]){overflow:hidden}
 const Trial=(()=>{
  'use strict';
  const base='https://snack-playtest-cat7.violetlily4096.chatgpt.site/api/night/';
- const P='night.trial.1.',pref=P+'choice',id=P+'browser',legacy=P+'queued.',pending=P+'vol2.',drop=P+'erase',sync=P+'sent';
+ const P='night.trial.1.',pref=P+'choice',id=P+'browser',legacy=P+'queued.',v2=P+'vol2.',pending=P+'vol3.',drop=P+'erase',sync=P+'sent';
  const days=7*86400000-60000,limit=200,MAX=21600000,IDLE=30000;
  const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
  const remove=k=>{try{localStorage.removeItem(k)}catch{}};
- const keys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(pending)||k.startsWith(legacy))}catch{return []}};
+ const keys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(pending)||k.startsWith(v2)||k.startsWith(legacy))}catch{return []}};
  const valid=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
  function random(){
    try{return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}catch{return ''}
@@ -975,8 +1149,8 @@ const Trial=(()=>{
  function list(){
     const queue=[];
     for(const name of keys()){
-      const edition=name.startsWith(legacy)?1:2;
-      const prefix=edition===1?legacy:pending;
+      const edition=name.startsWith(legacy)?1:name.startsWith(v2)?2:3;
+      const prefix=edition===1?legacy:edition===2?v2:pending;
       const raw=get(name);let r;try{r=JSON.parse(raw)}catch{}
       if(!r||name!==prefix+r.r||!valid(r.r)||!Number.isSafeInteger(r.s)||r.s<Date.now()-days||r.s>Date.now()+300000){remove(name);continue}
       queue.push({r,edition,slot:name,raw});
@@ -1011,7 +1185,7 @@ const Trial=(()=>{
  async function flush(force=false){
     if(!current()||(!force&&(busy||Date.now()<failAt))||busy>=3)return;
     const q=list();if(!q.length)return;
-    // 初版的离线局仍以 v1 补报。新版独立队列不会被尚未刷新的老页面误发。
+    // 前两版的离线局仍以各自的原版补报。新版独立队列不会被尚未刷新的老页面误发。
     const v=q[0].edition,batch=q.filter(t=>t.edition===v).slice(0,20);
     const k=key;busy++;
     const result=await post('report',{v,k,rows:batch.map(e=>e.r)});busy--;
@@ -1070,7 +1244,7 @@ const Trial=(()=>{
    $('erase').textContent=waiting?'重新尝试清除':agreeErase?'确认清除并停用':'清除此浏览器的线上统计';
    $('dismiss').hidden=first;
    $('state').textContent=waiting?(deleting?'正在清除…':'统计已停用。联网后自动重试删除，请先保留浏览器缓存。'):warning||
-    (agreeErase?'清除本浏览器在新旧两版的线上统计，保留本机存档。':!network?'此为离线预览，统计已停用。':first?'':active?(keys().length?'还有 '+keys().length+' 局待同步，联网后自动重试。':get(sync)?'记录已同步。':'已开启，实际开局后才会上报。'):'不上传新记录，照常可玩。');
+    (agreeErase?'清除本浏览器在三个版本的线上统计，保留本机存档。':!network?'此为离线预览，统计已停用。':first?'':active?(keys().length?'还有 '+keys().length+' 局待同步，联网后自动重试。':get(sync)?'记录已同步。':'已开启，实际开局后才会上报。'):'不上传新记录，照常可玩。');
  }
  function open(initial){
     first=initial;agreeErase=false;warning='';$('details').open=false;
@@ -1110,7 +1284,7 @@ const Trial=(()=>{
    setInterval(()=>{if(!document.hidden){if(get(drop))revoke();else if(current()&&keys().length)flush()}},13000);
    resume();if(network&&!get(drop)&&!get(pref))open(true);
  }
- return {init,start,step,end,checkpoint,vote,current,modal:()=>panel.open};
+ return {init,start,step,end,checkpoint,vote,current,activity(){if(playing)inputAt=performance.now()},modal:()=>panel.open};
 })();
 
 
@@ -1602,12 +1776,18 @@ const meta = {
   tag: '连珠夜行',
   color: '#64f5cf',
   book,
-  bookTip: '第 4、8、12 轮朝左或右发射，顺手收下对应宝石。',
+  longLead:'每街第 25 轮遇王。装备会跟着你进入下一街。',
+  longHow:[
+  ['点红弹，先打出一整串','普通五颗、挑战四颗。点目标发射，再点改向。','打中金星，下轮多一颗。每三轮出现金星。'],
+  ['打怪同时拿装备','第 4、8、12 轮打向一边，带走那颗宝石。','宝石自动生效。点左侧小图标看效果。'],
+  ['越往后，街道会变化','改向击王有暴击，破护卫能反伤。胜利补灯。','下一街有雷击、双改向或穿透弹珠。']
+  ],
+  bookTip: '宝石自动生效，点发射台左侧的宝石可查效果。',
   lead: '守住四段长街，击败最后一段的灯笼王。',
   how: [
     [
       '点目标，发射一串弹珠',
-      '开局 12 颗，拖动可瞄准。拖到台下取消。',
+      '普通五颗、挑战四颗。松手发射，台下取消。',
       '打红弹会连爆，金星给下一轮添一颗球。',
     ],
     [
@@ -1617,7 +1797,7 @@ const meta = {
     ],
     [
       '边打边捡，一路带到关底',
-      '台上亮起宝石时，向哪侧发射就收下哪颗。',
+      '朝哪边发射就拿哪颗。点宝石能查看效果。',
       '灯怪越线会扣灯，最后可补射两轮。',
     ],
   ],
@@ -1629,6 +1809,9 @@ const districts = {
   fire: ['烟花巷', '#ffab89', '红弹更多，爆炸更猛'],
   lake: ['镜湖', '#cfb2ff', '每三颗有一颗触底反弹'],
   tower: ['钟楼', '#ffd471', '集火灯笼王'],
+  storm: ['雷鸣桥', '#95dcff', '每八连击，天雷打前排'],
+  prism: ['琉璃阁', '#fe9acc', '每四颗有一颗穿透三次'],
+  comet: ['许愿坡', '#9bf3ce', '每轮能空中改向两次'],
 };
 function ghost(d, x, y, r, kind, n, t = 0, pulse = 0) {
   const { at, end, dot, box, face, flare, line, path, oval, ink, cream, text, gold, star } = d;
@@ -1690,13 +1873,43 @@ function ghost(d, x, y, r, kind, n, t = 0, pulse = 0) {
   end();
 }
 const bossHP = 145,
-  hardBossHP = 213;
+  hardBossHP = 172;
+const tune={normal:1.38,hard:1.64,rise:6.9,cap:11,hardCap:10,fury:1.18};
 function create(s, opts = {}) {
+  const long=s.endless;
+  const bossAt=long?25:13,lastWave=bossAt+3;
+  let previewKey='', pinned=-1;
+  function inspect(key,offer=-1){
+    if(phase==='done'||pointer!=null||focus)return;
+    if(offer>=0&&available[offer]!==key)return;
+    if(offer<0&&!equipped.includes(key))return;
+    const again=previewKey===key && pinned===offer;
+    pinned=again?-1:offer;previewKey=again?'':key;
+    if(previewKey)s.ring(offer<0?44+equipped.indexOf(key)*48:offer?294:96,592,relics[key][2],23,.22);
+  }
+  function inspectOff(){previewKey='';pinned=-1}
+  function details(key) {
+    const data={
+      fork:['紫珠撞怪，分成两颗小珠','一颗能打出三路伤害'],
+      bolt:['蓝珠撞怪，闪电再打近邻','适合成群的小怪'],
+      lance:['青珠能穿透前 '+(level(key)+1)+' 个目标','瞄准排成一线的灯怪'],
+      flame:['火珠首击，炸到邻近目标','打进怪群中央更划算'],
+      echo:['回音珠触底后再弹一次','擦边球能再打一趟'],
+      frost:['冻住前排，收球时击碎','每轮自动锁定一只小怪']
+    };
+    return data[key]
+  }
+  let crits=0,round=0, street=0, bosses=0, fled=0, overdrive=0, promoted=0, lamps=0,thunder=0;
+  const stars=Object.create(null);
+  const level=k=>stars[k]||1;
+  const powerBase=()=>Math.min(8,street);
+  function giftLabel(k) { return !street?relics[k][0]:!charged(k)?relics[k][0]:level(k)>=3?'超载':'升至 '+(level(k)+1)+'★' }
   let hard = s.daily ? true : opts.hard == null ? s.data.settings.orbHard === true : !!opts.hard;
   const adjust = (on) => {
     if (s.live || wave !== 1 || phase !== 'aim' || s.daily || pointer != null) return;
     hard = on;
     lives = hard ? 2 : 3;
+    shots=hard?4:5;
     s.data.settings.orbHard = hard;
     s.save();
   };
@@ -1708,7 +1921,7 @@ function create(s, opts = {}) {
     lower = 566;
   let wave = 0,
     lives = hard ? 2 : 3,
-    shots = 12,
+    shots = hard?4:5,
     score = 0,
     combo = 0,
     peak = 0,
@@ -1737,7 +1950,7 @@ function create(s, opts = {}) {
     turnStart = 0;
   const routeRand = random(Math.imul(s.seed ^ 0x2c6ff6, 0x9e3779b1) >>> 0),
     events = shuffle(['rain', 'lake', 'fire'], routeRand),
-    stops = ['street', events[0], events[1], 'tower'],
+    stops = long?['street',...events, ...shuffle(['storm','prism','comet'],routeRand).slice(0,2),'tower']:['street',events[0],events[1],'tower'],
     deck = shuffle([...book], routeRand);
   const k = deck.indexOf(book[s.seed % 6]);
   [deck[0], deck[k]] = [deck[k], deck[0]];
@@ -1758,8 +1971,15 @@ function create(s, opts = {}) {
     activeCombo = 0;
   const threshold = () => (zone === 'rain' ? 10 : 18);
   const charged = (key) => equipped.includes(key);
+  const cap=()=>long?Math.min(17,(hard?tune.hardCap:tune.cap)+Math.floor(street/2)):14;
   function empower(key) {
-    equipped.push(key);
+    if (charged(key)) {
+      if(level(key)<3) {stars[key]=level(key)+1;promoted++;}
+      else {overdrive=4;s.note(195,470,'超载  ·  四轮增伤','#ffe079',18)}
+    } else {
+      if(equipped.length===3) { const old=equipped[0];equipped.shift(); delete stars[old]; }
+      equipped.push(key);stars[key]=1;
+    }
     s.collect(key);
     lastGift = key;
     giftTimer = 2.15;
@@ -1813,36 +2033,42 @@ function create(s, opts = {}) {
     });
   }
   function spawn() {
-    wave++;
-    const district = stops[Math.min(3, Math.floor((wave - 1) / 4))];
+    wave++;round++;
+    inspectOff();
+    const district=stops[Math.min(stops.length-1,Math.floor((wave-1)/4))];
     if (zone !== district) {
       zone = district;
       arrival = 2.4;
     }
     combo = 0;
     miss = 0;
-    skill = magnets;
+    skill = zone==='comet'?2:magnets;
     skyfall = false;
     turnStart = s.time;
     activeCombo = 0;
     frostTarget = null;
     if ([4, 8, 12].includes(wave)) available = deck.slice(wave / 2 - 2, wave / 2);
     else available = [];
+    if(street&&available.length){
+      const current=equipped[wave/4-1] || equipped[0];
+      const fresh=shuffle(book.filter(key=>!equipped.includes(key)),routeRand)[0];
+      available=[current,fresh];
+    }
     let row = shuffle([0, 1, 2, 3, 4, 5, 6], R);
-    if (wave === 12) row = row.filter((i) => i !== 3);
-    if (wave === 13) {
-      mob(195, 181, 'boss', hard ? hardBossHP : bossHP);
+    if (wave === bossAt-1) row = row.filter((i) => i !== 3);
+    if (wave === bossAt) {
+      mob(195,181,'boss',Math.round(long?((hard?hardBossHP:bossHP)+(street?39+powerBase()*(hard?48:36):0))*tune.fury:(hard?183:101)));
       row = row.filter((i) => Math.abs(i - 3) > 1);
     }
     const start = mobs.length;
-    if (wave <= 16) {
-      let k = wave === 1 ? 6 : wave === 13 ? (hard ? 4 : 3) : wave < 10 ? 5 : 6;
+    if (wave <= lastWave) {
+      let k = wave === 1 ? 6 : wave === bossAt ? (hard || street ? 4 : 3) : wave < 10 ? 5 : 6;
       for (let j = 0; j < Math.min(k, row.length); j++) {
         const x = 42 + 51 * row[j];
         let kind =
           (j === 0 && wave % 4 !== 3) || (zone === 'fire' && j === 2)
             ? 'bomb'
-            : j === 1 && wave % 2 === 1
+            : j === 1 && (long ? wave>1 && (wave-1)%3===0 : wave%2===1)
               ? 'charge'
               : wave > 4 && R() < 0.27
                 ? 'tough'
@@ -1851,12 +2077,16 @@ function create(s, opts = {}) {
           kind === 'charge'
             ? 1
             : kind === 'bomb'
-              ? 1 + Math.floor(wave / 7)
-              : Math.ceil(1.3 + wave * (hard ? 1.03 : 0.9) + R() * 2) + (kind === 'tough' ? 4 : 0);
-        if (wave === 13 && hard && Math.abs(x - 195) === 102) {
-          mob(x, 171, 'tough', 14);
+              ? 1 + Math.floor(wave / 10)
+              : Math.ceil(1.4 + Math.min(19,wave*(long?.74:.94))*(long?(hard?tune.hard:tune.normal):(hard?1.02:.83)) + R()*2 + powerBase()*tune.rise*(hard?1.18:1)) + (kind === 'tough' ? 4 : 0);
+        if (wave === bossAt && (hard||street) && Math.abs(x - 195) === 102) {
+          mob(x, 171, 'tough', 14+powerBase()*2);
           mobs[mobs.length - 1].ward = true;
-        } else mob(x, 171, kind, hp);
+        } else {
+          mob(x, 171, kind, hp);
+          if(long&&(wave===9||wave===20)&&j===2) mobs[mobs.length-1].lamp=true;
+          if(street>=2&&wave%4===3&&j===1)mobs[mobs.length-1].prize=true;
+        }
       }
     }
     if (wave === 1) {
@@ -1869,7 +2099,7 @@ function create(s, opts = {}) {
         mob(42 + 51 * col, 275, col === 4 ? 'charge' : 'mini', col === 2 ? 2 : 3);
     } else {
       fieldShift = 0.25;
-      for (let i = wave === 13 ? start - 1 : start; i < mobs.length; i++) mobs[i].oldY = mobs[i].y - 54;
+      for (let i = wave === bossAt ? start - 1 : start; i < mobs.length; i++) mobs[i].oldY = mobs[i].y - 54;
     }
   }
   function hurt(m, a) {
@@ -1877,6 +2107,11 @@ function create(s, opts = {}) {
     m.hp -= a;
     m.hit = 1;
     combo++;
+    const lightning=zone==='storm'&&combo%8===0;
+    if (lightning){
+      const front=mobs.filter(v=>v.hp>0&&v.kind!=='charge').sort((a,b)=>b.y-a.y)[0];
+      if(front){thunder++;sparks.push({x:front.x+15,y:142,xx:front.x,yy:front.y,t:.29});hurt(front,5)}
+    }
     activeCombo = 0.39;
     if (combo >= threshold() && !skyfall && phase === 'fly') rain();
     if (m.kind === 'boss' && m.hp > 0 && !rage && m.hp <= m.max * 0.5) {
@@ -1888,12 +2123,19 @@ function create(s, opts = {}) {
     score += 4 * Math.min(4, Math.floor(combo / 6) + 1) * Math.min(3, Math.max(1, a));
     s.sound('plink');
     s.burst(m.x, m.y, m.kind === 'bomb' ? '#ff8585' : '#cbc8ff', 3, 59);
-    if (m.hp > 0) return;
+    if (m.hp > 0||m.defeated) return;
+    m.defeated=true;
     let bomb = m.kind === 'bomb',
       boss = m.kind === 'boss';
+    if(m.lamp){
+      if(lives<(hard?2:3)){lives++;lamps++;s.note(m.x,m.y+23,'灯火 +1','#ffd268',16)}else{score+=380;s.note(m.x,m.y+23,'满灯 +380','#ffd268',16)}
+    }
+    if(m.prize){
+      if(!skyfall&&phase==='fly')rain();skill=Math.min(3,skill+1);s.note(m.x,m.y-12,'改向 +1','#95ffe8',16);
+    }
     if (m.kind === 'charge') {
-      queued++;
-      s.note(m.x, m.y, '弹珠 +1', '#ffe474', 16);
+      const add=shots+queued<cap();if(add)queued++;else score+=100;
+      s.note(m.x,m.y,add?'弹珠 +1':'满珠 +100', '#ffe474', 16);
       s.sound('coin');
     } else {
       kills++;
@@ -1903,12 +2145,13 @@ function create(s, opts = {}) {
       const q = mobs.find((q) => q.kind === 'boss' && q.hp > 0);
       if (q) {
         sparks.push({ x: m.x, y: m.y, xx: q.x, yy: q.y, t: 0.3 });
-        hurt(q, 8);
-        s.note(m.x, m.y + 43, '反噬 −8', '#ffe6ad', 15);
+        const dmg=long?18+powerBase()*2:12;
+        hurt(q,dmg);
+        s.note(m.x,m.y+43,'反噬 −'+dmg, '#ffe6ad', 15);
       }
     }
     if (boss) {
-      bossGone = true;
+      bossGone = true;bosses++;
       s.note(m.x, m.y, '灯笼王击破！', '#ffe273', 23);
       s.shakeIt(6);
     }
@@ -1930,10 +2173,11 @@ function create(s, opts = {}) {
     fieldShift = 0;
     s.start();
     if (available.length) {
-      const side = angle > -Math.PI / 2 ? 1 : 0;
+      const side=pinned>=0?pinned:angle > -Math.PI / 2 ? 1 : 0;
       empower(available[side]);
       available = [];
     }
+    inspectOff();
     if (charged('frost')) {
       frostTarget = mobs
         .filter((x) => x.kind !== 'charge' && x.kind !== 'boss' && !x.iced)
@@ -1965,13 +2209,13 @@ function create(s, opts = {}) {
       vx: Math.cos(theta) * 662,
       vy: Math.sin(theta) * 662,
       life: 0,
-      power: kind === 'frost' ? 2 : 1,
+      power: (kind==='frost'?2:1) + (kind?level(kind)-1:0)+(overdrive>0?1:0),
       bounce: +(kind === 'echo' || (zone === 'lake' && i % 3 === 0)),
       trail: [],
       prev: 0,
       stale: 0,
       kind,
-      pass: kind === 'lance' ? 2 : 0,
+      pass: Math.max(kind==='lance'?level(kind)+1:0,zone==='prism'&&i%4===0?3:0),
       hitIds: [],
       triggered: false,
     };
@@ -1992,7 +2236,7 @@ function create(s, opts = {}) {
           vx: Math.cos(a) * 604,
           vy: Math.sin(a) * 604,
           life: 0.6,
-          power: 1,
+          power: level(key),
           bounce: 0,
           trail: [],
           prev: m.id,
@@ -2009,11 +2253,11 @@ function create(s, opts = {}) {
         .sort((u, v) => len(u.x - m.x, u.y - m.y) - len(v.x - m.x, v.y - m.y))[0];
       if (q) {
         sparks.push({ x: m.x, y: m.y, xx: q.x, yy: q.y, t: 0.25 });
-        hurt(q, 3);
+        hurt(q,2+level(key));
       }
     } else if (key === 'flame') {
       s.ring(m.x, m.y, c, 81, 0.31);
-      for (let q of mobs) if (q.hp > 0 && q !== m && len(q.x - m.x, q.y - m.y) < 81) hurt(q, 2);
+      for (let q of mobs) if (q.hp > 0 && q !== m && len(q.x - m.x, q.y - m.y) < 81) hurt(q,1+level(key));
     }
   }
   function turn(x, y) {
@@ -2029,7 +2273,20 @@ function create(s, opts = {}) {
       b.vy = Math.sin(a) * 650;
       b.life = Math.min(b.life, 2.4);
       b.prev = 0;
+      b.directed=true;
     }
+  }
+  function strike(b,m) {
+    const crown=b.directed&&m.kind==='boss';
+    if(crown){
+      crits++;
+      b.directed=false;
+      if(redirect&&!redirect.notified){
+        s.note(m.x,m.y-30,'改向暴击！','#ffe484',16);
+        if(redirect)redirect.notified=true;
+      }
+    }
+    hurt(m,b.power+(crown?(long?2:1):0));
   }
   function tickBall(b, dt) {
     if (b.delay > 0) {
@@ -2074,7 +2331,7 @@ function create(s, opts = {}) {
         if (b.pass > 0) {
           b.pass--;
           b.hitIds.push(m.id);
-          hurt(m, b.power);
+          strike(b,m);
           ability(b, m);
           continue;
         }
@@ -2088,7 +2345,7 @@ function create(s, opts = {}) {
         b.vx -= 2 * j * dx;
         b.vy -= 2 * j * dy;
         if (b.prev !== m.id || b.life - b.stale > 0.052) {
-          hurt(m, b.power);
+          strike(b,m);
           ability(b, m);
           b.prev = m.id;
           b.stale = b.life;
@@ -2098,8 +2355,15 @@ function create(s, opts = {}) {
     }
     return true;
   }
-  function finish(win, why) {
-    phase = 'done';
+  function finish(win,why,save=false) {
+    phase='done';
+    if(long){
+      s.progress(round,score);
+      return s.finish({win:save&&bosses>0,title:save?'夜巡小结':'灯火熄灭了',score,metric:peak,
+        lines:['第 '+(street+1)+' 街  ·  第 '+round+' 轮  ·  击败灯笼王 '+bosses+' 次',
+        '最高 '+peak+' 连击    ·    流星雨 '+showerCount+' 次',
+        save?'升星 '+promoted+' 次  ·  本机最远 '+s.data.depth+' 轮':why]});
+    }
     if (win) score += lives * 300 + 3000 + (18 - wave) * 950;
     s.finish({
       win,
@@ -2119,11 +2383,10 @@ function create(s, opts = {}) {
     focus = null;
     if (frostTarget && frostTarget.hp > 0) {
       s.ring(frostTarget.x, frostTarget.y, '#adebff', 36, 0.36);
-      frostTarget.hp = 0;
-      kills++;
-      score += 85;
+      // 结冰后击碎也应结算护卫与灯火奖励，收球时不再生成新的弹珠。
+      const was=phase;phase='resolve';hurt(frostTarget,frostTarget.hp);phase=was;
     }
-    shots = Math.min(24, shots + queued);
+    shots = Math.min(cap(), shots + queued);
     queued = 0;
     for (let m of mobs)
       if (m.hp > 0) {
@@ -2141,9 +2404,28 @@ function create(s, opts = {}) {
         }
       }
     mobs = mobs.filter((m) => m.hp > 0);
+    if(overdrive>0)overdrive--;
+    if(long)s.progress(round,score,round%4===0);
     if (lives <= 0) return finish(false, '第 ' + wave + ' 波失守，留意红线附近的灯怪');
-    if (wave >= 16 && bossGone) return finish(true, '击败灯笼王，成功守住四段长街');
-    if (wave >= 18) return finish(false, '两轮补射结束，灯笼王逃走了');
+    if(long && ((wave>=lastWave&&bossGone)||wave>=lastWave+2)){
+      if(!bossGone){
+        lives-=hard?3:2;fled++;
+        if(lives<=0)return finish(false,'灯笼王突围，最后一盏灯熄灭了');
+      }else{
+        lives=Math.min(hard?3:4,lives+1);score+=3600+(lastWave+2-wave)*750;
+      }
+      const won=bossGone;
+      street++;wave=0;zone='';mobs=[];rage=false;bossGone=false;
+      // 已有装备跨街保留，新的方向选择可升星、超载或换掉最早的一枚。
+      const options=shuffle(['rain','lake','fire','storm','prism','comet'],routeRand);
+      const first=['storm','prism','comet'][(street-1)%3];
+      stops.splice(0,stops.length,first,...options.filter(a=>a!==first),'tower');
+      s.burst(195,249,won?'#ffe47a':'#ff8077',30,214);s.ring(195,286,'#90f6e0',120);
+      s.note(195,422,won?'守住了！带着宝石进下一街':'突围！灯火 −'+(hard?3:2),won?'#ffcd7d':'#ffa6a3',17,1.85);
+      s.sound(won?'clear':'down');s.progress(round,score,true);
+    }
+    if (wave >= lastWave && bossGone) return finish(true, '击败灯笼王，成功守住四段长街');
+    if (wave >= lastWave+2) return finish(false, '两轮补射结束，灯笼王逃走了');
     if (miss) {
       s.note(195, 542, '漏怪，灯火 −' + miss, '#ff9d92');
       s.sound('down');
@@ -2233,7 +2515,7 @@ function create(s, opts = {}) {
       return;
     }
     aim = { x, y };
-    angle = Math.atan2(Math.min(y - SY, -34), x - SX);
+    angle = Math.atan2(Math.min(y - (SY-8), -30), x - SX);
     if (available.length && y > 560 && y < 617 && Math.abs(x - SX) > 34)
       angle = -Math.PI / 2 + (x < SX ? -0.31 : 0.31);
     angle = clamp(angle, -Math.PI + 0.27, -0.27);
@@ -2277,7 +2559,7 @@ function create(s, opts = {}) {
       '#1b1734',
     ]);
     s.hud([
-      [zoneName, wave > 16 ? '补射 ' + (wave - 16) + '/2' : wave + ' / 16', tint],
+      [long?'第'+(street+1)+'街 · '+zoneName:zoneName, wave > lastWave ? '补射 ' + (wave - lastWave) + '/2' : long?'第 '+round+' 轮':wave + ' / 16', tint],
       ['得分', score, teal],
       ['灯火', '●'.repeat(Math.max(0, lives)) || '熄灭', gold],
     ]);
@@ -2286,6 +2568,13 @@ function create(s, opts = {}) {
     at();
     d.clip(18, 140, 354, 473, 18);
     glow(193, 287, 218, tint + '2d');
+    if(street){
+      for(let i=0;i<5;i++){
+        const u=55+i*72;
+        d.line([u,142,u+74,420,u-12,545],tint+'23',2);
+        d.star(u,346+120*Math.sin(i+s.time*.7),6,tint+'4d',tint+'49',1)
+      }
+    }
     if (zone === 'rain' || zone === 'tower') {
       for (let j = 0; j < 8; j++) {
         const tx = (38 + j * 113 - s.time * 33) % 435,
@@ -2302,7 +2591,7 @@ function create(s, opts = {}) {
     for (let j = 20; j < 370; j += 15) line([j, lower, j + 8, lower], '#ff7b97', 2.4);
     if (phase === 'aim') {
       let x = SX,
-        y = SY,
+        y = SY-8,
         vx = Math.cos(aim ? angle : -Math.PI / 2),
         vy = Math.sin(aim ? angle : -Math.PI / 2);
       if (aim && aim.y > SY + 24) {
@@ -2339,6 +2628,12 @@ function create(s, opts = {}) {
         dot(m.x, yy, 24, '#5ee9ff4f', '#93e7ff', 2);
       }
       ghost(d, m.x, yy, m.r, m.kind, m.kind === 'charge' ? null : m.hp, s.time, m.hit);
+      if(m.lamp){
+        dot(m.x,yy,23,null,gold,2.8);d.lantern(m.x+13,yy-12,.67,gold);
+      }
+      if(m.prize){
+        d.star(m.x+13,yy-11,10,'#7affe1',ink,1.5);dot(m.x,yy,23,null,teal,2.4);
+      }
       if (m.ward) {
         d.star(m.x + 13, yy - 13, 8, gold, ink, 1.4);
       }
@@ -2357,7 +2652,7 @@ function create(s, opts = {}) {
       line(pts, '#a7faff', 2.5);
       end();
     }
-    if (phase === 'aim' && wave === 1 && !aim) {
+    if (phase === 'aim' && round === 1 && !aim) {
       const yy = 400 + Math.sin(s.time * 3) * 3;
       at(195, yy);
       box(-88, -18, 176, 36, 18, '#111735f0', '#ac94d866', 1.1);
@@ -2431,21 +2726,28 @@ function create(s, opts = {}) {
     if (phase === 'aim') dot(SX, 568, 6, teal, 'white', 1.7);
     const firing = phase === 'fly';
     if (available.length) {
-      const side = (aim ? angle : -Math.PI / 2) > -Math.PI / 2 ? 1 : 0;
+      const side = pinned>=0?pinned:(aim ? angle : -Math.PI / 2) > -Math.PI / 2 ? 1 : 0;
       available.forEach((key, i) => {
         const xx = i ? 294 : 96;
         let [name, , hue] = relics[key],
           sel = side === i;
         box(xx - 63, 574, 126, 40, 15, sel ? hue : '#171d3a', sel ? cream : hue, sel ? 1.9 : 1.4);
         jewel(d, key, xx - 41, 594, 14, s.time, sel);
-        text(name, xx + 8, 594, 15, sel ? ink : hue, 850, 'center', 65);
-        icon(i ? 'next' : 'back', xx + (i ? 46 : 45), 594, 0.72, sel ? ink : hue);
+        text(giftLabel(key), xx + 8, 594, 15, sel ? ink : hue, 850, 'center', 65);
+        if(pinned===i)d.star(xx+46,594,8,ink,ink,1.3);
+        else icon(i ? 'next' : 'back', xx + (i ? 46 : 45), 594, 0.72, sel ? ink : hue);
+        s.hit(xx,594,132,48,()=>inspect(key,i),'预览'+relics[key][0]);
       });
     } else {
       const left = equipped.length;
       if (left) {
-        for (let i = 0; i < left; i++)
-          jewel(d, equipped[i], 52 + i * 37, 592, 15, s.time, giftTimer > 0 && i === left - 1);
+        for(let i=0;i<left;i++){
+          const key=equipped[i],xx=44+i*48,sel=previewKey===key,c=relics[key][2];
+          box(xx-21,570,42,44,13,sel?c+'45':'#11132e',sel?cream:c+'b0',sel?2:1.2);
+          jewel(d,key,xx,589,14,s.time,sel||giftTimer>0&&key===lastGift);
+          text(sel?'收起':level(key)>1?'★'.repeat(level(key)):'查看',xx,607,9.5,sel||level(key)>1?gold:cream,800,'center',38);
+          s.hit(xx,592,46,49,()=>inspect(key),'查看'+relics[key][0]);
+        }
       } else text('首颗宝石 · 第 4 轮', 92, 592, 12.5, '#d4cee7', 700, 'center', 131);
       text(
         firing ? '场上 ' + balls.length + ' 颗' : '连发 × ' + shots,
@@ -2462,8 +2764,8 @@ function create(s, opts = {}) {
     const title =
       phase === 'aim'
         ? available.length
-          ? '往哪边打，就拿哪颗'
-          : wave > 16
+          ? street?'点选强化或换装':'朝哪边打，就拿哪颗'
+          : wave > lastWave
             ? '补射，瞄准灯笼王'
             : arrival > 0
               ? zoneName + '  ·  ' + info
@@ -2479,24 +2781,32 @@ function create(s, opts = {}) {
       phase === 'aim'
         ? available.length
           ? aim
-            ? (angle > -Math.PI / 2 ? '右 · ' : '左 · ') + aimHint[available[angle > -Math.PI / 2 ? 1 : 0]]
-            : '拖动看效果，直射选左侧'
+            ? pinned>=0?'已选'+relics[available[pinned]][0]+' · 松手发射':street&&angle<=-Math.PI/2?relics[available[0]][0]+(level(available[0])>=3?' · 四轮增伤':' · 威力 +1'):(angle > -Math.PI / 2 ? '右 · ' : '左 · ') + aimHint[available[angle > -Math.PI / 2 ? 1 : 0]]
+            : street?'升星 '+relics[available[0]][0]+' 或换下 '+relics[equipped[0]][0]:'点宝石先看，直射选左侧'
           : wave === 1
             ? '飞行中按住可以慢瞄'
-            : wave >= 13 && !bossGone
+            : wave >= bossAt && !bossGone
               ? rage
-                ? '灯笼王发怒，留意底线'
-                : '留一次改向，绕到王冠背后'
-              : info
+                ? '王已狂暴，改向集火有暴击'
+                : '空中点王冠，改向暴击'
+              : equipped.length&&wave%4===1?'点左侧宝石看效果 · 自动生效':info
         : giftTimer > 0
           ? relics[lastGift][0] + ' · ' + aimHint[lastGift]
           : focus
             ? '拖到你想集火的位置'
             : '本轮 ' + combo + ' 连击  ·  可改向 ' + skill + ' 次';
     const recall = firing && !focus && launched >= count && timer >= 1.25;
-    if (!s.live && phase === 'aim' && !s.daily) {
+    if(previewKey&&!aim&&!focus){
+      const key=previewKey,[name,,color]=relics[key],offer=pinned>=0;
+      const compact=phase==='aim'||recall;
+      const wide=compact?196:313;
+      const [effect,example]=details(key);
+      text(name+(offer?(charged(key)?' · 已选强化':' · 已选，发射获得'):' · 自动生效'),32,650,14.3,color,850,'left',wide);
+      text(effect,32,674,13.5,cream,750,'left',wide);
+      text(offer?charged(key)?level(key)>=3?'连续四轮全体增伤':'提升一级，增加威力':'再点取消选定，仍可瞄准':example,32,696,12.2,'#c7cdea',650,'left',wide);
+    }else if (!s.live && phase === 'aim' && !s.daily) {
       text(
-        hard ? '两盏灯 · 双卫护王' : '拖动瞄准，松手连发',
+        (hard?'4 颗 · 双卫':'5 颗 · 普通')+' · '+bossAt+' 轮遇王',
         127,
         654,
         14.5,
@@ -2516,7 +2826,7 @@ function create(s, opts = {}) {
     } else {
       text(title, 34, 658, 15.8, cream, 850, 'left', firing && !recall ? 305 : 195);
       text(
-        hard && wave === 13 ? '击破带星护卫，反噬灯笼王' : desc,
+        (hard||street) && wave === bossAt ? '击破带星护卫，反噬灯笼王' : long&&(wave===9||wave===20)&&phase==='aim'?'打亮金灯，补一盏灯火':overdrive&&phase==='aim'&&!available.length?'超载增伤 · 剩余 '+overdrive+' 轮':desc,
         34,
         687,
         13.2,
@@ -2580,6 +2890,7 @@ function create(s, opts = {}) {
     }
   }
   return {
+    cashout:()=>finish(false,'',true),
     paint,
     step,
     touch,
@@ -2587,10 +2898,10 @@ function create(s, opts = {}) {
     replay: () => ({ hard }),
     status: () => ({
       phase,
-      wave,
+      wave,round,street,bosses,crits,fled,lamps,thunder,promoted,overdrive,stars:{...stars},
       score,
       lives,
-      shots,
+      shots,bossAt,lastWave,pinned,previewKey,cap:cap(),
       skill,
       slowTime,
       aiming: !!focus,
@@ -2633,6 +2944,8 @@ const meta = {
   title: '炭火小摊',
   tag: '限时经营',
   color: '#ffc864',
+  longLead:'不限时摆摊，每做六单换一个夜市。',
+  longHow:[['想玩多久就玩多久','点亮的食材上架，烤到绿区点一次出餐。','不用赶时间。五次完美触发六秒双倍。'],['夜市各有特色','糖烟巷更容易烤出完美，快火街升温快。','丰收节小费翻倍，星宴完美时额外得分。'],['找有星星的客人','在金色耐心条走完前交单可获加分。','烤糊断连击，订单依然可以完成。']],
   lead: '60 秒内，尽量多完成客人的烤串订单。',
   how: [
     ['照单取菜', '点底部亮起的食材，放进空烤位。', '角标是还要下锅的份数，最多同时烤四串。'],
@@ -2719,6 +3032,31 @@ function create(s) {
     perfectAt = 1.12,
     perfectEnd = 1.34,
     deadline = 1.62;
+  const long=s.endless, markets=[
+    ['灯笼街','#ffbe75','每六单换一处夜市'],
+    ['糖烟巷','#ffb8d9','金区变宽，更易完美'],
+    ['快火街','#ff9372','快速烤制，出餐多得分'],
+    ['丰收节','#71f3c3','及时交单，小费翻倍'],
+    ['星光宴','#c0afff','完美出餐，额外加分']
+  ];
+  let shifts=0,market=0,starred=0,tipHits=0,nextMarket=[];
+  function travel(){
+    shifts++;
+    if(shifts<markets.length)market=shifts;
+    else{
+      if(!nextMarket.length){nextMarket=shuffle([1,2,3,4],R);if(nextMarket[0]===market)[nextMarket[0],nextMarket[1]]=[nextMarket[1],nextMarket[0]]}
+      market=nextMarket.shift()
+    }
+    s.notice('第 '+(shifts+1)+' 站 · '+markets[market][0],1.7);
+    s.burst(195,304,markets[market][1],18,110);
+    s.sound('clear')
+  }
+  function cashout(){
+   s.progress(served,score);
+   s.finish({score,metric:perfect,win:served>=6,title:'今晚收摊啦',lines:['第 '+(shifts+1)+' 站 · '+markets[market][0]+'  ·  交单 '+served,
+   '完美 '+perfect+' 串   ·  最高连击 '+top+'  ·  烤糊 '+burnt,
+   '星客加餐 '+starred+' 单  ·  收到小费 '+tipHits+' 次']});
+  }
   let orders = [],
     grills = [null, null, null, null],
     issued = 0,
@@ -2745,7 +3083,7 @@ function create(s) {
     return {
       items,
       filled: [],
-      id: issued,
+      id: issued,vip:long&&issued>3&&issued%4===0,
       life: 6 + n * 2.2,
       total: 6 + n * 2.2,
       fur: ['#fff1ce', '#ffcd8f', '#d7e0ff', '#fbd7dc'][issued % 4],
@@ -2770,7 +3108,9 @@ function create(s) {
     }
     s.start();
     s.sound('tap');
-    grills[i] = { k, age: 0, dur: [2.1, 2.55, 1.86, 2.96][k] * (1 - (0.22 * clock) / limit), warn: 0 };
+    const factor=long?1-Math.min(.19,shifts*.018)-(market===2?.13:0):1-(.22*clock)/limit;
+    grills[i]={k,age:0,dur:[2.1,2.55,1.86,2.96][k]*factor,warn:0,
+    low:market===1?1.06:perfectAt,high:market===1?1.43:perfectEnd};
     falls.push({ k, from: ix(k), fy: 631, x: ix(i), y: 396, t: 0.18, dur: 0.18 });
   }
   function pick(i) {
@@ -2788,7 +3128,7 @@ function create(s) {
       return;
     }
     let o = orders[oi],
-      ideal = p >= perfectAt && p <= perfectEnd;
+      ideal = p >= f.low && p <= f.high;
     o.filled.push(k);
     grills[i] = null;
     streak++;
@@ -2804,7 +3144,7 @@ function create(s) {
       }
     }
     let mult = frenzy > 0 ? 2 : 1,
-      pts = mult * ((ideal ? 65 : 35) + Math.min(10, streak) * 3);
+      pts = mult*((ideal?65:35)+Math.min(10,streak)*3+(market===2?22:0)+(market===4&&ideal?95:0));
     score += pts;
     s.burst(ix(i), 411, ideal ? '#ffe37d' : '#70f6bf', 10, 91);
     s.note(
@@ -2816,12 +3156,15 @@ function create(s) {
     );
     falls.push({ k, from: ix(i), fy: 400, x: tx(oi), y: 240, t: 0.22, dur: 0.22 });
     if (o.filled.length === o.items.length) {
-      let bonus = mult * (80 + (o.life > 0 ? 60 : 0));
+      const timely=o.life>0;if(timely)tipHits++;if(timely&&o.vip)starred++;
+      let bonus = mult*(80+(timely?(market===3?120:60):0)+(o.vip&&timely?200:0));
       score += bonus;
       served++;
       s.burst(tx(oi), 236, '#ffe580', 19, 148);
-      s.note(tx(oi), 204, (o.life > 0 ? '含小费 ' : '交单 ') + '+' + bonus, '#fff3ba', 15);
+      s.note(tx(oi), 204, (o.vip&&timely?'星客 ':o.life>0?'含小费 ':'交单 ') + '+' + bonus, '#fff3ba', 15);
+      if(long&&served%6===0)travel();
       orders[oi] = ticket();
+      s.progress(served,score,long&&served%6===0);
       s.sound('coin');
     } else s.sound(ideal ? 'coin' : 'plink');
   }
@@ -2829,7 +3172,7 @@ function create(s) {
     tx = (i) => 79 + i * 116;
   function step(dt) {
     if (!s.live) return;
-    clock = Math.min(limit, clock + dt);
+    clock=long?clock+dt:Math.min(limit,clock+dt);
     frenzy = Math.max(0, frenzy - dt);
     for (let a of falls) a.t -= dt;
     falls = falls.filter((a) => a.t > 0);
@@ -2852,7 +3195,7 @@ function create(s) {
         s.burst(ix(i), 418, '#9694a8', 11, 75);
       }
     });
-    if (clock >= limit) {
+    if (!long&&clock >= limit) {
       s.finish({
         score,
         metric: perfect,
@@ -2900,8 +3243,8 @@ function create(s) {
       box(x, 65, 45, 82, 13, j % 2 ? '#fff0bf' : stripe, '#642c39', 1.5);
     }
     s.hud([
-      ['打烊倒计时', Math.ceil(remain()) + ' 秒', remain() < 11 ? pink : gold],
-      ['订单', served + ' / ' + target],
+      long?['第 '+(shifts+1)+' 站',markets[market][0],markets[market][1]]:['打烊倒计时', Math.ceil(remain()) + ' 秒', remain() < 11 ? pink : gold],
+      long?['订单 · '+served+' 单','差 '+(6-served%6)+' 单换摊']:['订单', served + ' / ' + target],
       ['营业额', score, gold],
     ]);
     for (let i = 0; i < 3; i++) {
@@ -2917,6 +3260,7 @@ function create(s) {
         o.filled.length ? 'yay' : o.life > 0 ? 'happy' : 'squint',
         0.03 * Math.sin(s.time + i)
       );
+      if(o.vip&&o.life>0){d.star(x+30,166,13,gold,ink,1.6);}
       for (let z of [-1, 1]) oval(x + z * 22, 191, 7.8, 5.5, o.fur, ink, 2);
       let n = o.items.length;
       o.items.forEach((k, j) => {
@@ -2931,7 +3275,7 @@ function create(s) {
         }
       });
       box(x - 41, 259, 82, 6, 3, '#cfa384');
-      box(x - 41, 259, 82 * (o.life / o.total), 6, 3, o.life > 2 ? '#4bad83' : '#ec6345');
+      box(x - 41, 259, 82 * (o.life / o.total), 6, 3, o.life>2?(o.vip?'#eea11c':'#4bad83'):'#ec6345');
     }
     box(0, 292, 390, 260, 3, '#2e2033');
     box(12, 307, 366, 225, 22, '#503844', '#b07b6f', 2);
@@ -2948,7 +3292,7 @@ function create(s) {
         continue;
       }
       let p = a.age / a.dur,
-        ideal = p >= perfectAt && p <= perfectEnd,
+        ideal = p >= a.low && p <= a.high,
         bg = p < 1 ? '#ffa169' : ideal ? gold : teal;
       box(x - 37, 324, 74, 184, 13, ideal ? '#905322ee' : '#481d2ee0', bg, ideal ? 3 : 1.5);
       for (let j = 0; j < 3; j++) {
@@ -2963,7 +3307,7 @@ function create(s) {
       let mw = 58 / deadline;
       box(x - 29, 448, 58, 11, 5, '#d6835e');
       box(x - 29 + mw, 448, 58 - mw, 11, 4, '#48e69a');
-      box(x - 29 + mw * perfectAt, 447, mw * (perfectEnd - perfectAt), 13, 2, '#ffe048');
+      box(x-29+mw*a.low,447,mw*(a.high-a.low), 13, 2, '#ffe048');
       let xx = x - 29 + mw * p;
       path([xx - 5, 440, xx + 5, 440, xx, 448], 'white', ink, 1.2);
       box(xx - 1.2, 448, 2.4, 12, 1, cream, ink, 1);
@@ -2996,7 +3340,7 @@ function create(s) {
       s.hit(x, 631, 81, 112, () => add(i), '上架' + foods[i], true);
     }
     text(
-      s.live ? '及时交齐多收小费，烤糊会断连击' : '右上角数字是还需要烤的份数',
+      long?(market?markets[market][2]:s.live?'及时交付星客订单，额外得 200 分':'不限时，点暂停可随时收摊'):s.live?'及时交齐多收小费，烤糊会断连击':'右上角数字是还需要烤的份数',
       195,
       720,
       14,
@@ -3022,6 +3366,7 @@ function create(s) {
     if (i >= 0) pick(i);
   }
   return {
+    cashout,
     paint,
     step,
     touch() {},
@@ -3030,7 +3375,7 @@ function create(s) {
     pick,
     status: () => ({
       score,
-      served,
+      served,shifts,market,starred,tipHits,
       dishes,
       perfect,
       burnt,
@@ -3101,18 +3446,24 @@ module.exports=[{"n":3,"rows":[[{"col":0,"key":0}],[{"col":1,"key":1}]],"keys":2
 };
 lib["games/rail"]=function(require,module,exports){
 'use strict';
-const { clamp, mix } = require("art");
+const { clamp, mix, random, shuffle } = require("art");
 const { crossed, travel, matches, solve } = require("games/track");
 const levels = require("games/routes");
 const cols = ['#ffc45b', '#62edcf', '#ff88a7', '#94befd', '#c9a2fa'];
 const meta = {
   id: 'rail',
-  quest: '自由玩累计三星关卡',
+  quest: '短局三星关卡或无尽单局三星站',
   badges: [1, 6, 18],
   title: '猫车换轨站',
   tag: '路线解谜',
   salt: 18376,
   color: '#92cbff',
+  longLead:'每次到站自动开出下一张图，每五站有一班特快。',
+  longHow:[
+    ['把车送回同号站台','点圆形道岔换轨。点车头可单独看路线。','全部对齐就发车，到站后自动接着玩。'],
+    ['先三车，再到五车','锁定的灰扣不能改。相同字母一起切换。','每五站一班金色特快，得分翻倍。'],
+    ['找最短路线','点提示不扣分，使用后这站最多一星。','无尽不会跳过短局的 36 关。']
+  ],
   lead: '转动道岔，让上面的猫车停在同号站台。',
   how: [
     ['点圆形道岔', '每次在直行和交叉之间切换。', '点顶部猫车，可以单独查看它将经过的路线。'],
@@ -3135,13 +3486,59 @@ function train(d, x, y, k, s = 1, selected = false, moving = false) {
   for (let i of [-13, 13]) dot(i, 12, 2.6, cream, ink, 1.1);
   end();
 }
+// 从实际可达的终点排列抽题，枚举整张图的开关状态，最短路径同时供提示使用。
+function station(seed,index,previous=null){
+ if(index<=3)return levels[index-1];
+ const rng=random((seed^Math.imul(index,0x2ed82d9b))>>>0),express=index%5===0;
+ const n=index<=4?3:index<=12?4:5;
+ const height=Math.min(8,3+Math.floor(index/4)+(express?1:0));
+ const targetSteps=Math.min(6,1+Math.floor(index/5)+(express?1:0));
+ let pick,weight=-1;
+ for(let attempt=0;attempt<8;attempt++){
+  const rows=[],points=[];
+  for(let j=0;j<height;j++){
+    const col=Math.floor(rng()*(n-1)),row=[{col}];
+    let other=[0,1,2,3].filter(x=>x<n-1&&Math.abs(x-col)>1);
+    if(other.length&&points.length+height-j<13&&rng()<.73)row.push({col:shuffle(other,rng)[0]});
+    row.sort((a,b)=>a.col-b.col);
+    rows.push(row);points.push(...row);
+  }
+  let free=shuffle([...points],rng);
+  const fixed=Math.max(Math.min(2,Math.floor(index/7)),free.length-11);
+  for(let j=0;j<fixed;j++){const g=free.pop();g.key=-1;g.lock=true}
+  const pairs=Math.min(3,Math.floor(index/10),Math.floor((free.length-2)/2));
+  let keys=0;
+  for(let j=0;j<pairs;j++){let group=free.splice(0,2);for(let gate of group){gate.key=j;gate.mark='ABC'[j]}keys++}
+  for(let gate of free)gate.key=keys++;
+  const init=Math.floor(rng()*(1<<keys)),base={n,rows,keys,init};
+  function ends(bits){const path=travel(base,bits);return path[path.length-1]}
+  const start=ends(init),bins={};
+  for(let mask=0;mask<(1<<keys);mask++){
+    const target=ends(mask),k=target.join('');
+    if(!bins[k])bins[k]={target,solved:[]};bins[k].solved.push(mask)
+  }
+  for(let b of Object.values(bins)){
+    if(matches(start,b.target))continue;
+    const sol=solve(b,init),change=b.target.filter((v,i)=>v!==start[i]).length;
+    let quality=12-Math.abs(sol.best-targetSteps)*2+change*.25+rng();
+    if(previous&&previous.n===n&&matches(previous.target,b.target))quality-=6;
+    if(pairs && !(sol.bits & ((1<<pairs)-1)))quality-=2;
+    if(quality>weight){weight=quality;pick={...base,...b,min:sol.best}}
+  }
+  if(weight>12)break;
+ }
+ return pick||levels[11+index%25];
+}
 function create(s, opts = {}) {
+  const long=s.endless;
+  let passed=0,starsTotal=0,perfect=0,points=0,express=0,transition=0,reward=0,slots=0;
   let lv = clamp(
     opts.level || (s.daily ? 12 + Math.floor(s.rand() * 25) : Math.max(1, s.data.rank)),
     1,
     36
   );
-  let l = levels[lv - 1],
+  if(long)lv=1;
+  let l = long?station(s.seed,lv):levels[lv - 1],
     mask = l.init,
     history = [],
     hints = 0,
@@ -3174,7 +3571,7 @@ function create(s, opts = {}) {
   function toggle(k) {
     if (k < 0 || rolling || page) return;
     s.start();
-    history.push(mask);
+    history.push(mask); if(history.length>500){history.shift();slots++}
     mask ^= 1 << k;
     update();
     s.sound('switch');
@@ -3184,7 +3581,7 @@ function create(s, opts = {}) {
     }
   }
   function starCount() {
-    return hints > 0 ? 1 : history.length <= l.min ? 3 : 2;
+    return hints > 0 ? 1 : history.length+slots <= l.min ? 3 : 2;
   }
   function tip() {
     s.start();
@@ -3217,7 +3614,7 @@ function create(s, opts = {}) {
     s.lock = s.clock + 0.14;
   }
   function select() {
-    if (rolling || s.daily) return;
+    if (rolling || s.daily || long) return;
     page = !page;
     s.cleartouch();
   }
@@ -3232,6 +3629,18 @@ function create(s, opts = {}) {
       return;
     }
     let stars = starCount();
+    if(long){
+      passed++;starsTotal+=stars;if(stars===3)perfect++;
+      if(lv%5===0)express++;
+      reward=(100+l.min*28+stars*26)*(lv%5===0?2:1);
+      points+=reward;
+      s.progress(passed,points,true);
+      s.burst(195,535,lv%5===0?'#ffbb6b':'#78f8e0',21,159);
+      s.sound('clear');
+      transition=.83;rolling=l.rows.length+1;
+      s.cleartouch();
+      return;
+    }
     let sc = lv * 100 + stars * 25;
     if (!s.daily) {
       s.data.rank = Math.max(s.data.rank, Math.min(36, lv + 1));
@@ -3270,7 +3679,27 @@ function create(s, opts = {}) {
       alt: () => (s.daily ? jump(Math.max(1, s.data.rank)) : s.retry()),
     });
   }
+  function nextMap(){
+    lv++;l=station(s.seed,lv,l);
+    n=l.n;if(n===5){a=43;b=347}
+    dy=(bottom-start)/l.rows.length;mask=l.init;
+    history=[];slots=0;hints=0;tries=0;focus=-1;rolling=0;
+    s.cleartouch();update();
+    if(lv===7)s.notice('遇到灰锁，这个路口不能改',1.8);
+    if(lv===10)s.notice('留意相同字母的联动道岔',1.8)
+  }
+  function cashout(){
+    s.progress(passed,points);
+    s.finish({title:passed?'今日行程':'猫车休息一下',win:passed>0,score:points,metric:perfect,
+    lines:['顺利到站 '+passed+' 次  ·  特快 '+express+' 次','收集星星 '+starsTotal+' 颗   ·   三星 '+perfect+' 站',
+    '最远连续到站 '+s.data.depth+' 次'],nextLabel:'新路线再玩',next:()=>s.retry(false),altLabel:'同一路线',alt:()=>s.retry(true)})
+  }
   function step(dt) {
+    if(transition>0){
+      transition=Math.max(0,transition-dt);
+      if(!transition)nextMap();
+      return
+    }
     if (rolling) {
       rolling += (dt * (l.rows.length + 1)) / Math.min(2.45, 0.39 * l.rows.length + 1);
       if (rolling > l.rows.length + 1.2) check();
@@ -3290,7 +3719,7 @@ function create(s, opts = {}) {
     } else s.notice('还没有切换过道岔');
   }
   function restart() {
-    history = [];
+    history = [];slots=0;
     mask = l.init;
     update();
     focus = -1;
@@ -3355,17 +3784,17 @@ function create(s, opts = {}) {
       return;
     }
     s.hud([
-      ['当前车站', lv + ' / 36'],
-      ['操作步数', history.length],
+      long?[lv%5===0?'双倍特快':'无尽路线','第 '+lv+' 站',lv%5===0?gold:teal]:['当前车站', lv + ' / 36'],
+      ['操作步数',history.length+slots],
       ['三星目标', l.min + ' 步', gold],
     ]);
-    if (!s.daily) {
+    if (!s.daily && !long) {
       box(13, 71, 115, 47, 15, '#243561');
       icon('grid', 35, 94, 0.9, meta.color);
       text('第 ' + lv + ' 关', 85, 94, 16, cream, 800, 'center', 73);
       s.hit(71, 94, 116, 48, select, '选关');
     }
-    box(15, 136, 360, 469, 23, grad(136, 460, ['#152442', '#122040']), '#647fb4', 1.7);
+    box(15, 136, 360, 469, 23, grad(136,460,long&&lv%5===0?['#48354b','#271933']:['#152442','#122040']), long&&lv%5===0?gold:'#647fb4', 1.7);
     for (let i = 0; i < n; i++) {
       let xx = x(i);
       line([xx, 198, xx, 558], '#5162854f', 16);
@@ -3461,7 +3890,7 @@ function create(s, opts = {}) {
     }
     let match = matches(endpoints, l.target);
     text(
-      rolling
+      transition>0?'到站  '+ '★'.repeat(starCount())+'   +'+reward:rolling
         ? '列车进站中…'
         : match
           ? '全部对齐，点发车！'
@@ -3482,11 +3911,16 @@ function create(s, opts = {}) {
       s.btn(61, 687, 83, 48, '撤回', undo, '#354567', cream, 15.5);
       s.btn(153, 687, 83, 48, '提示', tip, '#3c5071', cream, 15.5);
       s.btn(288, 687, 165, 48, '发车', launch, match ? teal : meta.color, ink, 18, 'play', true);
+      if(long){
+        text('★ '+starsTotal,51,736,13.8,gold);
+        text(points+' 分',316,736,13.8,teal);
+      }
       text('重置路线', 195, 736, 14, '#dce9ff');
       s.hit(195, 736, 135, 38, restart, '重置');
     }
   }
   return {
+    cashout,
     paint,
     step,
     select,
@@ -3494,7 +3928,7 @@ function create(s, opts = {}) {
     touch() {},
     replay: () => ({ level: lv }),
     status: () => ({
-      level: lv,
+      level: lv,passed,points,perfect,starsTotal,express,transition,
       mask,
       hints,
       hint,
@@ -3502,7 +3936,7 @@ function create(s, opts = {}) {
       rolling,
       page,
       focus,
-      steps: history.length,
+      steps: history.length+slots,
       solved: matches(endpoints, l.target),
       optimal: solve(l, mask),
       target: l.target,
@@ -3510,13 +3944,120 @@ function create(s, opts = {}) {
     }),
   };
 }
-module.exports = { ...meta, create, levels, train };
+module.exports = { ...meta, create, levels, train, station };
+
+};
+lib["games/skyline"]=function(require,module,exports){
+'use strict';
+const {clamp,random,shuffle}=require("art");
+// 每两千个世界单位是一段 400 米的航线，只生成视口前方的挂点。
+const skies = [
+  ['灯火巷', '#182152','#875798','#f9a387','#ffce7a','松手借力，穿过月环'],
+  ['风筝港', '#192853','#207795','#ffc56e','#7affe4','穿过风带，低空被托起'],
+  ['云鲸海', '#111e49','#31519c','#69ddd9','#b4f1ff','借鲸背云朵向上跳'],
+  ['流萤林', '#111f42','#196866','#d4c08a','#bcff81','接萤火鱼，恢复护符'],
+  ['极光谷', '#231950','#7248a8','#fea6df','#8bfff9','月环会浮动，穿环加速'],
+  ['星雨湾', '#251952','#894da6','#ff9876','#ffca82','抓流星灯，掠过鱼群'],
+  ['镜花城', '#251b4c','#ac4168','#ffc18b','#ffb6e4','看准高低错开的双灯'],
+];
+function district(seed,k) {
+ if(k<3)return k;
+ const row=Math.floor((k-3)/4), index=(k-3)%4;
+ // 前两站教人借风与踏云，之后引入四种事件，每一程顺序不同。
+ const a=shuffle([3,4,5,6],random((seed^Math.imul(row+1,0x3fb19b))>>>0));
+ if(row>0 && index===0 && row%2===0)return 1;
+ if(row>0 && index===1 && row%2===1)return 2;
+ return a[index];
+}
+function skyStream(seed,rand,loot){
+ const hooks=[],fish=[],roofs=[],arches=[],drafts=[],special=[];
+ let next=145,num=0,zone=-1,step=0,pair=[],nextItem=1,last='',ringId=0;
+ function extend(px){
+  while(next<px+1120) {
+   const k=Math.floor(next/2000),type=district(seed,k),strong=k>6,tier=Math.min(1,k/10),diff=Math.min(1,next/7000);
+   if(zone!==k){zone=k;step=0;pair=['kite','bell','wing'].filter((_,i)=>i!==(seed+k)%3)}
+   const i=num++,x=next;
+   const y=clamp(211+Math.sin(1.34*i)* (i?35+diff*14:0)+(rand()-.5)*44+(type===6?(i%2?23:-22):0),161,282);
+   const gap=211+diff*28+rand()*(30+diff*37)+(type===6?(i%2?-34:18):0);
+   const h={id:i,x,y,base:y,drift:k>=3&&(i%3===0||type===4)?10+tier*14:0};
+   if(i>=nextItem){
+     const key=pair[0]===last?pair[1]:pair[0];h.item=key;last=key;special.push([i,key]);nextItem=i+2+Math.floor(loot()*3);
+   }
+   if(type===5 && (step===1||step===5)){h.comet=true;h.item='wing'}
+   hooks.push(h);
+   if(i%3!==2||type===3)fish.push({x:x+46+rand()*39,y:clamp(y+160+(rand()-.5)*84,302,474),taken:false,firefly:type===3&&step%2===0});
+   if(step===2||step===5){
+     const by=clamp(y+132+(loot()-.5)*41,305,392);
+     arches.push({x:x+106,y:by,base:by,drift:type===4||k>=10,trial:k>=6 && step===5&&k%3!==1,id:ringId++,taken:false,passed:false});
+   }
+   const cloud=type===2&&(step===1||step===4||step===6);
+   const wind=(type===1&&step%3===1)||(strong&&step===3&&k%2===0);
+   if(wind) drafts.push({x:x+42,y:421,w:108,used:false});
+   if(i>=2){
+     const width=62+rand()*65;
+     roofs.push({x:x+gap*.64-width/2,y:cloud?450+rand()*50:Math.max(389,535-diff*79-tier*23-(i%3===1?37*diff:0)+rand()*35),w:width,id:i,cloud});
+   }
+   step++;next+=gap;
+  }
+  // 留出屏幕两侧的过渡区，披风、挂钩、计分与碰撞共用同一条路线。
+  for(const list of [hooks,fish,roofs,arches,drafts])while(list.length&&list[0].x<px-420)list.shift();
+  while(special.length>12)special.shift();
+ }
+ extend(0);
+ return {hooks,fish,roofs,arches,drafts,special,extend};
+}
+function drawSkyLife(d,t,kind,x,stage) {
+ const {at,end,fade,oval,grad,line,path,dot,arc,flare,glow}=d;
+ if(kind===2){
+  const u=(x%2000)/2000;
+  at(476-608*u,249+35*Math.sin(6.28*u),-.10+Math.cos(t)*.05,1.23);
+  fade(.77);
+  const w=Math.sin(t*2.3)*13;
+  path([45,-4, [61,-9,69,-7,75,-25+w],[81,-19+w,78,-9,71,-6],[83,-6,88,2,90,8+w],[76,10+w,66,5,60,2],45,4],'#7fd4f1');
+  path([-56,1,[-56,-36,5,-37,21,-19],[44,-6,50,-5,65,-8],[55,18,-39,44,-56,1]],grad(-28,64,['#628ce4','#a2e3fc','#d2ffff']),'#bdedff',1.8);
+  path([-55,0,[-42,13,-15,12,8,7],[28,5,52,2,58,1],[34,23,-43,40,-55,0]],'#f0fcff');
+  path([-10,1,[-7,17,7,21+w*.4,20,20+w*.4],[12,11,-1,7,-1,1]],'#6fa7dc');
+  dot(-35,-5,3.5,'#20396d');dot(-36,-6,1.15,'white');arc(-42,-3,14,1.15,2.18,'#426bad',1.6);
+  for(let j=0;j<7;j++){const f=(t*1.1+j/7)%1;dot(-24+Math.sin(j*15)*30*f,-24-42*Math.sin(f*2.96),1+j%3,'#cdfafe')}
+  end();
+ }
+ if(kind===4||stage>8&&stage%4===1){
+  at();fade(.26);
+  for(let j=0;j<18;j++){
+   let lx=-85+32*j,y=200+35*Math.sin(t*.8+j*.43);
+   path([lx,y,lx+40,y-20,lx+6,y+108,lx-21,y+53],grad(y-20,117,[j%2?'#a7fbc8':'#75ffee','#8bfffb00']));
+  }end();
+ }
+ if(kind===1||kind===6){
+  for(let j=0;j<4;j++){
+   let a=((j*185+200-x*.19)%640+640)%640-40,b=184+(j%2)*83+Math.cos(t*1.4+j)*14;
+   at(a,b,.24*Math.sin(t+j));fade(.68);
+   if(kind===1){
+    line([0,27,[14,40,-19,52,8,68]],'#ffd8a0',2);path([0,-24,19,-4,0,30,-19,-4],'#ff8c87','#ffdec4',2);
+    path([0,-23,18,-4,0,-4,0,29,-18,-4,0,-4],'#fff0bb');
+   }else{
+    for(let k=0;k<5;k++)oval(12*Math.cos(k*1.26),12*Math.sin(k*1.26),10,10,'#ffc8e7');dot(0,0,6,'#ffce78')
+   }end()
+  }
+ }
+ if(kind===5||kind===3||stage>6){
+ for(let i=0;i<16;i++){
+   const z=(t*(kind===5?.56:.16)+i*.23)%1;
+   const x0=(((i*97-x*.077)%520+520)%520)-56-(kind===5?130*z:0);
+   const y0=kind===5?136+200*z:200+(i*137)%255+14*Math.sin(t*2+i);
+   const c=kind===5?'#ffcc82':'#cfff83';
+   if(kind===5)line([x0,y0,x0+31,y0-46],'#ffe08461',1.7);
+   glow(x0,y0,14,c+'65');flare(x0,y0,2.8+Math.sin(z*6),c)
+ }}
+}
+module.exports={skies,district,skyStream,drawSkyLife};
 
 };
 lib["games/sky"]=function(require,module,exports){
 'use strict';
 const { clamp, mix, len, random, shuffle } = require("art");
 const { relics, jewel } = require("charms");
+const {skies,district,skyStream,drawSkyLife} = require("games/skyline");
 const meta = {
   id: 'sky',
   quest: '一局金圈借力',
@@ -3526,6 +4067,12 @@ const meta = {
   salt: 14641,
   color: '#ffba86',
   book: ['kite', 'bell', 'wing', 'carp'],
+  longLead:'每 400 米换景，穿月环、乘风、踩鲸背云。',
+  longHow:[
+  ['金圈一亮就松手','练习段可一直按。之后要松手再按住。','金圈松手才算借力。连续三次唤出锦鲤。'],
+  ['每 400 米换一段新风景','踏云弹跳、借上升风。过两个月环冲刺。','抓流星灯自动冲刺，发亮的萤火鱼补护符。'],
+  ['穿过红环，守住护符','前 800 米有救援，五条金鱼补一枚护符。','第七段起，漏过红环会受到一次撞击。'],
+  ],
   bookTip: '每条路有两种彩灯，换局能遇到不同组合。',
   lead: '从夜市一路飞向 1200 米外的钟楼。',
   how: [
@@ -3638,10 +4185,17 @@ function flyingKoi(d, x, y, t) {
   end();
 }
 function create(s) {
-  let route = course(s.rand),
-    { hooks, fish, roofs } = route;
-  const d = s.d,
-    lootRand = random(s.seed ^ 0xd382ca);
+  const long=s.endless, d=s.d, lootRand=random(s.seed ^ 0xd382ca);
+  const route = long?skyStream(s.seed,s.rand,lootRand):course(s.rand);
+  const {hooks,fish,roofs,drafts=[]}=route;
+  let section=0, sprint=0, rushes=0, gifts=0, resets=0, lifts=0,bounces=0,skyLabel='',bannerUntil=0, holdNext=0, lastMeter=0;
+  const maxGuard=long?3:2;
+  const banner=(str)=>{skyLabel=str;bannerUntil=s.time+1.28};
+  function dash(){
+    sprint=2.4; rushes++; immune=Math.max(immune,2.65);magnet=Math.max(magnet,2.4);
+    s.sound('clear');s.ring(104,y,'#99fff8',66);s.burst(104,y,'#ffc573',16,160);
+    banner('星尾冲刺  ·  自动吸鱼');
+  }
   // 自由局两种花灯交替出现。额外序列不改变基础挂点。
   let lastKey = '',
     picked = [],
@@ -3657,9 +4211,9 @@ function create(s) {
     dragged = 0,
     saved = 0,
     mark = 0;
-  const special = [],
+  const special = route.special||[],
     duo = ['kite', 'bell', 'wing'].filter((_, i) => i !== s.seed % 3);
-  for (let i = 1; i < hooks.length - 1;) {
+  if(!long)for (let i = 1; i < hooks.length - 1;) {
     let deck = shuffle([...duo], lootRand);
     if (deck[0] === lastKey) [deck[0], deck[1]] = [deck[1], deck[0]];
     for (const key of deck) {
@@ -3670,7 +4224,7 @@ function create(s) {
       i += 3 + (lootRand() < 0.56 ? 1 : 0);
     }
   }
-  const arches = [4, 11, 18].map((id, k) => {
+  const arches = route.arches||[4, 11, 18].map((id, k) => {
     const h = hooks[id];
     return {
       x: h.x + 136,
@@ -3691,7 +4245,7 @@ function create(s) {
     pressed = false,
     finger = null,
     perfect = 0,
-    guard = 2,
+    guard = maxGuard,
     immune = 0;
   let seen = -1,
     ropetime = 0,
@@ -3709,7 +4263,8 @@ function create(s) {
     auto = false,
     score = 0,
     holdMsg = 0;
-  const distance = () => Math.min(1200, Math.floor(x / 5));
+  const distance = () => long ? Math.floor(x/5) : Math.min(1200, Math.floor(x / 5));
+  const total = () => score + distance()*2 + count*65;
   const ahead = () =>
     hooks.find(
       (h) =>
@@ -3725,7 +4280,7 @@ function create(s) {
     s.collect(key);
     lastItem = key;
     vfxTimer = 1.65;
-    picked.push(key);
+    picked.push(key);gifts++;if(long&&picked.length>24)picked.shift();
     const color = relics[key][2];
     if (key === 'kite') kites = 1;
     if (key === 'bell') magnet = 4;
@@ -3741,7 +4296,7 @@ function create(s) {
     // 鱼群排在前方的飞行弧线上，按常规摆荡也可收取。
     for (let i = 0; i < 8; i++) {
       let fx = x + 104 + 59 * i;
-      if (fx > goal - 15) break;
+      if (!long && fx > goal - 15) break;
       bonusFish.push({
         x: fx,
         y: clamp(y - 23 - 57 * Math.sin(i * 0.85), 296, 425),
@@ -3756,6 +4311,7 @@ function create(s) {
     glide = 0;
     seen = h.id;
     if (h.item) capture(h.item);
+    if(h.comet)dash();
     ropetime = 0;
     auto = false;
     times++;
@@ -3788,7 +4344,7 @@ function create(s) {
         s.ring(104, y, '#9effdb', 82, 0.45);
         s.sound('zip');
       }
-      if (chain >= 3 && milestone !== lastCarp && goal - x > 200) {
+      if (chain >= 3 && milestone !== lastCarp && (long||goal - x > 200)) {
         koiFlight();
         lastCarp = milestone;
       }
@@ -3801,8 +4357,7 @@ function create(s) {
       vy = Math.min(vy, -40);
       if (manual) s.sound('zip');
       else {
-        auto = true;
-        s.notice('松开手，再按住挂下一盏灯', 1.2);
+        if(long&&x<4000){ holdNext=.075;auto=false; }else{auto = true;s.notice('松开手，再按住挂下一盏灯', 1.2);}
       }
     }
     attached = null;
@@ -3827,7 +4382,17 @@ function create(s) {
     finger = null;
     auto = false;
   }
-  function finish(win) {
+  function finish(win,cash=false) {
+    if(long){
+      const dist=distance();
+      s.progress(dist,total());
+      s.finish({win:cash&&dist>=400,score:total(),title:cash?'收好这段旅程':'在屋顶歇一歇',metric:perfect,big:dist+' 米',
+        bestLabel:'最远 '+s.data.depth+' 米  ·  本局 '+total()+' 分',
+        lines:['第 '+(milestone+1)+' 段  ·  '+skies[section][0]+'  ·  月环 '+ringCount+' 个',
+        '锦鲤 '+bursts+' 次  ·  冲刺 '+rushes+' 次  ·  金鱼 '+count+' 条',
+        '借力 '+perfect+' 次   ·   最长连击 '+peak+'   ·   奇遇 '+gifts+' 次']});
+      return;
+    }
     let dist = distance();
     score += dist * 2 + count * 65 + (win ? 800 + guard * 200 : 0);
     s.finish({
@@ -3849,8 +4414,9 @@ function create(s) {
   function hitRoof() {
     if (immune > 0) return;
     const protectedOnce = kites > 0;
-    if (!guard && !protectedOnce) return finish(false);
-    if (protectedOnce) {
+    const training=long&&x<4000;
+    if (!training && !guard && !protectedOnce) return finish(false);
+    if(training)resets++;else if (protectedOnce) {
       kites--;
       saved++;
       s.ring(104, y, '#ffb5c9', 68, 0.4);
@@ -3862,7 +4428,7 @@ function create(s) {
     s.note(
       129,
       y - 43,
-      protectedOnce ? '纸鸢接住了！' : '护符 −1',
+      training?'练习救援':protectedOnce ? '纸鸢接住了！' : '护符 −1',
       protectedOnce ? '#ffdae1' : '#ffddaf',
       16
     );
@@ -3880,14 +4446,21 @@ function create(s) {
     glide = Math.max(0, glide - dt);
     carp = Math.max(0, carp - dt);
     vfxTimer = Math.max(0, vfxTimer - dt);
+    if(long){
+      holdNext=Math.max(0,holdNext-dt);
+      sprint=Math.max(0,sprint-dt);
+      for(const h of hooks) if(h!==attached&&h.drift) h.y=h.base+Math.sin(h.id+s.time*1.8)*h.drift;
+      for(const g of arches) if(g.drift)g.y=g.base+Math.sin(s.time*2.75+g.id)*34;
+    }
     effect = Math.max(0, effect - dt);
     flash = Math.max(0, flash - dt);
-    if (!attached && pressed && !auto) {
+    if (!attached && pressed && !auto && !holdNext) {
       let h = ahead();
       if (h) latch(h);
     }
     vy += (glide > 0 ? 430 : 830) * dt;
-    if (!attached) vx += (221 - vx) * dt * 0.52;
+    if (!attached) vx += (221+(long?Math.min(60,milestone*5):0) - vx) * dt * 0.52;
+    if(sprint>0&&!attached){vx=Math.max(vx,442);vy+=clamp((320-y)*15-vy*4,-1800,260)*dt;}
     x += vx * dt;
     y += vy * dt;
     if (attached) {
@@ -3904,7 +4477,7 @@ function create(s) {
       let tangent = clamp(vx * dy - vy * dx, 165, 428);
       vx = dy * tangent;
       vy = -dx * tangent;
-      if (dx > 0.77 || ropetime > 1.6) release(false);
+      if (dx > (long?.68:.77) || ropetime > 1.6) release(false);
     }
     if (y < 132) {
       y = 132;
@@ -3931,7 +4504,7 @@ function create(s) {
       s.burst(102, y, '#ffdc5e', 10, 95);
       s.sound('coin');
       if (!f.rare) fishBase++;
-      if (!f.rare && fishBase % 5 === 0 && guard < 2) {
+      if (!f.rare && (fishBase % 5 === 0 || f.firefly) && guard < maxGuard) {
         guard++;
         s.note(135, y - 35, '护符 +1', '#a5ffc7');
       }
@@ -3939,31 +4512,50 @@ function create(s) {
     for (const gate of arches) {
       if (gate.passed || gate.x > x) continue;
       gate.passed = true;
-      if (Math.abs(gate.y - y) < 46) {
+      if (Math.abs(gate.y - y) < (gate.trial?67:46)) {
         gate.taken = true;
         ringCount++;
-        score += [150, 300, 550][ringCount - 1];
+        const points=[150,300,550][(ringCount-1)%3];score+=points;
+        if(long&&ringCount%2===0)dash();
         s.ring(104, gate.y, '#fffab2', 75, 0.5);
         s.burst(104, gate.y, '#ffda85', 17, 142);
-        s.note(182, y + 50, '穿月 ' + ringCount + '/3  +' + [150, 300, 550][ringCount - 1], '#fff9c5', 15);
+        s.note(182, y + 50,long?'穿月 +'+points:'穿月 ' + ringCount + '/3  +' + points, '#fff9c5', 15);
         s.sound('coin');
-      }
+      } else if(gate.trial){hitRoof();if(s.finished)return;}
     }
     for (const f of fish) catchFish(f);
     for (const f of bonusFish) catchFish(f);
-    if (y > 581 || roofs.some((b) => x + 12 > b.x && x - 12 < b.x + b.w && y + 15 > b.y)) hitRoof();
+    for(const w of drafts)if(!w.used&&x>=w.x&&x<=w.x+w.w&&y>312&&!attached){
+      w.used=true;vx=Math.max(vx,305);vy=-283;lifts++;s.ring(104,y,'#8ffff2',44);s.sound('zip');banner('乘风越过屋脊');
+    }
+    const floor=roofs.find(b=>x+12>b.x && x-12<b.x+b.w && y+15>b.y);
+    if(floor?.cloud&&vy>0){y=floor.y-17;vy=-363;vx=Math.max(vx,299);attached=null;score+=130;bounces++;s.ring(104,y+15,'#acf4ff',52);s.sound('snap');banner('云朵弹跳  +130')}
+    else if(y>581 || (floor&&!floor.cloud))hitRoof();
     if (s.finished) return;
-    if (x >= goal) {
+    if (!long&&x >= goal) {
       finish(true);
       return;
     }
     if (x >= 2000 * (milestone + 1)) {
       milestone++;
       mark = 1.2;
+      if(long){
+       section=district(s.seed,milestone);
+       score+=300;
+       if(milestone%3===0)guard=Math.min(maxGuard,guard+1);
+       if(milestone===2)immune=Math.max(1,immune);
+       s.sound('clear');s.burst(215,163,skies[section][4],14,125);
+       s.progress(distance(),total(),true);
+       banner(milestone===2?'云鲸海  ·  松手再按，踩云弹跳':skies[section][0]+'  ·  '+skies[section][5]);
+      }
     }
   }
   function step(dt) {
     if (!s.live) return;
+    if(long){
+       route.extend(x);bonusFish=bonusFish.filter(f=>!f.taken&&f.x>=x-200);
+       if(distance()>=lastMeter+10){lastMeter=distance();s.progress(lastMeter,total())}
+    }
     mark = Math.max(0, mark - dt);
     let n = Math.max(1, Math.ceil(dt * 120));
     for (let k = 0; k < n && !s.finished; k++) move(dt / n);
@@ -3996,7 +4588,7 @@ function create(s) {
       path,
       badge,
     } = d;
-    let pace = Math.min(1, x / goal);
+    let pace = long?x%2000/2000:Math.min(1, x / goal);
     box(
       0,
       0,
@@ -4006,14 +4598,14 @@ function create(s) {
       grad(
         58,
         562,
-        pace < 0.34
+        long ? skies[section].slice(1,4): pace < 0.34
           ? ['#182152', '#875798', '#f9a387']
           : pace < 0.67
             ? ['#12274e', '#3562a4', '#fea780']
             : ['#232256', '#984a76', '#fac071']
       )
     );
-    let moonX = 315 - x * 0.019;
+    let moonX = long?249+70*Math.cos(x/2700):315 - x * 0.019;
     glow(moonX, 200, 106, '#ffdf8988');
     dot(moonX, 200, 42, '#ffe8ac');
     dot(moonX + 18, 192, 11, '#f9d798');
@@ -4043,6 +4635,7 @@ function create(s) {
             box(xx + 9 + (k % 2) * 11, top + 9 + k * 15, 6, 8, 1, i ? '#e4908175' : '#ffbe964a');
       }
     }
+    if(long)drawSkyLife(d,s.time,section,x,milestone);
     if (carp > 0) {
       const passed = 3.6 - carp;
       at();
@@ -4056,7 +4649,7 @@ function create(s) {
       end();
     }
     let dx = 104 - x;
-    if (goal + dx < 515) {
+    if (!long && goal + dx < 515) {
       let xx = goal + dx;
       box(xx - 38, 286, 76, 311, 4, '#533b63', ink, 2);
       path([xx - 51, 290, xx, 185, xx + 51, 290], '#a84e66', ink, 3);
@@ -4068,10 +4661,25 @@ function create(s) {
     for (let b of roofs) {
       let xx = b.x + dx;
       if (xx > 412 || xx + b.w < -20) continue;
+      if(b.cloud){
+        glow(xx+b.w/2,b.y+22,74,'#81eff879');
+        for(let j=0;j<5;j++)oval(xx+b.w*(j+.5)/5,b.y+24,b.w*.26,20+Math.sin(j*.8)*6,'#b0dafa');
+        line([xx,b.y+9,xx+b.w,b.y+9],'#fffbe7',4);
+        line([xx+b.w/2-9,b.y+28,xx+b.w/2,b.y+19,xx+b.w/2+9,b.y+28],'#2e659a',3);
+        continue;
+      }
       box(xx, b.y, b.w, 618 - b.y, 4, '#241f41', ink, 2);
       box(xx - 5, b.y - 3, b.w + 10, 14, 5, '#c35356', ink, 2);
       line([xx - 2, b.y, xx + b.w + 1, b.y], '#ffae79', 3);
       for (let a = 17; a < b.w - 4; a += 21) box(xx + a - 6, b.y + 21, 10, 19, 3, '#ffcb79');
+    }
+    for(const wind of drafts){
+      const xx=wind.x+dx;if(xx<-125||xx>414)continue;
+      box(xx,317,wind.w,222,16,grad(317,222,['#69fcef00','#65f4e632','#75fff5a6']));
+      for(let i=0;i<6;i++){
+        const yy=518-((s.time*113+i*47)%156),px=xx+20+(i%3)*32;
+        line([px-7,yy+7,px,yy,px+7,yy+7],'#8efbf3',2);
+      }
     }
     if (x < 165) {
       box(-55 + dx, 416, 90, 222, 2, '#282445');
@@ -4081,6 +4689,19 @@ function create(s) {
       let xx = gate.x + dx,
         yy = gate.y;
       if (xx < -38 || xx > 435 || gate.passed) continue;
+      if(gate.trial){
+        glow(xx,yy,95,'#ee587974');
+        line([xx,154,xx,yy-68],'#ff8096',2.8);
+        line([xx,yy+68,xx,562],'#ff8096',2.8);
+        for(let i=-2;i<=2;i++){
+          if(i===0)continue;
+          d.star(xx,yy+Math.sign(i)*(56+Math.abs(i)*17),7,'#ff7187',cream,1.4)
+        }
+        oval(xx,yy,24,67,'#ffd56924','#ff7999',6.5);
+        oval(xx,yy,24,67,null,'#ffedae',2.4);
+        badge(clamp(xx,58,328),yy-113,95,25,'#ffafbe','穿过红环',13.2);
+        continue;
+      }
       glow(xx, yy, 70, '#fff3b472');
       oval(xx, yy, 21, 49, '#fffccd24', '#bc6e42', 5.5);
       oval(xx, yy, 21, 49, null, '#ffe78f', 3.2);
@@ -4099,6 +4720,7 @@ function create(s) {
         glow(xx, h.y, 52, '#fff29496');
         dot(xx, h.y, 23 + 2 * Math.sin(5 * s.time), null, focus ? cream : gold, 2);
       }
+      if(h.comet&&h.id>=seen){glow(xx,h.y,58,'#ffc96ec2');for(let k=0;k<3;k++)flare(xx+Math.cos(s.time*2+k*2)*28,h.y+Math.sin(s.time*2+k*2)*28,6,gold)}
       if (h.item && h.id >= seen) {
         const c = relics[h.item][2];
         line([xx, h.y + 12, xx, h.y + 29], c, 2.1);
@@ -4115,7 +4737,7 @@ function create(s) {
         xx,
         yy,
         f.rare ? 0.89 : 1.05,
-        f.rare ? '#ff8582' : gold,
+        f.firefly?'#adff82':f.rare ? '#ff8582' : gold,
         f.moving ? Math.atan2(yy - y, xx - 104) : -0.21
       );
     }
@@ -4154,6 +4776,7 @@ function create(s) {
         end();
       }
     }
+    if(sprint){glow(104,y,56,'#64f4f5a8');for(let j=0;j<5;j++)line([52,y+10*(j-2),87,y+7*(j-2)],j%2?gold:'#9affec',3);}
     if (s.complete) {
       for (let j = 0; j < 4; j++)
         flare(74 - j * 12, y - 10 + Math.cos(s.time * 5 + j) * 9, j % 2 ? 4 : 2.5, gold);
@@ -4163,9 +4786,9 @@ function create(s) {
       runner(d, 104, y, clamp(vy / 900, -0.39, 0.46), 1, s.time, good());
     if (good()) badge(105, y - 46, 92, 26, gold, '松手借力！', 13.5);
     s.hud([
-      ['飞行距离', distance() + ' m'],
+      [long?(milestone+1)+' · '+skies[section][0]:'飞行距离', distance() + ' m'],
       ['完美借力', perfect, gold],
-      ['护符', guard + ' / 2', guard ? teal : pink],
+      [long&&milestone<2?'练习保护':'护符',guard+' / '+maxGuard, guard ? teal : pink],
     ]);
     box(21, 128, 348, 6, 3, '#1e1942');
     box(21, 128, Math.max(4, pace * 348), 6, 3, gold);
@@ -4181,9 +4804,11 @@ function create(s) {
               ? '等待下一盏灯笼'
               : '按住，挂上下一盏灯';
     for (const g of arches) {
-      const u = 22 + (346 * g.x) / goal;
+      if(long&&Math.floor(g.x/2000)!==milestone)continue;
+      const u = 22 + 346*(long?g.x%2000/2000:g.x/goal);
       dot(u, 131, 5, g.taken ? '#8affde' : g.passed ? '#795575' : '#ffe0a1', ink, 1.4);
     }
+    if(long&&s.time<bannerUntil)badge(195,158,254,27,skies[section][4],skyLabel,13.2);
     d.fish(38, 624, 0.9);
     text(count, 56, 624, 14, cream, 700, 'left', 48);
     if (vfxTimer > 0 && lastItem) {
@@ -4223,12 +4848,13 @@ function create(s) {
         700
       );
     }
-    text('月环 ' + ringCount + '/3', 354, 624, 13.4, gold, 750, 'right');
+    text(long?'月环 '+ringCount:'月环 ' + ringCount + '/3', 354, 624, 13.4, gold, 750, 'right');
     box(23, 651, 344, 59, 20, good() ? gold : pressed ? '#ffeac6' : '#ffba86', ink, 2);
     text(message, 195, 681, 19, ink, 900);
     text(
       !s.live
-        ? '连续三次金圈借力   ·   唤出锦鲤'
+        ? (long?'每 400 米换景   ·   前 800 米自动接灯':'连续三次金圈借力   ·   唤出锦鲤')
+        :long?(sprint?'星尾冲刺  '+sprint.toFixed(1)+' 秒  ·  点亮路途':(milestone<2?'练习保护，按住可自动接灯':arches.some(g=>g.trial&&!g.passed&&g.x-x<630)?'穿过红环，守住护符':ringCount%2?'再穿一环就冲刺':'下一站 '+skies[district(s.seed,milestone+1)][0])+'  ·  还差 '+(400-distance()%400)+' 米')
         : magnet > 0 && !(vfxTimer > 0 && lastItem === 'bell')
           ? '招鱼铃生效中   ·   ' + magnet.toFixed(1) + ' 秒'
           : kites
@@ -4241,6 +4867,7 @@ function create(s) {
     );
   }
   return {
+    cashout:()=>finish(false,true),
     paint,
     touch,
     step,
@@ -4254,7 +4881,7 @@ function create(s) {
       vx,
       vy,
       score,
-      distance: distance(),
+      distance: distance(),milestone,section,resets,rushes,lifts,bounces,sprint,maxGuard,world:[hooks.length,fish.length,roofs.length,drafts.length,arches.length,bonusFish.length],
       attached: attached && attached.id,
       canBoost: good(),
       held: pressed,
@@ -4302,6 +4929,12 @@ const meta = {
   tag: '同屏对战',
   color: '#8bf4ec',
   book: deck,
+  longLead:'三分换场，不限时，累计夺下更多球场。',
+  longHow:[
+   ['球桌会变，比赛一直继续','每场先到三分的一方拿下一场，立即换场。','青方守下半场，双人可各守一边。'],
+   ['中线争夺道具','双子球会分裂，冰晶盾挡球，巨掌星扩拍。','速度壁加速，撞弹簧柱会转向。'],
+   ['借星门绕过球拍','从发光侧门射进去，球会从对侧门出来。','选经典赛可关闭道具和特殊地形。']
+  ],
   bookTip: '用你的球拍把球打过中线道具。双人同屏共用图鉴。',
   lead: '先得五分。选道具赛抢中线，经典赛纯拼球技。',
   how: [
@@ -4349,6 +4982,37 @@ function paddle(d, x, y, r, side, t = 0, grow = false) {
 function create(s, opts = {}) {
   const d = s.d,
     rd = s.rand;
+  const long=s.endless;
+  const rinks=[
+   ['霓虹场','#83f3df','三分换场，先抢中线道具'],
+   ['弹簧港','#f5cc71','撞亮柱反弹，绕开对手的拍子'],
+   ['疾风湾','#ffa282','擦过橙色侧墙，球会加速'],
+   ['星门岛','#caacff','从紫色侧门穿到另一边'],
+   ['双星湖','#9adcff','每次发球先争双子球'],
+  ];
+  let series=[0,0],goals=[0,0],set=0,arena=0,switches=0,portals=0,speeds=0;
+  let rinkDeck=[];
+  const seriesScore=()=>goals[mode===2&&goals[0]>goals[1]?0:1]*155+peak*15+Math.max(0,mode===2?Math.max(...series):series[1])*420;
+  function newRink(){
+    if(!items)return 0;
+    if(set<5)return set;
+    if(!rinkDeck.length){
+      rinkDeck=shuffle([1,2,3,4],lot);
+      if(rinkDeck[0]===arena)[rinkDeck[0],rinkDeck[1]]=[rinkDeck[1],rinkDeck[0]];
+    }
+    return rinkDeck.shift()
+  }
+  function bank(){
+    const p=seriesScore();
+    s.progress(set,p);
+    modeStep='done';twin=null;star=null;
+    const winner=series[0]===series[1]?'平分秋色':series[0]>series[1]?'粉方领先':'青方领先';
+    s.finish({score:p,win:mode===2?set>0:series[1]>series[0],title:'联赛小结  ·  '+winner,metric:peak,
+      big:series[1]+'  :  '+series[0],bestLabel:'胜场  ·  青方在左，粉方在右',
+      lines:['总进球  '+goals[1]+' 比 '+goals[0]+'  ·  最高 '+peak+' 拍','换场 '+set+' 次  ·  本场 '+tally[1]+' 比 '+tally[0],
+      items?'触发道具 '+nItems+' 次  ·  星门穿越 '+portals+' 次':'经典联赛  ·  有效击球 '+hits+' 次'],
+      nextLabel:'再打一轮联赛',altLabel:'同样开局',alt:()=>s.retry(true)})
+  }
   let mode = clamp(Math.floor(opts.vs == null ? +s.data.settings.vs || 0 : opts.vs), 0, 2);
   if (s.daily) mode = 1;
   let items = s.daily || (opts.items == null ? s.data.settings.items !== false : !!opts.items);
@@ -4376,7 +5040,7 @@ function create(s, opts = {}) {
   function pad() {
     if (!items || star || twin) return;
     if (!bag.length) newBag();
-    const key = bag.shift();
+    const key = long&&arena===4&&nextItem<=0&&rally===0?'split':bag.shift();
     turn++;
     prevItem = key;
     const side = lot() > 0.5 ? 1 : -1;
@@ -4397,7 +5061,7 @@ function create(s, opts = {}) {
   let ball = { x: C, y: mid, vx: 0, vy: 0 },
     tally = [0, 0],
     modeStep = 'ready',
-    duration = 90,
+    duration = long?0:90,
     overtime = 20,
     wait = 0,
     serveTo = 1;
@@ -4435,7 +5099,7 @@ function create(s, opts = {}) {
   function release() {
     modeStep = 'play';
     let ang = (rd() - 0.5) * 1.09;
-    let v = mode === 1 ? 313 : 261;
+    let v = (mode === 1 ? 313 : 261)+(long&&items?Math.min(70,set*9):0);
     ball.vx = Math.sin(ang) * v;
     ball.vy = (serveTo ? 1 : -1) * Math.cos(ang) * v;
     pad();
@@ -4487,7 +5151,18 @@ function create(s, opts = {}) {
     s.burst(C, side ? top + 13 : bot - 13, colors[side], 32, 260);
     s.sound('clear');
     s.shakeIt(4.2);
-    if (tally[side] >= 5 || duration <= 0) return over();
+    if(long){
+      goals[side]++;
+      if(tally[side]===3){
+        series[side]++;set++;
+        tally=[0,0];arena=newRink();
+        note=(side?'青方':'粉方')+'拿下第 '+set+' 场';
+        countdown(1.86,1-side);
+        s.progress(set,seriesScore(),true);
+        return
+      }
+      s.progress(set,seriesScore());
+    }else if (tally[side] >= 5 || duration <= 0) return over();
     note = txt;
     countdown(1.35, 1 - side);
   }
@@ -4505,7 +5180,7 @@ function create(s, opts = {}) {
       strong = mode === 1;
     aiTime -= dt;
     if (aiTime > 0) return;
-    aiTime = strong ? 0.058 + rd() * 0.031 : 0.123 + rd() * 0.085;
+    aiTime = (strong ? 0.058 + rd() * 0.031 : 0.123 + rd() * 0.085)*(long?1-Math.min(.27,Math.max(0,series[1]-series[0])*0.06):1);
     let error = (rd() - 0.5) * (strong ? 22 : 56);
     const b = threat;
     if (b.y < mid + 21 || b.vy < 0) {
@@ -4603,7 +5278,7 @@ function create(s, opts = {}) {
       i = b.owner,
       c = relics[pick][2];
     nItems++;
-    gained[i].push(pick);
+    gained[i].push(pick);if(long&&gained[i].length>24)gained[i].shift();
     pulse = 0.6;
     if (i === 1 || mode === 2) s.collect(pick);
     if (pick === 'guard') ice[i] = 6;
@@ -4637,7 +5312,7 @@ function create(s, opts = {}) {
     s.ring(star.x, mid, c, 52, 0.32);
     s.note(clamp(star.x, 83, 307), mid - 31, (i ? '青方' : '粉方') + ' · ' + relics[pick][0], c, 15, 0.74);
     star = null;
-    nextItem = 3.7;
+    nextItem = long?Math.max(2,3.5-set*.19):3.7;
   }
   function rescue(b, i) {
     ice[i] = 0;
@@ -4652,7 +5327,7 @@ function create(s, opts = {}) {
     s.sound('snap');
   }
   function physics(dt, b) {
-    b.hush -= dt;
+    b.hush -= dt;b.portal=Math.max(0,(b.portal||0)-dt);
     b.idle += dt;
     b.fire = Math.max(0, b.fire - dt);
     let wall = false;
@@ -4663,6 +5338,21 @@ function create(s, opts = {}) {
       b.vy *= 1 - dt * 0.099;
     }
     bats.forEach((a, i) => strike(a, i, b));
+    if(arena===1){
+      for(const side of [-1,1]){
+        const bx=C+side*113, by=mid+side*43;
+        if(len(b.x-bx,b.y-by)<pr+14 && (b.x-bx)*b.vx+(b.y-by)*b.vy<0){
+          switches++;s.ring(bx,by,'#ffdda1',35,.26);
+        }
+        bounce(bx,by,14,b)
+      }
+    }
+    if(arena===3&&!b.portal && Math.abs(b.y-mid)<65 && ((b.x<=L+pr && b.vx<0)||(b.x>=R-pr && b.vx>0))){
+      s.ring(b.x,b.y,'#d699ff',42);
+      b.x=b.vx<0?R-pr-2:L+pr+2;b.y=2*mid-b.y;b.portal=.2;
+      if(b.tail)b.tail=[];else trail=[];
+      s.ring(b.x,b.y,'#89dbff',42);portals++;s.sound('zip')
+    }
     if (b.x < L + pr) {
       b.x = L + pr;
       b.vx = Math.abs(b.vx);
@@ -4672,6 +5362,13 @@ function create(s, opts = {}) {
       b.x = R - pr;
       b.vx = -Math.abs(b.vx);
       wall = true;
+    }
+    if(wall&&arena===2&&Math.abs(b.y-mid)<169){
+      const v=len(b.vx,b.vy);
+      if(v>0){
+        const factor=Math.min(840,v*1.24)/v;b.vx*=factor;b.vy*=factor;b.fire=.7;
+        speeds++;s.burst(b.x,b.y,'#ffc665',9,97);
+      }
     }
     if (wall) {
       s.sound('plink');
@@ -4710,8 +5407,8 @@ function create(s, opts = {}) {
       return;
     }
     if (modeStep !== 'play') return;
-    duration = Math.max(0, duration - dt);
-    if (!duration) {
+    duration = long?duration+dt:Math.max(0, duration - dt);
+    if (!long&&!duration) {
       overtime -= dt;
       if (tally[0] !== tally[1] || overtime <= 0) return over();
     }
@@ -4809,6 +5506,22 @@ function create(s, opts = {}) {
       for (let x of [56, 334]) dot(x, i ? 489 : 290, 14, null, colors[i] + '72', 1.8);
       line([L, i ? 514 : 264, R, i ? 514 : 264], colors[i] + '31', 1.5);
     }
+    if(arena===1){
+      for(const side of [-1,1]){
+        const x=C+side*113,y=mid+side*43;
+        glow(x,y,37,'#fec56868');dot(x,y,15.5,'#b46a47',ink,2);dot(x,y-2,12.5,'#ffcb65',cream,1.8);d.star(x,y-2,9,'#cf6b39',cream,1.1)
+      }
+    }
+    if(arena===2||arena===3){
+      for(const side of [-1,1]){
+        const x=side<0?L:R,col=arena===2?'#ff9059':side<0?'#dc93ff':'#8ab8ff',height=arena===2?169:65;
+        glow(x,mid,94,col+'66');box(x-7,mid-height,14,height*2,7,col);
+        for(let j=0;j<9;j++){
+          const y=mid-height+((j/9+s.time*.45)%1)*height*2;
+          line([x-side*8,y-5,x-side*14,y,x-side*8,y+5],col,2.3)
+        }
+      }
+    }
     for (let i = 20; i < 371; i += 18) line([i, mid, i + 9, mid], '#b8aefa68', 2);
     dot(C, mid, 62, '#222149', '#999dd377', 2);
     dot(C, mid, 48, null, '#999dd333', 1.6);
@@ -4861,7 +5574,7 @@ function create(s, opts = {}) {
         at(xx, u, !i && both ? Math.PI : 0);
         text((i ? '青方  ' : '粉方  ') + tally[i], -119, 0, 19, colors[i], 900);
         text(
-          duration ? Math.ceil(duration) + ' 秒' : '加时 ' + Math.ceil(overtime) + ' 秒',
+          long?(set+1)+' · '+(items?rinks[arena][0]:'经典场'): duration ? Math.ceil(duration) + ' 秒' : '加时 ' + Math.ceil(overtime) + ' 秒',
           0,
           0,
           15.8,
@@ -4872,7 +5585,7 @@ function create(s, opts = {}) {
           const typ = ice[i] > 0 ? 'guard' : 'giant';
           jewel(d, typ, 87, 0, 11, s.time, false);
           text((ice[i] || bats[i].power).toFixed(1) + ' 秒', 131, 0, 14, relics[typ][2], 800);
-        } else text('先得 5 分', 120, 0, 14, '#c2c6e9', 600);
+        } else text(long?'胜场 '+series[i]:'先得 5 分', 120, 0, 14, long?rinks[arena][1]:'#c2c6e9', 600);
         end();
       }
       let info = both
@@ -4898,9 +5611,10 @@ function create(s, opts = {}) {
         info = '下一件  ·  ' + relics[bag[0]][0];
         tint = relics[bag[0]][2];
       }
+      if(long&&modeStep==='wait'){info=items?rinks[arena][2]:'每场三分，双方可随时暂停结算'; tint=rinks[arena][1]}
       text(info, 195, 731, 13.6, tint, 670, 'center', star ? 249 : 337);
     } else if (!s.daily) {
-      text('先得 5 分', 78, 92, 16, cream, 750);
+      text(long?'三分换场':'先得 5 分', 78, 92, 16, cream, 750);
       for (let i = 0; i < 2; i++) {
         const sel = items === (i === 0);
         s.btn(
@@ -4977,7 +5691,7 @@ function create(s, opts = {}) {
         jewel(d, key, 118, 332, 13, s.time);
         text('第一件  ·  ' + relics[key][0], 207, 332, 14.5, col, 750);
       } else
-        text(both ? '两人各守一边，先到五分获胜' : '你守青色球门，挥拍能加速', 195, 328, 14, '#d4cef3');
+        text(long?'三分换场，暂停可结算':both ? '两人各守一边，先到五分获胜' : '你守青色球门，挥拍能加速', 195, 328, 14, '#d4cef3');
       modes.forEach((k, i) => {
         let yes = mode === i;
         if (s.daily && !yes) return;
@@ -4999,7 +5713,7 @@ function create(s, opts = {}) {
           ? s.host.home
             ? '双指各守半场，或粉方用 WASD、青方用方向键'
             : '请两人面对面坐好，按住各自半场'
-          : '你守青色球门   ·   按住下半场挥拍',
+          : long?'你守青色球门  ·  不限时，暂停可结算':'你守青色球门   ·   按住下半场挥拍',
         195,
         742,
         12.8,
@@ -5017,6 +5731,7 @@ function create(s, opts = {}) {
     }
   }
   return {
+    cashout:bank,
     paint,
     step,
     touch,
@@ -5024,7 +5739,7 @@ function create(s, opts = {}) {
     key,
     replay: () => ({ vs: mode, items }),
     status: () => ({
-      mode,
+      mode,series:series.slice(),goals:goals.slice(),set,arena,switches,portals,speeds,
       modeStep,
       wait,
       duration,
@@ -5055,8 +5770,8 @@ const { pen, clamp, random, TAU } = require("art");
 const { relics, jewel } = require("charms");
 const W = 390,
   H = 760,
-  storeKey = 'yeyou.2.',
-  oldKey = 'yeyou.1.';
+  storeKey = 'yeyou.3.',
+  oldKey = 'yeyou.2.', firstKey='yeyou.1.';
 function today() {
   let d = new Date();
   return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -5065,15 +5780,16 @@ function read(host, id) {
   let v = {};
   try {
     const raw = host.read(storeKey + id);
-    if (raw == null) {
-      const old = JSON.parse(host.read(oldKey + id) || '{}') || {};
-      // 只继承长期进度，不把初版的局数、得分、投票、时长混进新版。
-      v = { stars: old.stars, rank: old.rank, medal: old.medal, settings: old.settings };
+    if (raw == null || raw==='') {
+      const old = JSON.parse(host.read(oldKey + id) || host.read(firstKey + id) || '{}') || {};
+      // 继承旧版的进度和图鉴。每版单独计算战报。
+      v = { found:old.found, stars: old.stars, rank: old.rank, medal: old.medal, highCombo:old.highCombo, settings: old.settings };
     } else v = JSON.parse(raw || '{}') || {};
   } catch (_) {}
   let safe = {};
   for (let k of [
     'best',
+    'longBest', 'depth',
     'starts',
     'rounds',
     'wins',
@@ -5106,7 +5822,7 @@ const chimeKey = storeKey + 'audio';
 function soundOn(h) {
   try {
     const choice = h.read(chimeKey);
-    return (choice == null ? h.read(oldKey + 'audio') : choice) !== 'off';
+    return (!choice ? h.read(oldKey + 'audio') || h.read(firstKey+'audio') : choice) !== 'off';
   } catch (_) {
     return true;
   }
@@ -5133,6 +5849,7 @@ class Session {
     this.fingers = {};
     this.token = 0;
     this.daily = !!params.daily;
+    this.endless = !!params.endless && !this.daily;
     this.mode = params.mode || '';
     this.g = null;
     this.reset(false, params);
@@ -5151,6 +5868,8 @@ class Session {
   reset(same = false, opts = {}) {
     if (this.live && !this.finished) this.record(false);
     if (opts.daily != null) this.daily = !!opts.daily;
+    if (opts.endless != null) this.endless = !!opts.endless;
+    if (this.daily) this.endless = false;
     this.day = same && this.day ? this.day : today();
     if (!same || !this.seed) {
       const prev = this.seed;
@@ -5172,6 +5891,8 @@ class Session {
     this.finished = false;
     this.elapsed = 0;
     this.task = 0;
+    this.depth = 0;
+    this.startBest = this.endless ? this.data.longBest : this.data.best;
     this.time = 0;
     this.result = {};
     this.modal = '';
@@ -5232,6 +5953,18 @@ class Session {
     }
     this.save();
   }
+  // 距离、站次、出餐数等，只在跨过里程碑时写入长期记录。
+  progress(depth, score, milestone=false) {
+    if(!this.endless || !this.live) return;
+    this.depth=Math.max(this.depth,Math.floor(depth));
+    this.data.depth=Math.max(this.depth,this.data.depth);
+    this.data.longBest=Math.max(this.data.longBest,Math.floor(score));
+    if(milestone) this.save();
+  }
+  settle(){
+    if(!this.endless || !this.live || this.finished || !this.g.cashout) return;
+    this.g.cashout();
+  }
   record(ended) {
     if (!this.live) return;
     let b = this.data;
@@ -5248,14 +5981,15 @@ class Session {
     this.finished = true;
     const b = this.data,
       score = Math.max(0, Math.floor(options.score || 0)),
-      best = score > b.best;
+      best = score > this.startBest;
     b.rounds++;
     if (options.win) b.wins++;
     b.highCombo = Math.max(b.highCombo, Math.floor(options.metric || 0));
     let medal = this.m.badges.filter((x) => b.highCombo >= x).length;
     let stamp = medal > b.medal;
-    b.medal = medal;
-    if (best) b.best = score;
+    b.medal = Math.max(b.medal,medal);
+    if(this.endless) b.longBest=Math.max(score,b.longBest);
+    else if (best) b.best = score;
     if (this.daily && b.day === this.day) b.dayBest = Math.max(b.dayBest, score);
     this.result = Object.assign(
       { title: options.win ? '漂亮！' : '再来一把', lines: [], unit: '分', score, win: false },
@@ -5348,7 +6082,17 @@ class Session {
       else this.show('leave');
     });
 
-    text(this.title, 55, 30, 21, '#fff5d9', 900, 'left', 162);
+    const canSwitch=!this.daily&&!this.live&&!this.finished;
+    text(this.title, 55, this.daily ? 30 : 22.5, this.daily ? 21 : 18.5, '#fff5d9', 900, 'left', 117);
+    if(!this.daily){
+      text((this.endless?'∞ 无尽':'短局')+(canSwitch?'  ·  切换':''),56,43.5,11.8,canSwitch?this.col:'#c4c8df',700,'left',114);
+      if(canSwitch)this.hit(111,30,120,54,()=>{
+        if(this.live||this.finished)return;
+        this.reset(false,{...this.g.replay?.(),endless:!this.endless});
+        this.lock=this.clock+0.09;
+        this.host.modeChange?.(this);
+      },'切换长短局')
+    }
     if (this.m.book) {
       const color = this.complete ? '#ffdb76' : this.col;
       box(177, 14, 99, 32, 16, color + '1d', color + '76', 1);
@@ -5583,13 +6327,14 @@ class Session {
       });
       row(393, '怎么玩', () => this.help());
       row(451, '音效' + (this.audio ? '已开启' : '已关闭'), () => this.toggle());
-      if (this.host.home)
+      if(this.live && this.endless)row(509,'结算本局，保存成绩',()=>this.settle());
+      else if (this.host.home)
         row(509, '退出本局，回游艺场', () => (this.live ? this.show('leave') : this.quit()));
       else row(509, this.daily ? '切换自由局' : '挑战今日同局', () => this.dailySwitch());
       text(
         this.noStore
           ? '本机存储不可用，本次仅在内存记录'
-          : '本机已结算 ' + this.data.rounds + ' 局   ·   最高 ' + this.data.best,
+          : '本机已结算 ' + this.data.rounds + ' 局   ·   最高 ' + (this.endless?this.data.longBest:this.data.best),
         195,
         565,
         13,
@@ -5599,18 +6344,18 @@ class Session {
       frame(
         234,
         268,
-        m === 'leave' ? '离开这局？' : m === 'daily' ? '切换模式？' : '重新来一局？',
-        '当前进度会结束，已存的最佳成绩保留。'
+        m === 'leave' ? (this.endless?'现在结算？':'离开这局？') : m === 'daily' ? '切换模式？' : '重新来一局？',
+        m==='leave'&&this.endless?'保存这次成绩，还能给游戏投票。':'当前进度会结束，已存的最佳成绩保留。'
       );
-      top(369, m === 'leave' ? '退出本局' : m === 'daily' ? '确定切换' : '确认重开', () => {
-        if (m === 'leave') this.quit();
+      top(369, m === 'leave' ? (this.endless?'结算本局':'退出本局') : m === 'daily' ? '确定切换' : '确认重开', () => {
+        if (m === 'leave') { if(this.endless)this.settle();else this.quit(); }
         else if (m === 'daily') this.reset(false, { daily: !this.daily });
         else this.retry(true);
       });
       row(438, '继续玩', done);
     } else if (m === 'help') {
-      frame(119, 522, this.title, this.m.lead);
-      this.m.how.forEach(([k, v, w], i) => {
+      frame(119, 522, this.title, this.endless?this.m.longLead:this.m.lead);
+      (this.endless && this.m.longHow || this.m.how).forEach(([k, v, w], i) => {
         let y = 240 + i * 94;
         d.dot(61, y, 13, accent);
         text(i + 1, 61, y + 1, 15, ink, 900);
@@ -5618,7 +6363,7 @@ class Session {
         text(v, 50, y + 31, 14.3, fg, 500, 'left', 289);
         if (w) text(w, 50, y + 54, 14.3, fg, 500, 'left', 289);
       });
-      text(this.m.tip, 195, 536, 13.3, accent, 700, 'center', 297);
+      text(this.endless?'点暂停可随时结算，本机保留个人最佳。':this.m.tip, 195, 536, 13.3, accent, 700, 'center', 297);
       top(588, '知道了', () => this.show(this.prev));
     } else if (m === 'result') {
       let b = this.data,
@@ -5629,7 +6374,7 @@ class Session {
       text(
         o.best
           ? '刷新本机最佳！'
-          : o.bestLabel || '本机最佳  ' + b.best + (this.daily ? '    今日最高  ' + b.dayBest : ''),
+          : o.bestLabel || '本机最佳  ' + (this.endless?b.longBest:b.best) + (this.daily ? '    今日最高  ' + b.dayBest : ''),
         195,
         246,
         14,
@@ -5733,6 +6478,8 @@ class Session {
       live: this.live,
       finished: this.finished,
       daily: this.daily,
+      endless:this.endless,
+      depth:this.depth,
       seed: this.seed,
       elapsed: this.elapsed,
       view: this.g.status(),
@@ -6041,7 +6788,7 @@ const hall = $('hall'),
   board = $('board'),
   game = $('play');
 const labels = [
-  ['12 珠连发', '连击落下流星雨'],
+  ['五珠起步', '弹珠穿过灯阵，连击召来流星雨。'],
   ['60 秒经营', '把握火候，连出完美串'],
   ['36 关解谜', '扳动道岔，送猫车回家'],
   ['锦鲤夜游', '荡过月环，唤出锦鲤'],
@@ -6057,6 +6804,7 @@ let session = null,
   sound = null,
   report = '',
   daily = false,
+  longPlay = true,
   cache = {},
   focusCard = null,
   posterSeq = 0;
@@ -6190,9 +6938,21 @@ function summary() {
   $('saveMsg').hidden = !bad;
   return rows;
 }
-function mode(v) {
+const continuousLabels = [['无尽长街','点宝石看效果，改向暴击'],['无尽夜市','守住炉火，解锁新摊位'],['无尽车站','自动通往下一站'],['无尽飞行','乘风穿月，闯过花灯城'],['无限联赛','轮换球场，抢双子球']];
+function mode(v,endless = !v) {
   daily = v;
-  $('free').setAttribute('aria-pressed', String(!v));
+  longPlay = !!endless && !v;
+  $('free').setAttribute('aria-pressed', String(!v&&!longPlay));
+  $('infinite').setAttribute('aria-pressed',String(longPlay));
+  all.forEach((m,i)=>{
+    const card=document.querySelector('[data-id="'+m.id+'"]');
+    if(!card) return;
+    const info=longPlay?continuousLabels[i]:labels[i];
+    card.querySelector('.chip').textContent=info[0];
+    card.querySelector('.subtitle').textContent=info[1];
+    if(card.querySelector('.place'))card.querySelector('.place').title=m.title;
+  });
+  window.onHallMode?.(v,longPlay);
   $('today').setAttribute('aria-pressed', String(v));
   $('daynote').hidden = !v;
   if (v) {
@@ -6205,11 +6965,10 @@ function mode(v) {
   }
 }
 $('today').onclick = () => mode(true);
-$('free').onclick = () => mode(false);
+$('free').onclick = () => mode(false,false);
+$('infinite').onclick = () => mode(false,true);
 const titles = {};
-const order=all.map((_,i)=>i);
-for(let j=order.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
-order.forEach(i=>{const m=all[i];
+all.forEach((m, i) => {
   const btn = document.createElement('button');
   btn.className = 'game';
   btn.dataset.id = m.id;
@@ -6229,7 +6988,7 @@ order.forEach(i=>{const m=all[i];
     (i ? '' : '开一局') +
     icon('arrow') +
     '</span></span>';
-  $('cards').insertBefore(btn,$('shuffle'));
+  $('cards').appendChild(btn);
   let c = btn.querySelector('canvas');
   cover(c, m.id, 0);
   titles[m.id] = c;
@@ -6267,6 +7026,17 @@ function size() {
   host.c.setTransform(screen.width / W, 0, 0, screen.height / H, 0, 0);
   session.draw();
 }
+function explain(m,long) {
+  const guide=$('guide');
+  guide.style.setProperty('--accent',m.color);
+  let info=long?m.longHow:m.how;
+  guide.innerHTML='<h2>'+m.title+'</h2><p>'+(long?m.longLead:m.lead)+'</p>'+info.map(([t,a,b])=>'<h3>'+t+'</h3><p>'+a+(b||'')+'</p>').join('');
+  screen.setAttribute('aria-label',m.title+'。'+(long?m.longLead:m.lead));
+}
+function setHash(m,s){
+  try{history.replaceState(null,'','#'+m.id+(s.daily?'/today':s.endless?'':'/short'));}catch(_){}
+}
+host.modeChange=s=>{ mode(s.daily,s.endless); setHash(s.m,s);explain(s.m,s.endless) };
 function openGame(m, init = {}) {
   if (!m || session) return;
   scroll = window.scrollY;
@@ -6275,25 +7045,12 @@ function openGame(m, init = {}) {
   game.hidden = false;
   active = m;
   prev = null;
-  let guide = $('guide');
-  guide.style.setProperty('--accent', m.color);
-  guide.innerHTML =
-    '<h2>' +
-    m.title +
-    '</h2><p>' +
-    m.lead +
-    '</p>' +
-    m.how.map(([t, a, b]) => '<h3>' + t + '</h3><p>' + a + (b || '') + '</p>').join('');
-  session = new Session(host, m, { daily, ...init });
+  session = new Session(host, m, { daily, endless:longPlay, ...init });
   document.title = m.title + ' · 夜猫游艺场';
-  screen.setAttribute('aria-label', m.title + '。' + m.lead);
+  explain(m,session.endless);
   size();
   screen.focus({ preventScroll: true });
-  if (!init.viaHash) {
-    try {
-      history.replaceState(null, '', '#' + m.id + (session.daily ? '/today' : ''));
-    } catch (_) {}
-  }
+  if (!init.viaHash) setHash(m,session);
 }
 let suppressUntil = 0;
 // 触屏松手即离开画布时，屏蔽合成 click 穿透至下面的游戏卡。新触点立即解除。
@@ -6326,7 +7083,7 @@ function home(clean) {
   game.hidden = true;
   markSound();
   summary();
-  document.title = '夜猫游艺场 · 奇遇版';
+  document.title = '夜猫游艺场 · 15 款合集';
   if (clean)
     try {
       history.replaceState(null, '', location.pathname + location.search);
@@ -6339,13 +7096,17 @@ function home(clean) {
 function onHash() {
   let [id, day] = location.hash.slice(1).split('/');
   let m = all.find((x) => x.id === id);
+  if(currentRoom&&currentRoom.id===id)return;
+  if(currentRoom)closeRoom(false);
   if (session) {
-    if (active === m && session.daily === (day === 'today')) return;
+    if (active === m && session.daily === (day === 'today') && session.endless===(day!=='short'&&day!=='today')) return;
     session.record(false);
     home(false);
   }
+  const alt=other.find(g=>g.id===id);
+  if(alt){openRoom(alt,true);return}
   if (m) {
-    mode(day === 'today');
+    mode(day === 'today',day!=='short');
     openGame(m, { viaHash: true });
   }
 }
@@ -6356,6 +7117,7 @@ function back() {
 }
 $('exit').onclick = back;
 function draw(t) {
+  if(currentRoom)tickRoom(t);
   if (!document.hidden && session) {
     let dt = prev == null ? 0 : (t - prev) / 1000;
     prev = t;
@@ -6364,9 +7126,9 @@ function draw(t) {
       session.draw();
       renderAt = t;
     }
-  } else if (!document.hidden && allowMotion && !Trial.modal() && !board.open && !$('pass').open && t - thumbAt > 77) {
+  } else if (!document.hidden && allowMotion && !currentRoom && !Trial.modal() && !board.open && !$('pass').open && t - thumbAt > 77) {
     thumbAt = t;
-    let id = focusCard || all[order[Math.floor(t/3200)%5]].id;
+    let id = focusCard || ['duel','sky','orb','grill','rail'][Math.floor(t/3250)%5];
     let c = titles[id],
       rect = c.getBoundingClientRect();
     if (rect.top < innerHeight && rect.bottom > 0) cover(c, id, t / 1000);
@@ -6455,10 +7217,10 @@ function showBoard() {
   $('reset').hidden = true;
   $('copied').textContent = '';
   $('backup').hidden = true;
-  let data = summary();
+  let data = summary().concat(other.map(played));
   let tot = (k) => data.reduce((a, b) => a + b[k], 0),
     labels = ['—', '先放放', '还行', '还想玩'];
-  let top = all
+  let top = totalList
     .map((x, i) => [x.title, data[i]])
     .filter(([t, b]) => b.rounds > 0)
     .sort((a, b) => b[1].quick - a[1].quick || b[1].secs - a[1].secs);
@@ -6467,18 +7229,18 @@ function showBoard() {
   $('summary').textContent = summaryText;
   let table =
     '<table><thead><tr><th>游戏</th><th>开局</th><th>结算</th><th>重玩</th><th>时长</th><th>评价</th></tr></thead><tbody>';
-  report = '夜猫游艺场 · 奇遇版 · 单台设备试玩记录\n' + summaryText + '\n';
+  report = '夜猫游艺场 · 15 款合集 · 单台设备试玩记录\n' + summaryText + '\n';
   data.forEach((b, i) => {
-    let name = all[i].title,
+    let name = totalList[i].title,
       vote = labels[b.vote] || '—';
     table +=
       '<tr><td>' +
       name +
       '<small>' +
-      (daily && b.day === today() && b.dayCount
+      (i>=all.length?(b.rounds?'已结算 '+b.rounds+' 局':'还没结算'):daily && b.day === today() && b.dayCount
         ? '今日 ' + b.dayBest
         : b.rounds
-          ? '最高 ' + b.best
+          ? longPlay?'无尽最佳 '+b.longBest:'短局最佳 ' + b.best
           : '还没结算') +
       '</small></td><td>' +
       b.starts +
@@ -6524,7 +7286,7 @@ $('stamps').onclick = () => {
       .map(
         (n, j) =>
           '<span class="badge' +
-          (b.highCombo >= n ? ' lit' : '') +
+          (b.medal>j || b.highCombo >= n ? ' lit' : '') +
           '" style="--award:' +
           ['#eda67d', '#bfe0ff', '#ffda60'][j] +
           '">' +
@@ -6559,9 +7321,9 @@ $('close').onclick = () => board.close();
 $('wipe').onclick = () => ($('reset').hidden = false);
 $('no').onclick = () => ($('reset').hidden = true);
 $('yes').onclick = () => {
-  all.forEach((m) => host.write(storeKey + m.id, '{}'));
+  totalList.forEach((m) => host.write(storeKey + m.id, '{}'));clearLocalGameSaves();
   showBoard();
-  $('copied').textContent = '本机五款记录和关卡进度已重置';
+  $('copied').textContent = '本机合集记录和关卡进度已重置';
 };
 $('copy').onclick = async () => {
   try {
@@ -6575,6 +7337,158 @@ $('copy').onclick = async () => {
     $('copied').textContent = '已选中文本，长按或按复制快捷键即可。';
   }
 };
+// Runs in the hall module alongside the native five titles.
+const shelf=[{"id":"duel","title":"喵爪冰球","group":"action","series":"night"},{"id":"sky","title":"飞檐猫","group":"action","series":"night"},{"id":"orb","title":"弹珠夜巡","group":"action","series":"night"},{"id":"rice","title":"饭团请出列","group":"mind","series":"snack","tag":"餐盘解谜","hint":"顺着箭头送走同款饭团","color":"#ffce87"},{"id":"reef","title":"鲀宝绕圈圈","group":"action","series":"tide","tag":"新游 · 反应","hint":"换轨吃珍珠，躲开海胆","color":"#83fada"},{"id":"grill","title":"炭火小摊","group":"chill","series":"night"},{"id":"floe","title":"冰川邮差","group":"mind","series":"tide","tag":"新游 · 滑行","hint":"收齐信件，滑进红邮筒","color":"#a9d2ff"},{"id":"toast","title":"吐司叠高高","group":"chill","series":"snack","tag":"节奏堆叠","hint":"看准时机，叠一座早餐塔","color":"#ffbd85"},{"id":"rail","title":"猫车换轨站","group":"mind","series":"night"},{"id":"pond","title":"荷塘小飞蛙","group":"action","series":"snack","tag":"蓄力跳跃","hint":"按住蓄力，跳到荷叶正中","color":"#a4ed98"},{"id":"bloom","title":"兔掌花房","group":"mind","series":"tide","tag":"新游 · 合成","hint":"用水滴种花，合成花束","color":"#ffbba3"},{"id":"juice","title":"果汁调色铺","group":"mind","series":"snack","tag":"颜色分类","hint":"把同色果汁倒在一起","color":"#ffbb8a"},{"id":"pairs","title":"甜点翻翻乐","group":"chill","series":"snack","tag":"记忆配对","hint":"翻出两张一样的甜点","color":"#ffafd2"},{"id":"stars","title":"小猫捞星星","group":"chill","series":"snack","tag":"轻松收集","hint":"接住星星，小心带刺的云","color":"#dfbaff"},{"id":"light","title":"海湾点灯人","group":"mind","series":"snack","tag":"路线解谜","hint":"旋转小路，点亮整座海湾","color":"#9ce8ff"}];
+const other=shelf.filter(g=>g.series!=='night');
+const totalList=all.concat(other);
+const played=g=>read(host,g.id);
+const extra=$('cartridge'),votes=$('cart-vote'),slot=$('cart-view');
+let currentRoom=null,cart=null,roomTimer=0,playingCart=false,cartPaused=false,finishedCart=false,cartTime=0,cartPrev=0;
+let savedAt=0,filter='all',stamp=0;
+function renderShelf(){
+  const root=$('cards');
+  shelf.forEach((g,i)=>{
+    const native=g.series==='night';
+    let btn=native?root.querySelector('[data-id="'+g.id+'"]'):document.createElement('button');
+    if(!native){
+      btn.className='game';
+      btn.dataset.id=g.id;
+      btn.style.setProperty('--tone',g.color);
+      btn.innerHTML='<span class="image"><img width="640" height="332" src="./art/'+g.id+'.jpg" alt="" decoding="async" loading="'+(i<7?'eager':'lazy')+'"><span class="chip">'+g.tag+'</span></span><span class="desc"><strong>'+g.title+'</strong><span class="subtitle">'+g.hint+'</span></span>';
+      btn.onclick=()=>openRoom(g);
+    }
+    btn.dataset.series=g.series;
+    btn.dataset.rank=i+1;
+    btn.setAttribute('aria-label','推荐第 '+(i+1)+' 名，玩'+g.title);
+    const n=document.createElement('span');
+    n.className='place';n.setAttribute('aria-hidden','true');n.textContent=String(i+1).padStart(2,'0');
+    const box=btn.querySelector('.desc');box.prepend(n);
+    btn.querySelector('.image').insertAdjacentHTML('beforeend','<span class="launch">'+icon('arrow')+'</span>');
+    root.appendChild(btn);
+  });
+  const share=document.createElement('button');
+  share.id='share-last';share.innerHTML='<img src="./night-qr.png" width="87" height="87" alt=""><b>分享这 15 款</b><small>复制链接 · 保存二维码</small>';
+  root.appendChild(share);
+  const openShare=()=>{$('share-message').textContent='扫码或长按保存二维码，分享给朋友';$('share-room').showModal()};
+  share.onclick=$('share-top').onclick=openShare;
+  $('dismiss-share').onclick=()=>$('share-room').close();
+  $('copy-room').onclick=async()=>{
+     const box=$('share-url');
+     try {await navigator.clipboard.writeText(box.value);$('share-message').textContent='已复制合集链接，发给朋友就能一起玩。'}
+     catch(_){box.focus();box.select();box.setSelectionRange(0,box.value.length);$('share-message').textContent='已选中链接，长按复制。'}
+  };
+  $('filters').onclick=e=>{
+    const tag=e.target.closest('button');if(!tag)return;
+    filter=tag.dataset.filter;
+    for(let el of $('filters').children)el.setAttribute('aria-pressed',String(tag===el));
+    for(let g of shelf)root.querySelector('[data-id="'+g.id+'"]').hidden=!visibleCard(g);
+    share.hidden=filter!=='all';
+    $('mode-bar').hidden=filter!=='night';
+    if(filter!=='night')mode(false);
+  };
+  $('shuffle').onclick=()=>{
+    const pool=shelf.filter(visibleCard);
+    let least=Math.min(...pool.map(g=>played(g).starts));
+    const picks=pool.filter(g=>played(g).starts===least);
+    const p=picks[Math.floor(Math.random()*picks.length)];
+    root.querySelector('[data-id="'+p.id+'"]').click();
+  };
+}
+function visibleCard(g){return filter==='all'||filter===g.group||filter===g.series}
+function showVote(yes){
+  votes.hidden=!yes;$('cart-rank').hidden=yes;
+  extra.classList.toggle('rating',yes);
+  const vote=yes&&currentRoom?played(currentRoom).vote:0;
+  for(const b of votes.children)b.setAttribute('aria-pressed',String(Number(b.value)===vote))
+}
+votes.onclick=e=>{
+  const btn=e.target.closest('button');
+  if(!btn||!currentRoom||!finishedCart||playingCart)return;
+  const d=played(currentRoom);
+  d.vote=Number(btn.value)===d.vote?0:Number(btn.value);
+  host.write(storeKey+currentRoom.id,JSON.stringify(d));Trial.vote(d.vote);
+  showVote(true)
+};
+function tickRoom(now){
+ if(!playingCart||cartPaused||document.hidden||Trial.modal()){cartPrev=0;return}
+ const dt=cartPrev?Math.max(0,Math.min(.06,(now-cartPrev)/1000)):0;
+ cartPrev=now;cartTime+=dt;Trial.step(dt);
+ if(cartTime-savedAt>=8)writeCartTime(false);
+}
+function writeCartTime(final){
+ if(!playingCart||!currentRoom)return;
+ const d=played(currentRoom),t=Math.round(cartTime);
+ d.secs+=Math.max(0,t-savedAt);savedAt=t;
+ if(final===1)d.rounds++;
+ if(final===-1)d.abandons++;
+ host.write(storeKey+currentRoom.id,JSON.stringify(d))
+}
+function endRoom(ended){
+ if(!playingCart)return;
+ writeCartTime(ended?1:-1);Trial.end(ended);
+ playingCart=false;cartPrev=0;finishedCart=ended;
+ showVote(ended)
+}
+function closeRoom(clean=true){
+ if(!currentRoom)return;
+ clearTimeout(roomTimer);endRoom(false);
+ const backId=currentRoom.id;currentRoom=null;cart=null;
+ slot.replaceChildren();extra.hidden=true;hall.hidden=false;
+ document.body.classList.remove('playing');document.title='夜猫游艺场 · 15 款合集';
+ if(clean)try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+ markSound();summary();suppressUntil=performance.now()+400;
+ window.scrollTo(0,scroll);
+ $('cards').querySelector('[data-id="'+backId+'"]').focus({preventScroll:true});
+}
+function openRoom(g,fromHash=false){
+ if(currentRoom||session)return;
+ host.silence();scroll=window.scrollY;focusCard=null;
+ currentRoom=g;cartPaused=playingCart=finishedCart=false;
+ document.body.classList.add('playing');hall.hidden=true;extra.hidden=false;
+ document.title=g.title+' · 夜猫游艺场';$('cart-title').textContent=g.title;
+ $('cart-rank').textContent='推荐 '+String(shelf.indexOf(g)+1).padStart(2,'0')+' / 15';
+ showVote(false);
+ $('load-state').textContent='正在装入游戏…';$('cart-load').hidden=false;$('cart-retry').hidden=true;
+ const serial=++stamp;
+ roomTimer=setTimeout(()=>{
+   if(!currentRoom||stamp!==serial)return;
+   $('load-state').textContent='暂时没能载入，检查网络后再试';$('cart-retry').hidden=false;
+ },8500);
+ cart=document.createElement('iframe');cart.title=g.title;cart.allow='autoplay';cart.referrerPolicy='no-referrer';
+ cart.src='./play/'+(g.series==='tide'?'tide.html?v=3#'+g.id:g.id+'.html?v=3');
+ slot.replaceChildren(cart);
+ if(!fromHash)try{history.replaceState(null,'','#'+g.id)}catch(_){}
+}
+$('cart-retry').onclick=()=>{const g=currentRoom;if(g){closeRoom(false);openRoom(g,true)}};
+$('return-all').onclick=()=>closeRoom();
+window.nightInput=(w,action,value)=>{
+ if(!cart||cart.contentWindow!==w||!currentRoom)return;
+ switch(action){
+   case 'loaded':clearTimeout(roomTimer);$('cart-load').hidden=true;break;
+   case 'audio':return soundOn(host);
+   case 'home':closeRoom();break;
+   case 'ready':endRoom(false);finishedCart=false;cartPaused=false;showVote(false);break;
+   case 'play':{
+     if(playingCart||finishedCart||document.hidden||Trial.modal())break;
+     playingCart=true;cartPaused=false;cartTime=savedAt=0;cartPrev=performance.now();
+     const d=played(currentRoom);d.starts++;if(value===true)d.quick++;
+     host.write(storeKey+currentRoom.id,JSON.stringify(d));Trial.start(currentRoom.id,value===true);break;
+   }
+   case 'finish':endRoom(true);break;
+   case 'leave':endRoom(false);break;
+   case 'input':Trial.activity();break;
+   case 'pause':cartPaused=!!value;cartPrev=0;if(cartPaused&&playingCart){writeCartTime(false);Trial.checkpoint()}break;
+   case 'hidden':cartPrev=0;if(playingCart){writeCartTime(false);Trial.checkpoint()}break;
+ }
+};
+window.addEventListener('pagehide',e=>{if(e.persisted){writeCartTime(false);Trial.checkpoint()}else endRoom(false)});
+function clearLocalGameSaves(){
+ try{
+  for(const key of Object.keys(localStorage))if(key.startsWith('yeyou.3.save.'))localStorage.removeItem(key);
+ }catch(_){}
+}
+renderShelf();
+
 markSound();
 summary();
 mode(false);
