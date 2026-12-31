@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>荷塘小飞蛙 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#214c4666,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="荷塘小飞蛙。首次学跳的前两跳有教学线，松手跳。捡到道具先存好，蓄力前点下方使用。有两片叶时，按左或右半屏选路线。远跳和漂移加分，金莲双倍。连中叶心另加 2、4、8 分，最高 8。瞄准镜提示一跳，冰莲慢两跳，荷伞救命。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>荷塘小飞蛙 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#214c4666,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="荷塘小飞蛙。首次学跳的前两跳有教学线，松手跳。捡到道具先存好，蓄力前点下方使用。有两片叶时，按左或右半屏选路线。空中亮起再点一下，捉三只萤火虫得道具。连中叶心另加 2、4、8 分，最高 8。瞄准镜提示一跳，冰莲慢两跳，荷伞救命。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
 (()=>{
   'use strict';
   const send=(type,arg)=>{
@@ -20,6 +20,7 @@
     pause(v){send('pause',!!v)},
     finish(){if(started&&!ended){ended=true;send('finish')}},
     leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    rhythm(n){send('rhythm',n)},
     home(){send('home')},
     audible(){return send('audio')!==false}
   };
@@ -120,7 +121,7 @@ function createRun(def,io){
     cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
  }
  function begin(){
-   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   lastMusic=0;mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
    alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
    bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
    io.trial.prepare('long',false,false);
@@ -241,12 +242,17 @@ function createRun(def,io){
     })
   }
  }
+ let lastMusic=0;
  function update(dt){
     delay=Math.max(0,delay-dt);
     if(mode==='end')shown+=dt;
     if(mode)return;
     clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
     if(scene.update)scene.update(dt);
+    if(io.trial.rhythm){
+      const next=alive ? (scene.cadence?.()||1) : 0;
+      if(next!==lastMusic){lastMusic=next;io.trial.rhythm(next)}
+    }
     for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
     bursts=bursts.filter(p=>p.t<.6)
  }
@@ -954,218 +960,887 @@ module.exports={resultCard};
 },
 "./pond":function(module,require){
 'use strict';
-const {frog,pad,flower}=require('./pondArt');
-const MAX=445;
-const zones=['青荷湾','风铃汀','夜萤渡','金莲泽','雾海','晚霞滩'];
-const palettes=[
- ['#beefd5','#63cebf','#249693'],['#d4f4bf','#62c78d','#277e8b'],
- ['#6574bb','#4a84a8','#26557e'],['#ffda9d','#91cb9e','#35878a'],
- ['#c5e9fe','#6cb0d2','#365593'],['#ffba98','#e1849d','#745d9f']];
-const goodies={umbrella:'荷伞',ice:'冰莲',spring:'爱心',sun:'双倍金莲',aim:'瞄准镜'};
-function create(s){
- const {d}=s,{r,e,o,tx,line,path,sin,cos,grad,at,end,star,ripple,glint,heart,clamp,I}=d;
- let n=0,hp=3,perfect=0,streak=0,top=0,shields=0,ice=0,golds=0,
-  mode='rest',t=0,force=0,distance=0,tolerance=0,dist0=0,success=false,center=false,
-  take=0,landing=null,used=false,scope=false,extra=0,basePoints=0,earned='',points=0,dx=0,dy=0,travel=0,progress=0,msg='',note='',notice=0,
-  pre={x:181,y:552,k:1.13},leaves=[],zone=0,fork=false,live=0,sway=0,pace=0,rule='',special='',lastBonus='',attempts=0;
- const rand=s.rand, part=s.rng(s.seed^8173),lesson=s.book.depth<2;
- let route=[0,...s.shuffle([1,2,3,4,5],s.rng(s.seed^635))];
- const fish=Array.from({length:27},(_,i)=>[part()*390,part()*780,part()*3+1,i]);
- function leaf(x,y,k,risk,item,index){
-   const maxX=fork?Math.min(x-45,345-x,index?x-243:147-x):Math.min(x-45,345-x);
-   const drift=n<3?0:Math.max(0,Math.min(maxX,Math.min(40,10+(n-3)*2.6)))*(rule==='激流'?1:.74);
-   return {x,y,k,k0:k,x0:x,y0:y,risk,item,drift,phase:rand()*6.28};
- }
- function next(){
-   if(n>0&&n%30===0){
-     const prev=zone;route=s.shuffle([0,1,2,3,4,5],rand);
-     if(route[0]===prev)[route[0],route[1]]=[route[1],route[0]]
-   }
-   zone=route[Math.floor(n/5)%zones.length];fork=(n>=3&&(n%4===3||n>=10&&n%6===5));
-   const z=n<4?'平水':n<7?'漂移':n<10?'起伏':['激流','起伏','呼吸','双浪','漂移','急潮'][(Math.floor(n/2)+Math.floor(rand()*3))%6];
-   rule=z;
-   pace=(.51+Math.min(.31,n*.017)+(z==='急潮'?.08:0))*(ice>0?.65:1)*(s.skill===0?.78:s.skill===2?1.14:1);
-   const k=Math.max(.78,1.18-n*.025)*(s.skill===0?1.12:s.skill===2?.91:1),drop=rand();
-   special=n===1?'aim':n===2?'umbrella':n===4?'ice':n>=5&&n%5===2&&hp<3?'spring':n>=5&&n%2===0?['aim','ice','umbrella','aim','sun'][Math.floor(drop*5)]:'';
-   if(fork){
-      const side=rand()<.5?0:1;
-      leaves=[0,1].map(i=>{
-        const risk=i===side;
-        const x=(i?278:111)+rand()*32-16;
-        return leaf(x,risk?256+rand()*46:343+rand()*44,k*(risk?.855:1.065),risk,risk?'sun':hp<2?'spring':(n%3===0?'aim':n%3===1?'ice':'umbrella'),i)
-      });
-   }else{
-     let x=n===0?(rand()<.5?67:244)+rand()*66:n===1?(pre.x>195?72:237)+rand()*70:57+rand()*276;
-     if(n>1&&Math.abs(x-pre.x)<44)x=pre.x>195?98+rand()*42:250+rand()*43;
-     const y=n===0?304+rand()*65:n===1?253+rand()*69: n%5===2?237+rand()*35:249+rand()*147;
-     leaves=[leaf(x,y,k,false,special,0)];
-   }
-   force=0;sway=0;take=0;aim();
- }
- function aim(){
-    for(const l of leaves){
-      const p=sway+l.phase;
-      l.x=l.x0+l.drift*sin(p);
-      l.y=l.y0+(['起伏','双浪','激流'].includes(rule)?sin(p*1.41)*Math.min(21,10+n*.7):0);
-      if(rule==='双浪')l.x+=Math.min(l.drift*.3,9)*cos(p*2.6);
-      l.k=l.k0*(rule==='呼吸'?.94+.12*sin(p*1.77):1);
-      // Keep every landing inside the reachable charging range even at maximum drift.
-      const need=Math.sqrt((MAX-26)**2-(l.x-pre.x)**2);
-      l.y=Math.max(l.y,pre.y-need);
-    }
-    const l=leaves[take];dx=l.x-pre.x;dy=l.y-pre.y;distance=Math.hypot(dx,dy);
-    tolerance=l.k*(n<2?51:n<5?48:45)/Math.hypot(dx/distance,dy/(distance*.65));
- }
- next();
- function input(type,x,y){
-   if(type==='down'&&mode==='rest'){
-     s.start();take=fork&&x>195?1:0;aim();t=0;force=0;notice=0;mode='hold';s.play('tap');
-   }else if(type==='move'&&mode==='hold'&&fork&&Math.abs(x-195)>14){take=x>195?1:0;aim()}
-   else if(type==='cancel'&&mode==='hold'){mode='rest';t=force=0}
-   else if(type==='up'&&mode==='hold'){
-     if(t<.105){mode='rest';t=force=0;s.tell('按住蓄力，松手起跳');return}
-     attempts++;landing=leaves[take];dist0=force*MAX-distance;
-     success=Math.abs(dist0)<=tolerance;center=success&&Math.abs(dist0)<=tolerance*.33;
-     travel=force*MAX/distance;
-     mode='air';t=0;s.play('pop');
-   }
- }
- function arrive(){
-   used=false;scope=false;extra=0;earned='';
-   if(ice>0&&--ice===0)pace/=.65;
-   if(!success){
-      used=shields>0;if(used)shields--;else hp--;
-      streak=0;mode='splash';t=0;msg=used?'荷伞接住了！':dist0<0?'差一点，蓄力再久些':'跳过头了，早一点松手';
-      s.play(used?'spark':'bad');s.pulse(pre.x+dx*travel,pre.y+dy*travel,15,['#fff','#87ecf5']);return
-   }
-   n++;s.progress(n);
-   if(center){perfect++;streak++;top=Math.max(top,streak)}else streak=0;
-   basePoints=Math.max(1,Math.round(distance/88))+Math.min(6,Math.floor(n/6))+(landing.drift?1:0);
-   extra=center?2**Math.min(streak,3):0;
-   points=(basePoints+extra)*(landing.item==='sun'?2:1);
-   if(landing.item==='sun')golds++;
-   if(landing.item==='spring')hp=Math.min(3,hp+1);
-   if(['aim','ice','umbrella'].includes(landing.item)){
-     if(s.pick(landing.item))earned=goodies[landing.item]+'已收好';
-     else{points+=3;earned='背包满，另加 3 分'}
-   }
-   s.add(points);s.award(0,n>=3);s.award(1,top>=2);s.award(2,golds>=3);s.award(3,n>=20);
-   msg=(center?'叶心 +'+extra+'  ·  ':distance>300?'远跳  ·  ':'')+(landing.item==='sun'?'双倍  ·  ':'')+'本跳 +'+points;
-   lastBonus=earned||(landing.item==='spring'?'爱心 +1':n===2&&lesson?'教学结束，可以点瞄准镜':n%5===0?'新水域  ·  下一跳换景':'');
-   notice=1.44;mode='land';t=0;s.pulse(landing.x,landing.y,center?22:10);s.play(center||landing.item?'spark':'coin')
- }
- function update(dt){
-   t+=dt;notice-=dt;live+=dt;
-   if(mode==='rest'||mode==='hold'){
-     sway+=dt*Math.min(2.85,1.33+n*.098)*(rule==='激流'?1.25:1)*(ice?.7:1);
-     aim();if(mode==='hold')force=1-Math.abs(1-(t*pace)%2)
-   }else if(mode==='air'&&t>=.48){arrive()}
-   else if(mode==='land'&&t>=.22){t=0;mode='scroll'}
-   else if(mode==='scroll'&&t>=.43){
-      t=0;progress-=dy;pre={x:landing.x,y:552,k:landing.k};next();mode='rest'
-   }else if(mode==='splash'&&t>=.73){
-     if(hp<=0){mode='done';s.finish('这趟荷塘之旅',summary())}
-     else{mode='rest';force=0;t=0;notice=.98;lastBonus='';aim()}
-   }
- }
- function gift(k,x,y){
-   at(x,y);
-   if(k==='aim'){line([3,4,13,14],I,6);o(-3,-3,11,'#b0f4ff',I,2.5);glint(-5,-4,7,'#fff')}
-   if(k==='sun'){o(0,0,17,'#ffcb5599');star(0,0,14,'#ffd145','#8e531c',1.7);glint(-6,-5,4)}
-   if(k==='spring')heart(0,0,11);
-   if(k==='ice'){
-      o(0,0,14,'#9decff',I,1.6);for(let i=0;i<3;i++){at(0,0,1,i*Math.PI/3);line([-10,0,10,0],'#23659e',2.8);end()}
-   }
-   if(k==='umbrella'){
-     line([0,-8,0,11,'Q',-1,16,-6,10],I,2.7);
-     path([-15,1,'Q',-12,-18,1,-14,'Q',12,-13,15,1,'Q',7,-4,1,1,'Q',-7,-4,-15,1],'#fb91b1',I,1.85);
-     path([-6,0,'Q',-4,-14,1,-14,'Q',4,-10,6,-1],'#fff2d8')
-   }
-   end()
- }
- function draw(){
-   const q=mode==='scroll'?clamp(t/.43,0,1):0,off=-dy*q*q*(3-2*q);
-   r(0,0,390,780,0,grad(0,780,...palettes[zone]));
-   for(let [x,y,size,j] of fish){
-     y=(y+progress+off)%800;
-     e(x+cos(live+j)*6,y,size*1.5,size*.8,'#efffe359');
-     if(zone===2&&j%2)glint(x,y+21*sin(live+j),3+sin(live*2+j),'#fff5af');
-   }
-   for(let i=0;i<4;i++){
-     const yy=(i*212+progress+off+165)%865-35,dr=i%2?-.7:2.2;
-     pad(d,i%2?382:3,yy,.54,dr,i%3===0)
-   }
-   for(let j=0;j<2;j++){
-     at(150+117*sin(live*.58+j*4),((live*(j?-31:26)+progress+off+78000+j*373)%820+820)%820,.9,cos(live*.58+j*4)+j*3.14);
-     d.fade(.53);path([0,1,-10,38,0,33,10,38],'#ffe8ce');e(0,0,10,24,'#fff8ea');e(-1,-9,8,7,'#ff9b68');e(1,6,6,5,'#f08a59');end()
-   }
-   const tutorial=(lesson&&n<2)||scope, waiting=mode==='hold'||mode==='rest';
-   if(tutorial&&waiting)for(let i=1;i<10;i++)o(pre.x+dx*i/10,pre.y+dy*i/10,2.4,'#fffce2d0');
-   pad(d,pre.x,pre.y+off,pre.k,-.6);
-   for(const [i,l] of leaves.entries()){
-      if(mode==='scroll'&&i!==take)continue;
-      const y=l.y+off,sel=!fork||take===i;
-      if(waiting&&sel&&mode==='hold')ripple(l.x,y,58*l.k+4*sin(s.t*5),'#fffdcc');
-      pad(d,l.x,y,l.k,.4,l.risk);
-      if(waiting){
-        e(l.x,y,15*l.k,10*l.k,null,'#fffde0',1.9);e(l.x,y,6*l.k,4*l.k,'#ffee98');
-        if(l.item){
-          const low=l.y0<304,py=y+(low?50:-48)+sin(s.t*3)*3;gift(l.item,l.x,py);
-          const name={sun:'双倍',umbrella:'荷伞',ice:'冰莲',spring:'补心',aim:'瞄准镜'}[l.item];
-          const ly=py+(low?30:-30);r(l.x-24,ly-11,48,21,10,I);tx(name,l.x,ly,13.2,'#ffefad')
+const { frog, pad, flower } = require('./pondArt');
+const MAX = 445;
+const zones = ['青荷湾', '风铃汀', '夜萤渡', '金莲泽', '雾海', '晚霞滩'];
+const palettes = [
+  ['#beefd5', '#63cebf', '#249693'],
+  ['#d4f4bf', '#62c78d', '#277e8b'],
+  ['#6574bb', '#4a84a8', '#26557e'],
+  ['#ffda9d', '#91cb9e', '#35878a'],
+  ['#c5e9fe', '#6cb0d2', '#365593'],
+  ['#ffba98', '#e1849d', '#745d9f'],
+];
+const goodies = {
+  umbrella: '荷伞',
+  ice: '冰莲',
+  spring: '爱心',
+  sun: '双倍金莲',
+  aim: '瞄准镜',
+};
+function create(s) {
+  const { d } = s,
+    {
+      r,
+      e,
+      o,
+      tx,
+      line,
+      path,
+      sin,
+      cos,
+      grad,
+      at,
+      end,
+      star,
+      ripple,
+      glint,
+      heart,
+      clamp,
+      I,
+    } = d;
+  let n = 0,
+    hp = 3,
+    perfect = 0,
+    streak = 0,
+    top = 0,
+    shields = 0,
+    ice = 0,
+    golds = 0,
+    mode = 'rest',
+    t = 0,
+    force = 0,
+    distance = 0,
+    tolerance = 0,
+    dist0 = 0,
+    success = false,
+    center = false,
+    take = 0,
+    landing = null,
+    used = false,
+    scope = false,
+    extra = 0,
+    basePoints = 0,
+    earned = '',
+    points = 0,
+    dx = 0,
+    dy = 0,
+    travel = 0,
+    progress = 0,
+    msg = '',
+    note = '',
+    notice = 0,
+    pre = { x: 181, y: 552, k: 1.13 },
+    leaves = [],
+    zone = 0,
+    fork = false,
+    live = 0,
+    sway = 0,
+    pace = 0,
+    rule = '',
+    special = '',
+    lastBonus = '',
+    attempts = 0;
+  // 空中的捕萤节奏独立于荷叶的随机数和落点判定。
+  let bug = false,
+    flies = 0,
+    missed = 0,
+    prizes = 0,
+    bonus = 0,
+    net = 0,
+    signal = '',
+    caught = false,
+    rare = false,
+    reward = '',
+    nextBug = 2;
+  const insects = s.rng(s.seed ^ 0x7a19bf);
+  const jumpTime = () => (bug ? 0.81 : 0.48);
+  const flashAt = () => (rare ? 0.32 : 0.19);
+  const fadeAt = () => (rare ? 0.61 : 0.69);
+  const lit = () => bug && mode === 'air' && t >= flashAt() && t <= fadeAt() && !caught;
+  let bugX = 195,
+    bugY = 382;
+  // 每次换叶时选一次空位，避让活动范围、道具名称、荷伞和起跳轨迹。
+  // 飞行过程中沿用同一位置，切换左右路线也不会让萤火虫突然跳开。
+  function placeBug() {
+    const l = leaves[0],
+      prefer = pre.x < 195 ? 1 : -1;
+    const wantX = clamp(pre.x * 0.55 + l.x0 * 0.45 + prefer * 97, 55, 335);
+    const wantY = clamp(pre.y * 0.58 + l.y0 * 0.42 - 67, 303, 423);
+    let cost = Infinity;
+    for (let y of [300, 339, 378, 417, 456])
+      for (let x = 55; x <= 335; x += 35) {
+        let score = Math.hypot(x - wantX, y - wantY);
+        if (Math.hypot(x - pre.x, y - pre.y) < 139) score += 96;
+        for (const leaf of leaves) {
+          const rx = Math.abs(x - leaf.x0) - leaf.drift * 1.3;
+          const ry = y - leaf.y0;
+          if (rx < 88 && Math.abs(ry) < 81) score += 370;
+          if (leaf.item && rx < 66) {
+            const side = leaf.y0 < 304 ? 1 : -1;
+            if (Math.abs(ry - side * 80) < 70 || Math.abs(ry - side * 50) < 69)
+              score += 2000;
+          }
+          for (let i = 1; i < 5; i++) {
+            const r = i * 0.16;
+            const ux = pre.x + (leaf.x0 - pre.x) * r;
+            const uy = pre.y + (leaf.y0 - pre.y) * r - 18 - 332 * r * (1 - r);
+            score += Math.max(0, 85 - Math.hypot(ux - x, uy - y)) * 1.3;
+          }
+        }
+        if (score < cost) {
+          cost = score;
+          bugX = x;
+          bugY = y;
         }
       }
-   }
-   const color=s.skin?s.style[0]:null;
-   if(waiting){
-      if(mode==='hold'&&tutorial){
-        const f=force*MAX/distance;
-        e(pre.x+dx*f,pre.y+dy*f,11,7,null,I,5);e(pre.x+dx*f,pre.y+dy*f,11,7,null,'#fff',2)
+  }
+  function flyPos() {
+    return [bugX + sin(live * 4.1) * 9, bugY + cos(live * 5) * 7];
+  }
+  function catchBug() {
+    if (!bug || caught || net > 0) return;
+    if (!lit()) {
+      signal = t < flashAt() ? '等萤火虫亮起再点' : '晚了一点，下次再来';
+      return;
+    }
+    caught = true;
+    net = 0.235;
+    signal = rare ? '捉到金萤！' : '捉到了，落稳就能收下';
+    const [x, y] = flyPos();
+    s.pulse(x, y, 12, ['#fff198', '#e5ffbd', '#ffbf54']);
+    s.play('plink');
+  }
+  function drawBug(x, y) {
+    const [u, v] = flyPos(),
+      bright = lit();
+    if (caught && net <= 0) return;
+    let k = caught ? clamp(net / 0.235, 0, 1) : 1;
+    let bx = x + (u - x) * k,
+      by = y + (v - y) * k;
+    if (caught) {
+      line([x, y, bx, by], I, 6.5);
+      line([x, y, bx, by], '#ff94ae', 3.9);
+    }
+    at(bx, by, caught ? 0.8 : 0.96 + sin(live * 7) * 0.045);
+    const tint = rare ? '#ffba45' : '#ddff66';
+    if (bright) {
+      o(0, 0, 31, tint + '65');
+      o(0, 0, 25, null, '#fffcd0', 2.6);
+    }
+    for (let sign of [-1, 1]) {
+      e(10 * sign, -6 + cos(live * 29) * 3, 7, 9, '#dbfffbda', I, 1.6);
+      line([sign * 3, -10, sign * 6, -16], I, 1.2);
+    }
+    e(0, 4, 9, 11, bright ? '#ffff94' : tint, I, 2);
+    o(0, -5, 7.6, I);
+    o(-2.5, -6, 1.5, '#fff');
+    o(2.5, -6, 1.5, '#fff');
+    glint(6, 11, 4 + sin(live * 9), '#fffef8');
+    if (bright) {
+      r(-24, 28, 48, 22, 11, I);
+      tx('点！', 3, 39, 13.5, '#fff6a4', 900);
+    }
+    end();
+  }
+  const rand = s.rand,
+    part = s.rng(s.seed ^ 8173),
+    lesson = s.book.depth < 2;
+  let route = [0, ...s.shuffle([1, 2, 3, 4, 5], s.rng(s.seed ^ 635))];
+  const fish = Array.from({ length: 27 }, (_, i) => [
+    part() * 390,
+    part() * 780,
+    part() * 3 + 1,
+    i,
+  ]);
+  function leaf(x, y, k, risk, item, index) {
+    const maxX = fork
+      ? Math.min(x - 45, 345 - x, index ? x - 243 : 147 - x)
+      : Math.min(x - 45, 345 - x);
+    const drift =
+      n < 3
+        ? 0
+        : Math.max(0, Math.min(maxX, Math.min(40, 10 + (n - 3) * 2.6))) *
+          (rule === '激流' ? 1 : 0.74);
+    return { x, y, k, k0: k, x0: x, y0: y, risk, item, drift, phase: rand() * 6.28 };
+  }
+  function next() {
+    if (n === nextBug) {
+      nextBug = n + (n < 7 ? 2 : 2 + Math.floor(insects() * 3));
+      bug = true;
+      rare = n >= 6 && (flies % 3 === 2 || insects() < 0.28);
+    } else {
+      bug = false;
+      rare = false;
+    }
+    net = 0;
+    caught = false;
+    signal = '';
+    if (n > 0 && n % 30 === 0) {
+      const prev = zone;
+      route = s.shuffle([0, 1, 2, 3, 4, 5], rand);
+      if (route[0] === prev) [route[0], route[1]] = [route[1], route[0]];
+    }
+    zone = route[Math.floor(n / 5) % zones.length];
+    fork = n >= 3 && (n % 4 === 3 || (n >= 10 && n % 6 === 5));
+    const z =
+      n < 4
+        ? '平水'
+        : n < 7
+          ? '漂移'
+          : n < 10
+            ? '起伏'
+            : ['激流', '起伏', '呼吸', '双浪', '漂移', '急潮'][
+                (Math.floor(n / 2) + Math.floor(rand() * 3)) % 6
+              ];
+    rule = z;
+    pace =
+      (0.51 + Math.min(0.31, n * 0.017) + (z === '急潮' ? 0.08 : 0)) *
+      (ice > 0 ? 0.65 : 1) *
+      (s.skill === 0 ? 0.78 : s.skill === 2 ? 1.14 : 1);
+    const k =
+        Math.max(0.78, 1.18 - n * 0.025) *
+        (s.skill === 0 ? 1.12 : s.skill === 2 ? 0.91 : 1),
+      drop = rand();
+    special =
+      n === 1
+        ? 'aim'
+        : n === 2
+          ? 'umbrella'
+          : n === 4
+            ? 'ice'
+            : n >= 5 && n % 5 === 2 && hp < 3
+              ? 'spring'
+              : n >= 5 && n % 2 === 0
+                ? ['aim', 'ice', 'umbrella', 'aim', 'sun'][Math.floor(drop * 5)]
+                : '';
+    if (fork) {
+      const side = rand() < 0.5 ? 0 : 1;
+      leaves = [0, 1].map(i => {
+        const risk = i === side;
+        const x = (i ? 278 : 111) + rand() * 32 - 16;
+        return leaf(
+          x,
+          risk ? 256 + rand() * 46 : 343 + rand() * 44,
+          k * (risk ? 0.855 : 1.065),
+          risk,
+          risk
+            ? 'sun'
+            : hp < 2
+              ? 'spring'
+              : n % 3 === 0
+                ? 'aim'
+                : n % 3 === 1
+                  ? 'ice'
+                  : 'umbrella',
+          i
+        );
+      });
+    } else {
+      let x =
+        n === 0
+          ? (rand() < 0.5 ? 67 : 244) + rand() * 66
+          : n === 1
+            ? (pre.x > 195 ? 72 : 237) + rand() * 70
+            : 57 + rand() * 276;
+      if (n > 1 && Math.abs(x - pre.x) < 44)
+        x = pre.x > 195 ? 98 + rand() * 42 : 250 + rand() * 43;
+      const y =
+        n === 0
+          ? 304 + rand() * 65
+          : n === 1
+            ? 253 + rand() * 69
+            : n % 5 === 2
+              ? 237 + rand() * 35
+              : 249 + rand() * 147;
+      leaves = [leaf(x, y, k, false, special, 0)];
+    }
+    force = 0;
+    sway = 0;
+    take = 0;
+    aim();
+    if (bug) placeBug();
+  }
+  function aim() {
+    for (const l of leaves) {
+      const p = sway + l.phase;
+      l.x = l.x0 + l.drift * sin(p);
+      l.y =
+        l.y0 +
+        (['起伏', '双浪', '激流'].includes(rule)
+          ? sin(p * 1.41) * Math.min(21, 10 + n * 0.7)
+          : 0);
+      if (rule === '双浪') l.x += Math.min(l.drift * 0.3, 9) * cos(p * 2.6);
+      l.k = l.k0 * (rule === '呼吸' ? 0.94 + 0.12 * sin(p * 1.77) : 1);
+      // Keep every landing inside the reachable charging range even at maximum drift.
+      const need = Math.sqrt((MAX - 26) ** 2 - (l.x - pre.x) ** 2);
+      l.y = Math.max(l.y, pre.y - need);
+    }
+    const l = leaves[take];
+    dx = l.x - pre.x;
+    dy = l.y - pre.y;
+    distance = Math.hypot(dx, dy);
+    tolerance =
+      (l.k * (n < 2 ? 51 : n < 5 ? 48 : 45)) /
+      Math.hypot(dx / distance, dy / (distance * 0.65));
+  }
+  next();
+  function input(type, x, y) {
+    if (type === 'down' && mode === 'air' && bug) {
+      catchBug();
+      return;
+    }
+    if (type === 'down' && mode === 'rest') {
+      s.start();
+      take = fork && x > 195 ? 1 : 0;
+      aim();
+      t = 0;
+      force = 0;
+      notice = 0;
+      mode = 'hold';
+      s.play('tap');
+    } else if (type === 'move' && mode === 'hold' && fork && Math.abs(x - 195) > 14) {
+      take = x > 195 ? 1 : 0;
+      aim();
+    } else if (type === 'cancel' && mode === 'hold') {
+      mode = 'rest';
+      t = force = 0;
+    } else if (type === 'up' && mode === 'hold') {
+      if (t < 0.105) {
+        mode = 'rest';
+        t = force = 0;
+        s.tell('按住蓄力，松手起跳');
+        return;
       }
-      frog(d,pre.x,pre.y-24+sin(s.t*4)*2,.98,s.t,0,force,color);
-      if(shields)gift('umbrella',pre.x-33,pre.y-59);
-   }else if(mode==='air'){
-      const f=clamp(t/.48,0,1),x=pre.x+dx*travel*f,y=pre.y+dy*travel*f;
-      e(x,y,25,8,'#104d465a');frog(d,x,y-24-83*4*f*(1-f),.96,s.t,sin(f*Math.PI),0,color)
-   }else if(mode==='splash'||mode==='done')ripple(pre.x+dx*travel,pre.y+dy*travel,t*74+15,'#cffff7');
-   else frog(d,landing.x,landing.y+off-24,.96,s.t,0,mode==='land'?1-t/.22:0,color);
-   s.stats([[zones[zone],'第 '+(n+(waiting||mode==='air'?1:0))+' 跳'],['分数',s.score],['爱心','']]);s.lives(314,124,hp);
-   const hint=fork?'按左半边跳左叶，按右半边跳右叶':tutorial?'按住蓄力，松手起跳':(n<=2?'凭距离蓄力，点瞄准镜可再看一次':rule+'  ·  '+(ice?'冰莲减速中':shields?'荷伞护身':'远跳和叶心连击加分'));
-   s.ribbon(mode==='splash'||notice>0?msg:hint,195,173,344,I,notice>0?'#fff098':'#fff6df');
-   r(22,607,346,90,22,I);r(22,603,346,90,22,'#fff9e2',I,2.3);
-   const pickup=waiting&&(fork?(mode==='hold'?(take?'右':'左')+'侧 · '+goodies[leaves[take].item]:'小叶双倍，大叶拿补给'):special?(special==='sun'?'金莲双倍':'落地可得'+goodies[special]):'');
-   const title=mode==='splash'?(used?'消耗了一把荷伞':'失去一颗心'):notice>0&&lastBonus?lastBonus:!waiting?'本跳力度':tutorial?(scope?'瞄准镜生效 · 绿区松手':'新手看绿区，松手起跳'):pickup||(mode==='hold'?'看准力度松手':'叶心连击 +2、+4、+8');
-   tx(title,195,626,16.7,I,870,'center',312);
-   r(48,650,294,24,12,'#dcb17c',I,2);
-   at(0,-11);
-   if(tutorial){r(48+(distance-tolerance)*294/MAX,662,2*tolerance*294/MAX,22,5,'#29bd85');r(48+(distance-tolerance*.33)*294/MAX,662,2*tolerance*.33*294/MAX,22,3,'#ffff9b')}
-   else{
-     if(force>.02)r(49,662,force*292,22,9,ice?'#70cfff':'#ff9d62');
-     for(let j=1;j<10;j++)line([48+29.4*j,662,48+29.4*j,j===5?676:669],I,1.4)
-   }
-   const xx=48+force*294;r(xx-4,655,8,36,4,'#fff',I,2.3);
-   path([xx-7,651,xx+7,651,xx,662],'#ff7260',I,1.65);
-   end();
-   const ready=()=>{if(mode!=='rest'){s.tell('落稳后、蓄力前再用');return false}return true};
-   s.pack([
-    ['aim','瞄准镜',()=>{if(!ready())return false;if(lesson&&n<2){s.tell('新手前两跳自带提示，先留着');return false}scope=true;s.tell('本跳显示绿色落点与力度')},scope,'下一跳恢复绿区和落点'],
-    ['ice','冰莲',()=>{if(!ready())return false;ice=2;pace*=.65;s.tell('接下来两跳，蓄力放慢')},ice?ice+'跳':'','两跳慢速蓄力'],
-    ['umbrella','荷伞',()=>{if(!ready())return false;shields=1;s.tell('已撑伞，抵挡一次落水')},shields?'已撑':'','抵挡一次落水']
-   ],732)
- }
- const summary=()=>'跳过 '+n+' 片荷叶  ·  叶心 '+perfect+' 次  ·  金莲 '+golds;
- return {input,update,draw,summary,state:()=>({n,hp,mode,force,distance,tolerance,pace,rule,fork,zone,take,center,shields,ice,streak,top,golds,points,extra,basePoints,scope,attempts,pre,leaves,tutorial:lesson&&n<2,guided:lesson&&n<2||scope,dist0})}
+      net = 0;
+      caught = false;
+      signal = '';
+      attempts++;
+      landing = leaves[take];
+      dist0 = force * MAX - distance;
+      success = Math.abs(dist0) <= tolerance;
+      center = success && Math.abs(dist0) <= tolerance * 0.33;
+      travel = (force * MAX) / distance;
+      mode = 'air';
+      t = 0;
+      s.play('pop');
+    }
+  }
+  function arrive() {
+    used = false;
+    scope = false;
+    extra = 0;
+    earned = '';
+    bonus = 0;
+    reward = '';
+    if (ice > 0 && --ice === 0) pace /= 0.65;
+    if (!success) {
+      // 掉进水里就把萤火虫放回原位，让同一跳可以再试。
+      caught = false;
+      net = 0;
+      signal = '';
+      used = shields > 0;
+      if (used) shields--;
+      else hp--;
+      streak = 0;
+      mode = 'splash';
+      t = 0;
+      msg = used
+        ? '荷伞接住了！'
+        : dist0 < 0
+          ? '差一点，蓄力再久些'
+          : '跳过头了，早一点松手';
+      s.play(used ? 'spark' : 'bad');
+      s.pulse(pre.x + dx * travel, pre.y + dy * travel, 15, ['#fff', '#87ecf5']);
+      return;
+    }
+    n++;
+    s.progress(n);
+    if (center) {
+      perfect++;
+      streak++;
+      top = Math.max(top, streak);
+    } else streak = 0;
+    basePoints =
+      Math.max(1, Math.round(distance / 88)) +
+      Math.min(6, Math.floor(n / 6)) +
+      (landing.drift ? 1 : 0);
+    extra = center ? 2 ** Math.min(streak, 3) : 0;
+    points = (basePoints + extra) * (landing.item === 'sun' ? 2 : 1);
+    if (landing.item === 'sun') golds++;
+    if (landing.item === 'spring') hp = Math.min(3, hp + 1);
+    if (['aim', 'ice', 'umbrella'].includes(landing.item)) {
+      if (s.pick(landing.item)) earned = goodies[landing.item] + '已收好';
+      else {
+        points += 3;
+        earned = '背包满，另加 3 分';
+      }
+    }
+    if (bug) {
+      if (caught) {
+        flies++;
+        bonus = rare ? 16 : 7;
+        if (flies % 3 === 0) {
+          prizes++;
+          const types = ['umbrella', 'aim', 'ice'],
+            start = (prizes - 1) % 3;
+          for (let j = 0; j < 3; j++) {
+            const k = types[(start + j) % 3];
+            if (s.pick(k)) {
+              reward = '集萤奖励  ·  ' + goodies[k] + ' +1';
+              break;
+            }
+          }
+          if (!reward) {
+            bonus += 12;
+            reward = '背包已满  ·  再奖 12 分';
+          }
+        }
+        points += bonus;
+      } else missed++;
+    }
+    s.add(points);
+    s.award(0, n >= 3);
+    s.award(1, top >= 2);
+    s.award(2, golds >= 3);
+    s.award(3, n >= 20);
+    msg =
+      (center ? '叶心 +' + extra + '  ·  ' : distance > 300 ? '远跳  ·  ' : '') +
+      (landing.item === 'sun' ? '双倍  ·  ' : '') +
+      '本跳 +' +
+      points;
+    lastBonus =
+      earned ||
+      (landing.item === 'spring'
+        ? '爱心 +1'
+        : n === 2 && lesson
+          ? '教学结束，可以点瞄准镜'
+          : n % 5 === 0
+            ? '新水域  ·  下一跳换景'
+            : '');
+    if (caught)
+      lastBonus = reward || '捕萤 +' + bonus + ' 分  ·  已集 ' + (flies % 3) + ' / 3';
+    notice = 1.44;
+    mode = 'land';
+    t = 0;
+    s.pulse(landing.x, landing.y, center ? 22 : 10);
+    s.play(center || landing.item ? 'spark' : 'coin');
+  }
+  function update(dt) {
+    t += dt;
+    net = Math.max(0, net - dt);
+    notice -= dt;
+    live += dt;
+    if (mode === 'rest' || mode === 'hold') {
+      sway +=
+        dt *
+        Math.min(2.85, 1.33 + n * 0.098) *
+        (rule === '激流' ? 1.25 : 1) *
+        (ice ? 0.7 : 1);
+      aim();
+      if (mode === 'hold') force = 1 - Math.abs(1 - ((t * pace) % 2));
+    } else if (mode === 'air' && t >= jumpTime()) {
+      arrive();
+    } else if (mode === 'land' && t >= 0.22) {
+      t = 0;
+      mode = 'scroll';
+    } else if (mode === 'scroll' && t >= 0.43) {
+      t = 0;
+      progress -= dy;
+      pre = { x: landing.x, y: 552, k: landing.k };
+      next();
+      mode = 'rest';
+    } else if (mode === 'splash' && t >= 0.73) {
+      if (hp <= 0) {
+        mode = 'done';
+        s.finish('这趟荷塘之旅', summary());
+      } else {
+        mode = 'rest';
+        force = 0;
+        t = 0;
+        notice = 0.98;
+        lastBonus = '';
+        aim();
+      }
+    }
+  }
+  function gift(k, x, y) {
+    at(x, y);
+    if (k === 'aim') {
+      line([3, 4, 13, 14], I, 6);
+      o(-3, -3, 11, '#b0f4ff', I, 2.5);
+      glint(-5, -4, 7, '#fff');
+    }
+    if (k === 'sun') {
+      o(0, 0, 17, '#ffcb5599');
+      star(0, 0, 14, '#ffd145', '#8e531c', 1.7);
+      glint(-6, -5, 4);
+    }
+    if (k === 'spring') heart(0, 0, 11);
+    if (k === 'ice') {
+      o(0, 0, 14, '#9decff', I, 1.6);
+      for (let i = 0; i < 3; i++) {
+        at(0, 0, 1, (i * Math.PI) / 3);
+        line([-10, 0, 10, 0], '#23659e', 2.8);
+        end();
+      }
+    }
+    if (k === 'umbrella') {
+      line([0, -8, 0, 11, 'Q', -1, 16, -6, 10], I, 2.7);
+      path(
+        [
+          -15,
+          1,
+          'Q',
+          -12,
+          -18,
+          1,
+          -14,
+          'Q',
+          12,
+          -13,
+          15,
+          1,
+          'Q',
+          7,
+          -4,
+          1,
+          1,
+          'Q',
+          -7,
+          -4,
+          -15,
+          1,
+        ],
+        '#fb91b1',
+        I,
+        1.85
+      );
+      path([-6, 0, 'Q', -4, -14, 1, -14, 'Q', 4, -10, 6, -1], '#fff2d8');
+    }
+    end();
+  }
+  function draw() {
+    const q = mode === 'scroll' ? clamp(t / 0.43, 0, 1) : 0,
+      off = -dy * q * q * (3 - 2 * q);
+    r(0, 0, 390, 780, 0, grad(0, 780, ...palettes[zone]));
+    for (let [x, y, size, j] of fish) {
+      y = (y + progress + off) % 800;
+      e(x + cos(live + j) * 6, y, size * 1.5, size * 0.8, '#efffe359');
+      if (zone === 2 && j % 2)
+        glint(x, y + 21 * sin(live + j), 3 + sin(live * 2 + j), '#fff5af');
+    }
+    for (let i = 0; i < 4; i++) {
+      const yy = ((i * 212 + progress + off + 165) % 865) - 35,
+        dr = i % 2 ? -0.7 : 2.2;
+      pad(d, i % 2 ? 382 : 3, yy, 0.54, dr, i % 3 === 0);
+    }
+    for (let j = 0; j < 2; j++) {
+      at(
+        150 + 117 * sin(live * 0.58 + j * 4),
+        (((live * (j ? -31 : 26) + progress + off + 78000 + j * 373) % 820) + 820) % 820,
+        0.9,
+        cos(live * 0.58 + j * 4) + j * 3.14
+      );
+      d.fade(0.53);
+      path([0, 1, -10, 38, 0, 33, 10, 38], '#ffe8ce');
+      e(0, 0, 10, 24, '#fff8ea');
+      e(-1, -9, 8, 7, '#ff9b68');
+      e(1, 6, 6, 5, '#f08a59');
+      end();
+    }
+    const tutorial = (lesson && n < 2) || scope,
+      waiting = mode === 'hold' || mode === 'rest';
+    if (tutorial && waiting)
+      for (let i = 1; i < 10; i++)
+        o(pre.x + (dx * i) / 10, pre.y + (dy * i) / 10, 2.4, '#fffce2d0');
+    pad(d, pre.x, pre.y + off, pre.k, -0.6);
+    for (const [i, l] of leaves.entries()) {
+      if (mode === 'scroll' && i !== take) continue;
+      const y = l.y + off,
+        sel = !fork || take === i;
+      if (waiting && sel && mode === 'hold')
+        ripple(l.x, y, 58 * l.k + 4 * sin(s.t * 5), '#fffdcc');
+      pad(d, l.x, y, l.k, 0.4, l.risk);
+      if (waiting) {
+        e(l.x, y, 15 * l.k, 10 * l.k, null, '#fffde0', 1.9);
+        e(l.x, y, 6 * l.k, 4 * l.k, '#ffee98');
+        if (l.item) {
+          const low = l.y0 < 304,
+            py = y + (low ? 50 : -48) + sin(s.t * 3) * 3;
+          gift(l.item, l.x, py);
+          const name = {
+            sun: '双倍',
+            umbrella: '荷伞',
+            ice: '冰莲',
+            spring: '补心',
+            aim: '瞄准镜',
+          }[l.item];
+          const ly = py + (low ? 30 : -30);
+          r(l.x - 24, ly - 11, 48, 21, 10, I);
+          tx(name, l.x, ly, 13.2, '#ffefad');
+        }
+      }
+    }
+    const color = s.skin ? s.style[0] : null;
+    if (waiting) {
+      if (mode === 'hold' && tutorial) {
+        const f = (force * MAX) / distance;
+        e(pre.x + dx * f, pre.y + dy * f, 11, 7, null, I, 5);
+        e(pre.x + dx * f, pre.y + dy * f, 11, 7, null, '#fff', 2);
+      }
+      if (bug) drawBug(pre.x, pre.y - 18);
+      frog(d, pre.x, pre.y - 24 + sin(s.t * 4) * 2, 0.98, s.t, 0, force, color);
+      if (shields) gift('umbrella', pre.x - 33, pre.y - 59);
+    } else if (mode === 'air') {
+      const f = clamp(t / jumpTime(), 0, 1),
+        x = pre.x + dx * travel * f,
+        y = pre.y + dy * travel * f;
+      e(x, y, 25, 8, '#104d465a');
+      const fy = y - 24 - 83 * 4 * f * (1 - f);
+      frog(d, x, fy, 0.96, s.t, sin(f * Math.PI), 0, color);
+      if (bug) drawBug(x, fy + 3);
+    } else if (mode === 'splash' || mode === 'done')
+      ripple(pre.x + dx * travel, pre.y + dy * travel, t * 74 + 15, '#cffff7');
+    else
+      frog(
+        d,
+        landing.x,
+        landing.y + off - 24,
+        0.96,
+        s.t,
+        0,
+        mode === 'land' ? 1 - t / 0.22 : 0,
+        color
+      );
+    s.stats([
+      [zones[zone], '第 ' + (n + (waiting || mode === 'air' ? 1 : 0)) + ' 跳'],
+      ['分数', s.score],
+      ['爱心', ''],
+    ]);
+    s.lives(314, 124, hp);
+    const hint =
+      bug && mode === 'air'
+        ? caught
+          ? signal
+          : lit()
+            ? '现在再点一下，吐舌捉萤！'
+            : t > fadeAt()
+              ? '先落稳，下次再捉'
+              : '等萤火虫亮起再点'
+        : bug && waiting && !fork
+          ? rare
+            ? '金萤出现  ·  跳起变亮再点，奖 16 分'
+            : '起跳后再点一下  ·  捉萤火虫'
+          : fork
+            ? '按左半边跳左叶，按右半边跳右叶'
+            : tutorial
+              ? '按住蓄力，松手起跳'
+              : n <= 2
+                ? '凭距离蓄力，点瞄准镜可再看一次'
+                : rule +
+                  '  ·  ' +
+                  (ice ? '冰莲减速中' : shields ? '荷伞护身' : '远跳和叶心连击加分');
+    s.ribbon(
+      mode === 'splash' || notice > 0 ? msg : hint,
+      195,
+      173,
+      344,
+      I,
+      notice > 0 ? '#fff098' : '#fff6df'
+    );
+    r(22, 607, 346, 90, 22, I);
+    r(22, 603, 346, 90, 22, '#fff9e2', I, 2.3);
+    const pickup =
+      waiting &&
+      (fork
+        ? mode === 'hold'
+          ? (take ? '右' : '左') + '侧 · ' + goodies[leaves[take].item]
+          : '小叶双倍，大叶拿补给'
+        : special
+          ? special === 'sun'
+            ? '金莲双倍'
+            : '落地可得' + goodies[special]
+          : '');
+    const title =
+      bug && mode === 'air'
+        ? caught
+          ? '捉到啦  ·  落稳得分'
+          : lit()
+            ? '点屏幕捉萤  ·  集三只送道具'
+            : '空中捕萤  ·  ' + (flies % 3) + ' / 3'
+        : bug && waiting && notice <= 0 && mode === 'rest' && !tutorial
+          ? '集萤 ' + (flies % 3) + ' / 3   ·   跳起见亮光再点一下'
+          : mode === 'splash'
+            ? used
+              ? '消耗了一把荷伞'
+              : '失去一颗心'
+            : notice > 0 && lastBonus
+              ? lastBonus
+              : !waiting
+                ? '本跳力度'
+                : tutorial
+                  ? scope
+                    ? '瞄准镜生效 · 绿区松手'
+                    : '新手看绿区，松手起跳'
+                  : pickup || (mode === 'hold' ? '看准力度松手' : '叶心连击 +2、+4、+8');
+    tx(title, 195, 626, 16.7, I, 870, 'center', 312);
+    r(48, 650, 294, 24, 12, '#dcb17c', I, 2);
+    at(0, -11);
+    if (tutorial) {
+      r(
+        48 + ((distance - tolerance) * 294) / MAX,
+        662,
+        (2 * tolerance * 294) / MAX,
+        22,
+        5,
+        '#29bd85'
+      );
+      r(
+        48 + ((distance - tolerance * 0.33) * 294) / MAX,
+        662,
+        (2 * tolerance * 0.33 * 294) / MAX,
+        22,
+        3,
+        '#ffff9b'
+      );
+    } else {
+      if (force > 0.02) r(49, 662, force * 292, 22, 9, ice ? '#70cfff' : '#ff9d62');
+      for (let j = 1; j < 10; j++)
+        line([48 + 29.4 * j, 662, 48 + 29.4 * j, j === 5 ? 676 : 669], I, 1.4);
+    }
+    const xx = 48 + force * 294;
+    r(xx - 4, 655, 8, 36, 4, '#fff', I, 2.3);
+    path([xx - 7, 651, xx + 7, 651, xx, 662], '#ff7260', I, 1.65);
+    end();
+    const ready = () => {
+      if (mode !== 'rest') {
+        s.tell('落稳后、蓄力前再用');
+        return false;
+      }
+      return true;
+    };
+    s.pack(
+      [
+        [
+          'aim',
+          '瞄准镜',
+          () => {
+            if (!ready()) return false;
+            if (lesson && n < 2) {
+              s.tell('新手前两跳自带提示，先留着');
+              return false;
+            }
+            scope = true;
+            s.tell('本跳显示绿色落点与力度');
+          },
+          scope,
+          '下一跳恢复绿区和落点',
+        ],
+        [
+          'ice',
+          '冰莲',
+          () => {
+            if (!ready()) return false;
+            ice = 2;
+            pace *= 0.65;
+            s.tell('接下来两跳，蓄力放慢');
+          },
+          ice ? ice + '跳' : '',
+          '两跳慢速蓄力',
+        ],
+        [
+          'umbrella',
+          '荷伞',
+          () => {
+            if (!ready()) return false;
+            shields = 1;
+            s.tell('已撑伞，抵挡一次落水');
+          },
+          shields ? '已撑' : '',
+          '抵挡一次落水',
+        ],
+      ],
+      732
+    );
+  }
+  const summary = () =>
+    '跳过 ' + n + ' 片  ·  叶心 ' + perfect + ' 次  ·  捉萤 ' + flies + ' 只';
+  return {
+    input,
+    update,
+    draw,
+    summary,
+    cadence:()=> caught || streak>=3 ? 3 : mode==='air' || mode==='hold' || mode==='land' ? 2 : 1,
+    state: () => ({
+      n,
+      hp,
+      mode,
+      force,
+      distance,
+      tolerance,
+      pace,
+      rule,
+      fork,
+      zone,
+      take,
+      center,
+      shields,
+      ice,
+      streak,
+      top,
+      golds,
+      points,
+      extra,
+      basePoints,
+      scope,
+      attempts,
+      pre,
+      leaves,
+      tutorial: lesson && n < 2,
+      guided: (lesson && n < 2) || scope,
+      dist0,
+      bug,
+      rare,
+      flies,
+      prizes,
+      bonus,
+      caught,
+      lit: lit(),
+      missed,
+      reward,
+      fly: bug ? flyPos() : null,
+    }),
+  };
 }
-module.exports={id:'pond',useBeforeStart:true,tools:['aim','ice','umbrella'],title:'荷塘小飞蛙',ink:'#214c46',accent:'#a9eda8',create,
- help:['首次学跳的前两跳有教学线，松手跳。','捡到道具先存好，蓄力前点下方使用。','有两片叶时，按左或右半屏选路线。','远跳和漂移加分，金莲双倍。','连中叶心另加 2、4、8 分，最高 8。','瞄准镜提示一跳，冰莲慢两跳，荷伞救命。'],
- cosmetic:'佩戴会改变小飞蛙的颜色和庆祝特效',
- prizes:[['薄荷蛙','单局跳过 3 片荷叶'],['桃花蛙','连续 2 跳正中叶心'],['夜萤蛙','一局落在 3 朵金莲上'],['金冠蛙','单局跳过 20 片荷叶']]};
-
+module.exports = {
+  id: 'pond',
+  useBeforeStart: true,
+  tools: ['aim', 'ice', 'umbrella'],
+  title: '荷塘小飞蛙',
+  ink: '#214c46',
+  accent: '#a9eda8',
+  create,
+  help: [
+    '首次学跳的前两跳有教学线，松手跳。',
+    '捡到道具先存好，蓄力前点下方使用。',
+    '有两片叶时，按左或右半屏选路线。',
+    '空中亮起再点一下，捉三只萤火虫得道具。',
+    '连中叶心另加 2、4、8 分，最高 8。',
+    '瞄准镜提示一跳，冰莲慢两跳，荷伞救命。',
+  ],
+  cosmetic: '佩戴会改变小飞蛙的颜色和庆祝特效',
+  prizes: [
+    ['薄荷蛙', '单局跳过 3 片荷叶'],
+    ['桃花蛙', '连续 2 跳正中叶心'],
+    ['夜萤蛙', '一局落在 3 朵金莲上'],
+    ['金冠蛙', '单局跳过 20 片荷叶'],
+  ],
+};
 
 },
 "./pondArt":function(module,require){
 'use strict';
-
 function pad(d, x, y, k, turn = 0, bloom = false) {
   const { at, end, I, path, line, e, o, r, grad, cos, sin, tau } = d;
   at(x, y, k);
@@ -1216,11 +1891,11 @@ function frog(d, x, y, k, t, fly = 0, squish = 0, tint = null) {
     e(-s, 9 + fly * 10, 12, 4, '#92d75c', I, 2.2);
     end();
   }
-  e(0, 5, 25, 22, tint||'#9ddb67', I, 2.5);
+  e(0, 5, 25, 22, tint || '#9ddb67', I, 2.5);
   e(0, 12, 16, 13, '#ffeeb3');
-  e(0, -9, 33, 22, tint||'#8bd65f', I, 2.4);
+  e(0, -9, 33, 22, tint || '#8bd65f', I, 2.4);
   for (let s of [-1, 1]) {
-    o(17 * s, -24, 14, tint||'#9fdb6e', I, 2.4);
+    o(17 * s, -24, 14, tint || '#9fdb6e', I, 2.4);
     o(17 * s, -24, 10, '#fff9dd', I, 1.5);
     const blink = sin(t * 2.1) > 0.992;
     if (!blink) {
@@ -1235,7 +1910,7 @@ function frog(d, x, y, k, t, fly = 0, squish = 0, tint = null) {
   o(4, -13, 1.4, I);
   end();
 }
-module.exports={pad,flower,frog};
+module.exports = { pad, flower, frog };
 
 }},seen={};function require(name){if(!seen[name]){const m=seen[name]={exports:{}};mods[name](m,require)}return seen[name].exports}
 const def=require('./pond');

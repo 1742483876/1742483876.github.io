@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>吐司叠高高 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#532f3366,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="吐司叠高高。吐司左右摇摆，点一下落在塔顶。偏出会变窄，轻松档保宽，三次落空收工。连中正中另加 2、4、8 分，还能变宽。带标签的吐司接住就有道具，存着再用。有风时落下会偏，后面塔座也会动。黄油加宽，冰箱减速，夹子帮你对准。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>吐司叠高高 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#532f3366,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="吐司叠高高。点一下落下，按住左右拖动可微调。偏出会变窄，轻松档保宽，三次落空收工。连中正中另加 2、4、8 分，还能变宽。落下捎上夹心，落稳集三份送道具。有风时落下会偏，后面塔座也会动。黄油加宽，冰箱减速，夹子帮你对准。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
 (()=>{
   'use strict';
   const send=(type,arg)=>{
@@ -20,6 +20,7 @@
     pause(v){send('pause',!!v)},
     finish(){if(started&&!ended){ended=true;send('finish')}},
     leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    rhythm(n){send('rhythm',n)},
     home(){send('home')},
     audible(){return send('audio')!==false}
   };
@@ -120,7 +121,7 @@ function createRun(def,io){
     cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
  }
  function begin(){
-   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   lastMusic=0;mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
    alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
    bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
    io.trial.prepare('long',false,false);
@@ -241,12 +242,17 @@ function createRun(def,io){
     })
   }
  }
+ let lastMusic=0;
  function update(dt){
     delay=Math.max(0,delay-dt);
     if(mode==='end')shown+=dt;
     if(mode)return;
     clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
     if(scene.update)scene.update(dt);
+    if(io.trial.rhythm){
+      const next=alive ? (scene.cadence?.()||1) : 0;
+      if(next!==lastMusic){lastMusic=next;io.trial.rhythm(next)}
+    }
     for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
     bursts=bursts.filter(p=>p.t<.6)
  }
@@ -954,155 +960,685 @@ module.exports={resultCard};
 },
 "./toast":function(module,require){
 'use strict';
-const {bread}=require('./toastArt');
-const tools=['butter','chill','tongs'],labels=['黄油','冰箱','夹子'];
-const skies=[
- ['晨光厨房','#9cdbed','#ffefc4','#fac592'],['果园茶歇','#83cfb9','#ffe597','#cddc7b'],
- ['橘子晚霞','#ff9db4','#ffebaf','#f4a985'],['月上塔尖','#8581c6','#ffcdba','#bba4db'],
- ['极地面包车','#79cbee','#e5fffe','#92d8ea'],['云巅餐车','#c59ade','#ffcbe0','#ffd572']
+const { bread } = require('./toastArt');
+const tools = ['butter', 'chill', 'tongs'],
+  labels = ['黄油', '冰箱', '夹子'];
+const skies = [
+  ['晨光厨房', '#9cdbed', '#ffefc4', '#fac592'],
+  ['果园茶歇', '#83cfb9', '#ffe597', '#cddc7b'],
+  ['橘子晚霞', '#ff9db4', '#ffebaf', '#f4a985'],
+  ['月上塔尖', '#8581c6', '#ffcdba', '#bba4db'],
+  ['极地面包车', '#79cbee', '#e5fffe', '#92d8ea'],
+  ['云巅餐车', '#c59ade', '#ffcbe0', '#ffd572'],
 ];
-function create(s){
- const soft=s.skill===0,hard=s.skill===2;
- const {d,clamp}=s,{r,e,line,tx,grad,I,o,at,end,glint,path,star,cloud}=d;
- let n=0,hp=3,total=0,perfects=0,peak=0,streak=0,offset=0,x=0,speed=0,phase='ride',stage=0,copy=0,
-  time=0,wind=0,roller=0,pulse=0,sign=1,gift=-1,gold=false,limit=0,landing=0,hit=0,aimed=false,iced=0,
-  style=0,phaseT=0,tipped=0,wobble=0,ghost=[],message='',result=0,hold=0,custom=0;
- const stack=[{x:195,w:151,id:0,ok:false}], top=()=>stack[stack.length-1],flavors=[0,...s.shuffle([1,2,3],s.rand)];
- let order=[0,...s.shuffle([1,2,3,4,5],s.rand)],bag=[];
- const place=b=>b.x+offset;
- const surface=()=>Math.max(444,600-27*n);
- const sample=z=>s.rand()<z;
- function prepare(){
-   stage=Math.floor(n/6);if(stage>0&&stage%6===0&&n>copy){const last=order[5];copy=n;order=s.shuffle([0,1,2,3,4,5],s.rand);if(order[0]===last)[order[0],order[1]]=[order[1],order[0]]}
-   sign=sample(.5)?1:-1;phase='ride';phaseT=0;time=0;style=flavors[(n+1)%4];custom=s.rand()*6;
-   const tier=Math.min(1,(n+1)/28);
-   speed=(124+tier*162+s.rand()*29+Math.min(48,n*.9))*(soft?.69:hard?1.04:.91);
-   const swing=stage>=(soft?4:2)&&(n%3!==0||n>24&&sample(.73));
-   roller=swing?Math.min(13+tier*16,Math.max(0,Math.min(top().x,390-top().x)-top().w*.5-5)):0;
-   wind=(n>=(soft?12:hard?5:8)&&n%3===2||n>=(soft?21:15)&&sample(.39))?(sample(.5)?-1:1)*Math.round((12+19*tier+s.rand()*9)*(soft?.60:hard?1:.89)):0;
-   pulse=n>=(soft?18:hard?8:12)&&(n%4===0||n>=21&&sample(.56))?1:0;
-   x=sign===1?16+top().w/2:374-top().w/2;
-   limit=soft?Math.max(12,24-n*.4):hard?Math.max(6,14.5-n*.36):Math.max(8,17.5-n*.35);
-   gold=n%6===5;
-   if(!bag.length)bag=s.shuffle([0,1,2],s.rand);
-   gift=n%3===1||n>=10&&!gold&&sample(.12)?bag.pop():-1;
-   if(wind>0&&top().x<top().w/2+wind+32||wind<0&&top().x>358-top().w/2+wind)wind=-wind;
- }
- prepare();
- function drop(){
-    if(phase!=='ride')return;
-    s.start();phase='fall';phaseT=0;hit=x;landing=aimed?place(top()):x+wind;s.play('tap')
- }
- function input(k,x,y){if(k==='down'&&y>140&&y<694)drop()}
- const summary=()=>n+' 层  ·  '+perfects+' 次正中  ·  最长 '+peak+' 连击';
- function settle(){
-   const b=top(),delta=landing-place(b),miss=Math.abs(delta);
-   phaseT=0;aimed=false;
-   if(iced)iced--;
-   if(miss>b.w-(soft?4:hard?11:7)){
-      ghost.push({x:landing,y:surface()-27,vx:Math.sign(delta)*117,vy:38,w:b.w,id:style,t:0});
-      phase='miss';hp--;streak=0;message='落空了  ·  少一颗心';s.play('down');hold=.87;offset=0;
-      s.pulse(place(b),surface(),6,['#ff9e77','#ef6063']);
-      if(!hp)s.finish('吐司收工',summary());return
-   }
-   const center=miss<=limit;
-   if(center){streak++;perfects++;peak=Math.max(peak,streak)}else streak=0;
-   const extra=center?Math.min(8,2**Math.min(3,streak)):0;
-   // The forgiving tiers keep a minimum slice and only cut part of a near miss.
-   const floor=soft?Math.max(43,74-n*.72):hard?14:Math.max(25,41-n*.45);
-   const width=center?Math.min(157,b.w+(streak>=3?8:4)):Math.max(floor,b.w-miss*(soft?.52:hard?1:.84));
-   const px=clamp(center?b.x:b.x+delta*(soft?.29:hard?.5:.42),15+width/2,375-width/2);
-   if(b.w-width>.8)ghost.push({x:landing+Math.sign(delta)*width/2,y:surface()-27,vx:Math.sign(delta)*103,vy:-40,w:b.w-width,id:style,t:0});
-   result=(1+(wind!==0?2:0)+(roller!==0?1:0)+pulse+extra)*(gold?2:1);
-   let prize='';
-   if(gift>=0){if(s.pick(tools[gift]))prize=' · '+labels[gift]+'入袋';else{result+=4;prize=' · 满袋奖 4 分'}}
-   if(gold&&center){total++;if(!prize)prize=' · 皇冠双倍'}
-   n++;s.progress(n);s.add(result);s.play(center?'spark':'coin');s.pulse(place(b),surface(),center?16:6);
-   stack.push({x:px,w:width,id:style,ok:center});if(stack.length>9)stack.shift();
-   s.award(0,n>=5);s.award(1,peak>=3);s.award(2,total>=2);s.award(3,n>=30);
-   message=(center?(streak===1?'正中':streak+' 连击'):'接住')+' +'+result+prize;
-   phase='rise';hold=.92;wobble=1;
- }
- function update(dt){
-   hold=Math.max(0,hold-dt);wobble=Math.max(0,wobble-3*dt);
-   for(let f of ghost){f.t+=dt;f.x+=dt*f.vx;f.y+=dt*f.vy;f.vy+=dt*1540}ghost=ghost.filter(f=>f.y<690&&f.t<1.4);
-   phaseT+=dt;
-   if(phase==='ride'){
-    const t=dt*(iced?.51:1);time+=t;
-    offset=roller*Math.sin(time*(1.7+Math.min(.9,n*.018)));
-    const v=speed*(pulse?1+.51*Math.sin(time*6.5+custom):1);
-    x+=sign*t*v;let lo=15+top().w/2,hi=390-lo;
-    if(x>hi){x=hi*2-x;sign=-1}else if(x<lo){x=lo*2-x;sign=1}
-   }else if(phase==='fall'&&phaseT>=.22)settle();
-   else if((phase==='miss'||phase==='rise')&&phaseT>.32){
-      if(phase==='miss'){top().w=Math.min(151,top().w+(soft?47:hard?20:30));top().x=clamp(top().x,18+top().w*.5,372-top().w*.5-0)}
-      prepare()
-   }else if(phase==='rise')offset*=Math.exp(-14*dt);
- }
- const can=()=>{if(phase!=='ride'){s.tell('等下一片出炉再用');return false}return true};
- function draw(){
-   let [name,a,b,c]=skies[order[stage%6]],t=s.t;
-   r(0,0,390,780,0,grad(0,635,a,b));o(307,269,53,'#fff6b7');glint(298,252,11,'#fff');
-   for(let j=0;j<7;j++){let u=((s.seed%237+117*j+t*(8+j*1.7))%572)-92;cloud(u,214+(j*81+stage*107)%270,.59+(j%3)*.24,'#fffbe6bf')}
-   for(let i=0;i<10;i++){
-    let px=i*49-29,py=610-42-39*Math.sin(i*17+stage);
-    if(order[stage%6]===1){r(px-7,py,15,134,5,'#c69662');o(px,py-25,44,'#94bf70');o(px+19,py-40,8,'#ff7c72')}
-    else if(order[stage%6]===4)path([px-104,665,px,py-85,px+90,665],c,'#ffffff73',3);
-    else{r(px,py,48,180,6,c);for(let j=0;j<4;j++)r(px+6+19*(j%2),py+9+21*(j>>1),11,13,3,'#fff3bbbb')}
-   }
-   r(0,620,390,160,0,'#ffd598');r(0,622,390,12,1,'#cd8662');
-   line([0,620,390,620],I,2.4);
-   const y=surface(),shift=(phase==='rise'&&n>5)?-27*Math.max(0,1-phaseT/.32):0;
-   if(n<6){e(195,614,126,15,'#99643c64');e(195,613,123,13,'#fff2d6',I,2)}
-   s.c.save();s.c.beginPath();s.c.rect(0,194,390,428);s.c.clip();
-   for(let j=0;j<stack.length;j++){
-    const layer=stack[j],sy=y+(stack.length-j-1)*27+shift;
-    if(sy<643){bread(d,place(layer),sy+Math.sin(10*wobble)*wobble*2,layer.w,layer.id,layer.ok);
-      if(layer.ok&&layer.w>25)glint(place(layer)-layer.w*.27,sy-7,5,s.style[0])
+function create(s) {
+  const soft = s.skill === 0,
+    hard = s.skill === 2;
+  const { d, clamp } = s,
+    { r, e, line, tx, grad, I, o, at, end, glint, path, star, cloud } = d;
+  let n = 0,
+    hp = 3,
+    total = 0,
+    perfects = 0,
+    peak = 0,
+    streak = 0,
+    offset = 0,
+    x = 0,
+    speed = 0,
+    phase = 'ride',
+    stage = 0,
+    copy = 0,
+    time = 0,
+    wind = 0,
+    roller = 0,
+    pulse = 0,
+    sign = 1,
+    gift = -1,
+    gold = false,
+    limit = 0,
+    landing = 0,
+    hit = 0,
+    aimed = false,
+    iced = 0,
+    style = 0,
+    phaseT = 0,
+    tipped = 0,
+    wobble = 0,
+    ghost = [],
+    message = '',
+    result = 0,
+    hold = 0,
+    custom = 0;
+  const collect = s.rng(s.seed ^ 0x559344);
+  let dragStart = null,
+    steer = 0,
+    dxGoal = 0,
+    dropLen = 0.33,
+    steerCount = 0,
+    rescues = 0;
+  let fruit = -1,
+    fruitSign = 1,
+    fruitCount = 0,
+    trays = 0,
+    caught = false,
+    checked = false,
+    fruitBonus = 0,
+    lastFruit = 0,
+    stickX = 0;
+  const fruitName = ['草莓', '蓝莓', '橙片'];
+  const maxPush = soft ? 38 : hard ? 19 : 29;
+  const stack = [{ x: 195, w: 151, id: 0, ok: false }],
+    top = () => stack[stack.length - 1],
+    flavors = [0, ...s.shuffle([1, 2, 3], s.rand)];
+  let order = [0, ...s.shuffle([1, 2, 3, 4, 5], s.rand)],
+    bag = [];
+  const place = b => b.x + offset;
+  const surface = () => Math.max(444, 600 - 27 * n);
+  const sample = z => s.rand() < z;
+  const fruitX = () =>
+    clamp(
+      place(top()) +
+        fruitSign *
+          (Math.min(top().w * 0.21, soft ? 19 : 28) +
+            Math.sin(time * 3.2 + n) * Math.min(8, top().w * 0.055)),
+      42,
+      348
+    );
+  function candy(which, x, y, size = 1) {
+    at(x, y, size);
+    if (which === 0) {
+      path(
+        [-14, -2, -11, -10, -3, -12, 0, -9, 7, -12, 14, -6, 14, 1, 7, 10, 0, 15, -9, 9],
+        '#ff6474',
+        I,
+        1.9
+      );
+      path([-10, -13, -3, -12, 0, -18, 4, -11, 11, -13, 5, -6, -5, -6], '#78d366', I, 1.25);
+      for (let i = 0; i < 4; i++) o(-8 + i * 5, 2 + (i % 2) * 4, 1.3, '#fffba3');
+    } else if (which === 1) {
+      e(3, -11, 8, 4, '#71d38d', I, 1.6);
+      for (let i of [-1, 1]) o(i * 6, -2, 8.2, '#7a8cf6', I, 1.7);
+      o(1, 6, 8.5, '#5c6ddd', I, 1.7);
+      o(-2, 3, 2.7, '#cce8ff');
+    } else {
+      o(0, 0, 14.3, '#ff9931', I, 1.8);
+      o(0, 0, 11, '#ffbd40', '#fff5d9', 2);
+      for (let j = 0; j < 6; j++) {
+        line(
+          [0, 0, 10 * Math.cos((j * Math.PI) / 3), 10 * Math.sin((j * Math.PI) / 3)],
+          '#fff4d1',
+          1.25
+        );
+      }
     }
-   }
-   if(roller&&phase==='ride')for(let i of [-1,1]){let u=place(top())+i*(top().w/2+14);line([u-i*5,y-6,u,y,u-i*5,y+6],I,3)}
-   for(const q of ghost){at(q.x,q.y,1,q.t*q.vx/14);bread(d,0,0,q.w,q.id);end()}
-   if(phase==='ride'||phase==='fall'){
-    let k=phase==='fall'?Math.min(1,phaseT/.22):0,xx=x+(landing-x)*k,yy=280+(y-27-280)*k*k;
-    if(!n&&phase==='ride')line([xx,yy+17,xx,y-24],'#ffffffaa',1.7);
-    if(phase==='ride'){
-     if(gold)star(xx-(gift>=0?54:17),yy-35,16,'#ffbe42',I,1.7);
-     if(gift>=0){let u=clamp(xx,54,336);r(u-42,yy-53,84,29,14,'#fff8d6',I,1.8);tx(labels[gift]+' +1',u,yy-38,14)}
-     if(aimed)e(place(top()),y-22,top().w/2+8,8,'#73f4dcab','#469e82',2)
+    glint(11, -10, 4.4, '#ffffff');
+    end();
+  }
+  function prepare() {
+    dragStart = null;
+    steer = 0;
+    dxGoal = 0;
+    checked = false;
+    caught = false;
+    dropLen = soft ? 0.36 : hard ? 0.285 : 0.33;
+    fruit =
+      n >= 2 && (n % 3 === 2 || (n > 7 && n % 3 === 0 && collect() < 0.48))
+        ? Math.floor(collect() * 3)
+        : -1;
+    fruitSign = collect() < 0.5 ? -1 : 1;
+    stage = Math.floor(n / 6);
+    if (stage > 0 && stage % 6 === 0 && n > copy) {
+      const last = order[5];
+      copy = n;
+      order = s.shuffle([0, 1, 2, 3, 4, 5], s.rand);
+      if (order[0] === last) [order[0], order[1]] = [order[1], order[0]];
     }
-    bread(d,xx,yy,top().w,style,true);
-    if(gold)glint(xx+top().w*.24,yy,10,'#fff')
-   }
-   s.c.restore();
-   if(!s.active){s.ribbon('点一下放下吐司，尽量叠在正中',195,371,294);tx('正中连击  +2  /  +4  /  +8',195,406,16)}
-   else if(hold>0&&phase!=='ride')s.ribbon(message,195,365,276);
-   else if(phase==='ride') {
-     if(wind){let m=wind>0?1:-1;const z=195+wind*.98;
-      r(107,330,176,38,17,'#fff3dbda',I,1.6);tx((m>0?'右风':'左风')+' '+Math.abs(wind),156,349,16);
-      line([195,349,z,349,z-6*m,343,z,349,z-6*m,355],I,2.6)
-     }else if(gold||gift>=0||pulse)tx(gold?'皇冠层 · 分数翻倍':gift>=0?'接住就存进道具栏':'忽快忽慢，看准再落',195,361,16)
-   }
-   s.stats([['第 '+(stage+1)+' 站',name],['层数',n],['分数',s.score]],113);
-   s.ribbon(gold?'皇冠层  ·  接住得双倍':!s.active?'吐司叠高高  ·  叠到云端':[(wind>0?'落下向右偏':wind<0?'落下向左偏':'直落'),roller?'移动塔座':'固定塔座',pulse?'变速':'匀速'].join('  ·  '));
-   s.lives(68,665,hp,3,11);r(131,646,239,38,18,'#fff4d4',I,1.8);
-   tx(phase==='ride'?aimed?'已对准，点一下放下':hold>0?message:'轻点落下  ·  '+streak+' 连击':phase==='miss'?'再接一片':phase==='fall'?'落下中':message,250,665,15,I,830,'center',221);
-   s.pack([
-     ['butter','黄油',()=>{if(!can())return false;if(top().w>=147){s.tell('吐司很宽，留到切窄再用');return false}const b=top();b.w=Math.min(157,b.w+36);b.x=clamp(b.x,25+b.w/2,365-b.w/2);roller=Math.max(0,Math.min(roller,Math.min(b.x,390-b.x)-b.w/2-9));x=clamp(x,16+b.w/2,374-b.w/2)},false,'加宽 36'],
-     ['chill','冰箱',()=>{if(!can())return false;iced=3},iced?iced+' 层':'','减速三层'],
-     ['tongs','夹子',()=>{if(!can())return false;aimed=true},aimed,'对准一层']
-   ])
- }
- return {draw,input,update,summary,key:k=>{if(k===' ')drop()},state:()=>({n,hp,speed,phase,stage,style,wind,gold,roller,offset,sign,x,limit,pulse,perfects,peak,streak,iced,aimed,b:top(),gift,total,result})}
+    sign = sample(0.5) ? 1 : -1;
+    phase = 'ride';
+    phaseT = 0;
+    time = 0;
+    style = flavors[(n + 1) % 4];
+    custom = s.rand() * 6;
+    const tier = Math.min(1, (n + 1) / 28);
+    speed =
+      (124 + tier * 162 + s.rand() * 29 + Math.min(48, n * 0.9)) *
+      (soft ? 0.69 : hard ? 1.04 : 0.91);
+    const swing = stage >= (soft ? 4 : 2) && (n % 3 !== 0 || (n > 24 && sample(0.73)));
+    roller = swing
+      ? Math.min(
+          13 + tier * 16,
+          Math.max(0, Math.min(top().x, 390 - top().x) - top().w * 0.5 - 5)
+        )
+      : 0;
+    wind =
+      (n >= (soft ? 12 : hard ? 5 : 8) && n % 3 === 2) ||
+      (n >= (soft ? 21 : 15) && sample(0.39))
+        ? (sample(0.5) ? -1 : 1) *
+          Math.round((12 + 19 * tier + s.rand() * 9) * (soft ? 0.6 : hard ? 1 : 0.89))
+        : 0;
+    pulse =
+      n >= (soft ? 18 : hard ? 8 : 12) && (n % 4 === 0 || (n >= 21 && sample(0.56)))
+        ? 1
+        : 0;
+    x = sign === 1 ? 16 + top().w / 2 : 374 - top().w / 2;
+    limit = soft
+      ? Math.max(12, 24 - n * 0.4)
+      : hard
+        ? Math.max(6, 14.5 - n * 0.36)
+        : Math.max(8, 17.5 - n * 0.35);
+    gold = n % 6 === 5;
+    if (!bag.length) bag = s.shuffle([0, 1, 2], s.rand);
+    gift = n % 3 === 1 || (n >= 10 && !gold && sample(0.12)) ? bag.pop() : -1;
+    if (
+      (wind > 0 && top().x < top().w / 2 + wind + 32) ||
+      (wind < 0 && top().x > 358 - top().w / 2 + wind)
+    )
+      wind = -wind;
+  }
+  prepare();
+  function drop() {
+    if (phase !== 'ride') return;
+    s.start();
+    phase = 'fall';
+    phaseT = 0;
+    hit = x;
+    stickX = fruitX();
+    landing = aimed ? place(top()) : x + wind;
+    s.play('tap');
+  }
+  function input(k, x, y) {
+    if (k === 'down' && y > 140 && y < 694) {
+      if (phase === 'ride') {
+        drop();
+        dragStart = x;
+      } else if (phase === 'fall' && phaseT < dropLen * 0.8) dragStart = x;
+    } else if (k === 'move' && phase === 'fall' && !aimed && dragStart != null) {
+      let delta = x - dragStart;
+      if (Math.abs(delta) >= 4) dxGoal = clamp(delta * 0.68, -maxPush, maxPush);
+    } else if (k === 'up' || k === 'cancel') dragStart = null;
+  }
+  const summary = () =>
+    n + ' 层  ·  正中 ' + perfects + ' 次  ·  夹心 ' + fruitCount + ' 份';
+  function settle() {
+    const b = top(),
+      delta = landing - place(b),
+      miss = Math.abs(delta);
+    const rawMiss = Math.abs(hit + wind - place(b)),
+      edge = b.w - (soft ? 4 : hard ? 11 : 7);
+    if (Math.abs(steer) >= 1.5) {
+      steerCount++;
+      if (rawMiss > edge && miss <= edge) rescues++;
+    }
+    phaseT = 0;
+    dragStart = null;
+    aimed = false;
+    if (iced) iced--;
+    if (miss > b.w - (soft ? 4 : hard ? 11 : 7)) {
+      ghost.push({
+        x: landing,
+        y: surface() - 27,
+        vx: Math.sign(delta) * 117,
+        vy: 38,
+        w: b.w,
+        id: style,
+        t: 0,
+      });
+      phase = 'miss';
+      caught = false;
+      hp--;
+      streak = 0;
+      message = '落空了  ·  少一颗心';
+      s.play('down');
+      hold = 0.87;
+      offset = 0;
+      s.pulse(place(b), surface(), 6, ['#ff9e77', '#ef6063']);
+      if (!hp) s.finish('吐司收工', summary());
+      return;
+    }
+    const center = miss <= limit;
+    if (center) {
+      streak++;
+      perfects++;
+      peak = Math.max(peak, streak);
+    } else streak = 0;
+    const extra = center ? Math.min(8, 2 ** Math.min(3, streak)) : 0;
+    // The forgiving tiers keep a minimum slice and only cut part of a near miss.
+    const floor = soft
+      ? Math.max(43, 74 - n * 0.72)
+      : hard
+        ? 14
+        : Math.max(25, 41 - n * 0.45);
+    const width = center
+      ? Math.min(157, b.w + (streak >= 3 ? 8 : 4))
+      : Math.max(floor, b.w - miss * (soft ? 0.52 : hard ? 1 : 0.84));
+    const px = clamp(
+      center ? b.x : b.x + delta * (soft ? 0.29 : hard ? 0.5 : 0.42),
+      15 + width / 2,
+      375 - width / 2
+    );
+    if (b.w - width > 0.8)
+      ghost.push({
+        x: landing + (Math.sign(delta) * width) / 2,
+        y: surface() - 27,
+        vx: Math.sign(delta) * 103,
+        vy: -40,
+        w: b.w - width,
+        id: style,
+        t: 0,
+      });
+    result =
+      (1 + (wind !== 0 ? 2 : 0) + (roller !== 0 ? 1 : 0) + pulse + extra) * (gold ? 2 : 1);
+    let prize = '';
+    if (gift >= 0) {
+      if (s.pick(tools[gift])) prize = ' · ' + labels[gift] + '入袋';
+      else {
+        result += 4;
+        prize = ' · 满袋奖 4 分';
+      }
+    }
+    if (gold && center) {
+      total++;
+      if (!prize) prize = ' · 皇冠双倍';
+    }
+    fruitBonus = 0;
+    if (caught) {
+      fruitCount++;
+      lastFruit = fruit;
+      fruitBonus = 6 + 2 * (fruitCount % 3 === 2 ? 1 : 0);
+      if (fruitCount % 3 === 0) {
+        trays++;
+        fruitBonus = 15;
+        const key = ['tongs', 'chill', 'butter'][(trays - 1) % 3];
+        if (s.pick(key)) prize = ' · 夹心盘送' + labels[tools.indexOf(key)];
+        else {
+          fruitBonus += 9;
+          prize = ' · 满袋加分';
+        }
+      } else prize = ' · ' + fruitName[fruit] + ' ' + (fruitCount % 3) + '/3';
+      result += fruitBonus;
+    }
+    n++;
+    s.progress(n);
+    s.add(result);
+    s.play(center ? 'spark' : 'coin');
+    s.pulse(place(b), surface(), center ? 16 : 6);
+    stack.push({ x: px, w: width, id: style, ok: center, jam: caught ? fruit : -1 });
+    if (stack.length > 9) stack.shift();
+    s.award(0, n >= 5);
+    s.award(1, peak >= 3);
+    s.award(2, total >= 2);
+    s.award(3, n >= 30);
+    message =
+      (center ? (streak === 1 ? '正中' : streak + ' 连击') : '接住') +
+      ' +' +
+      result +
+      prize;
+    phase = 'rise';
+    hold = 0.92;
+    wobble = 1;
+  }
+  function update(dt) {
+    hold = Math.max(0, hold - dt);
+    wobble = Math.max(0, wobble - 3 * dt);
+    for (let f of ghost) {
+      f.t += dt;
+      f.x += dt * f.vx;
+      f.y += dt * f.vy;
+      f.vy += dt * 1540;
+    }
+    ghost = ghost.filter(f => f.y < 690 && f.t < 1.4);
+    phaseT += dt;
+    if (phase === 'ride') {
+      const t = dt * (iced ? 0.51 : 1);
+      time += t;
+      offset = roller * Math.sin(time * (1.7 + Math.min(0.9, n * 0.018)));
+      const v = speed * (pulse ? 1 + 0.51 * Math.sin(time * 6.5 + custom) : 1);
+      x += sign * t * v;
+      let lo = 15 + top().w / 2,
+        hi = 390 - lo;
+      if (x > hi) {
+        x = hi * 2 - x;
+        sign = -1;
+      } else if (x < lo) {
+        x = lo * 2 - x;
+        sign = 1;
+      }
+    } else if (phase === 'fall') {
+      if (!aimed) {
+        steer += (dxGoal - steer) * (1 - Math.exp(-dt * 25));
+        landing = clamp(hit + wind + steer, 9, 381);
+      }
+      const p = clamp(phaseT / dropLen, 0, 1);
+      if (fruit >= 0 && !checked && p >= 0.673) {
+        checked = true;
+        const cx = hit + (landing - hit) * p;
+        if (Math.abs(cx - stickX) <= Math.min(41, top().w * 0.38 + 14)) {
+          caught = true;
+          s.play('plink');
+          s.pulse(stickX, 280 + (surface() - 307) * 0.455, 8, [
+            '#ffdac9',
+            '#ffa851',
+            '#fff7bd',
+          ]);
+        }
+      }
+      if (phaseT >= dropLen) settle();
+    } else if ((phase === 'miss' || phase === 'rise') && phaseT > 0.32) {
+      if (phase === 'miss') {
+        top().w = Math.min(151, top().w + (soft ? 47 : hard ? 20 : 30));
+        top().x = clamp(top().x, 18 + top().w * 0.5, 372 - top().w * 0.5 - 0);
+      }
+      prepare();
+    } else if (phase === 'rise') offset *= Math.exp(-14 * dt);
+  }
+  const can = () => {
+    if (phase !== 'ride') {
+      s.tell('等下一片出炉再用');
+      return false;
+    }
+    return true;
+  };
+  function draw() {
+    let [name, a, b, c] = skies[order[stage % 6]],
+      t = s.t;
+    r(0, 0, 390, 780, 0, grad(0, 635, a, b));
+    o(307, 269, 53, '#fff6b7');
+    glint(298, 252, 11, '#fff');
+    for (let j = 0; j < 7; j++) {
+      let u = (((s.seed % 237) + 117 * j + t * (8 + j * 1.7)) % 572) - 92;
+      cloud(u, 214 + ((j * 81 + stage * 107) % 270), 0.59 + (j % 3) * 0.24, '#fffbe6bf');
+    }
+    for (let i = 0; i < 10; i++) {
+      let px = i * 49 - 29,
+        py = 610 - 42 - 39 * Math.sin(i * 17 + stage);
+      if (order[stage % 6] === 1) {
+        r(px - 7, py, 15, 134, 5, '#c69662');
+        o(px, py - 25, 44, '#94bf70');
+        o(px + 19, py - 40, 8, '#ff7c72');
+      } else if (order[stage % 6] === 4)
+        path([px - 104, 665, px, py - 85, px + 90, 665], c, '#ffffff73', 3);
+      else {
+        r(px, py, 48, 180, 6, c);
+        for (let j = 0; j < 4; j++)
+          r(px + 6 + 19 * (j % 2), py + 9 + 21 * (j >> 1), 11, 13, 3, '#fff3bbbb');
+      }
+    }
+    r(0, 620, 390, 160, 0, '#ffd598');
+    r(0, 622, 390, 12, 1, '#cd8662');
+    line([0, 620, 390, 620], I, 2.4);
+    const y = surface(),
+      shift = phase === 'rise' && n > 5 ? -27 * Math.max(0, 1 - phaseT / 0.32) : 0;
+    if (n < 6) {
+      e(195, 614, 126, 15, '#99643c64');
+      e(195, 613, 123, 13, '#fff2d6', I, 2);
+    }
+    s.c.save();
+    s.c.beginPath();
+    s.c.rect(0, 194, 390, 428);
+    s.c.clip();
+    for (let j = 0; j < stack.length; j++) {
+      const layer = stack[j],
+        sy = y + (stack.length - j - 1) * 27 + shift;
+      if (sy < 643) {
+        bread(
+          d,
+          place(layer),
+          sy + Math.sin(10 * wobble) * wobble * 2,
+          layer.w,
+          layer.id,
+          layer.ok
+        );
+        if (layer.jam >= 0 && layer.w > 29) {
+          r(
+            place(layer) - layer.w * 0.42,
+            sy + 8,
+            layer.w * 0.84,
+            4.5,
+            2,
+            ['#ee3761', '#6a51ce', '#fb8327'][layer.jam],
+            I,
+            1
+          );
+        }
+        if (layer.ok && layer.w > 25)
+          glint(place(layer) - layer.w * 0.27, sy - 7, 5, s.style[0]);
+      }
+    }
+    if (roller && phase === 'ride')
+      for (let i of [-1, 1]) {
+        let u = place(top()) + i * (top().w / 2 + 14);
+        line([u - i * 5, y - 6, u, y, u - i * 5, y + 6], I, 3);
+      }
+    for (const q of ghost) {
+      at(q.x, q.y, 1, (q.t * q.vx) / 14);
+      bread(d, 0, 0, q.w, q.id);
+      end();
+    }
+    if (phase === 'ride' || phase === 'fall') {
+      if (fruit >= 0 && !checked) {
+        const u = phase === 'ride' ? fruitX() : stickX,
+          v = 280 + (y - 307) * 0.455;
+        o(u, v, 19, '#fffbecdf', I, 1.6);
+        candy(fruit, u, v, 0.94);
+      }
+      let k = phase === 'fall' ? Math.min(1, phaseT / dropLen) : 0,
+        xx = x + (landing - x) * k,
+        yy = 280 + (y - 27 - 280) * k * k;
+      if (!n && phase === 'ride') line([xx, yy + 17, xx, y - 24], '#ffffffaa', 1.7);
+      if (phase === 'ride') {
+        if (gold) star(xx - (gift >= 0 ? 54 : 17), yy - 35, 16, '#ffbe42', I, 1.7);
+        if (gift >= 0) {
+          let u = clamp(xx, 54, 336);
+          r(u - 42, yy - 53, 84, 29, 14, '#fff8d6', I, 1.8);
+          tx(labels[gift] + ' +1', u, yy - 38, 14);
+        }
+        if (aimed) e(place(top()), y - 22, top().w / 2 + 8, 8, '#73f4dcab', '#469e82', 2);
+      }
+      bread(d, xx, yy, top().w, style, true);
+      if (phase === 'fall' && Math.abs(steer) > 3) {
+        const m = steer > 0 ? 1 : -1;
+        line(
+          [xx - m * (top().w / 2 + 7), yy, xx - m * (top().w / 2 + 23), yy],
+          '#fff2ce',
+          3.3
+        );
+      }
+      if (gold) glint(xx + top().w * 0.24, yy, 10, '#fff');
+    }
+    s.c.restore();
+    if (!s.active) {
+      s.ribbon('点一下放下，左右拖能微调落点', 195, 371, 294);
+      tx('正中连击  +2  /  +4  /  +8', 195, 406, 16);
+    } else if (hold > 0 && phase !== 'ride') s.ribbon(message, 195, 365, 276);
+    else if (phase === 'ride') {
+      if (wind) {
+        let m = wind > 0 ? 1 : -1;
+        const span = Math.max(10, Math.abs(wind) * 0.55),
+          z = 230 + m * span;
+        if (fruit >= 0) {
+          const right = fruitX() < 195;
+          at(right ? 292 : 98, 351, 0.815);
+          at(-195, -349);
+        } else at(0, 0);
+        r(107, 330, 176, 38, 17, '#fff3dbda', I, 1.6);
+        tx((m > 0 ? '右风' : '左风') + ' ' + Math.abs(wind), 156, 349, 16);
+        line([230 - m * span, 349, z, 349, z - 6 * m, 343, z, 349, z - 6 * m, 355], I, 2.6);
+        if (fruit >= 0) end();
+        end();
+      } else if (fruit < 0 && (gold || gift >= 0 || pulse))
+        tx(
+          gold
+            ? '皇冠层 · 分数翻倍'
+            : gift >= 0
+              ? '接住就存进道具栏'
+              : '忽快忽慢，看准再落',
+          195,
+          361,
+          16
+        );
+    }
+    s.stats(
+      [
+        ['第 ' + (stage + 1) + ' 站', name],
+        ['层数', n],
+        ['分数', s.score],
+      ],
+      113
+    );
+    s.ribbon(
+      gold
+        ? '皇冠层  ·  接住得双倍'
+        : !s.active
+          ? '吐司叠高高  ·  叠到云端'
+          : [
+              wind > 0 ? '落下向右偏' : wind < 0 ? '落下向左偏' : '直落',
+              roller ? '移动塔座' : '固定塔座',
+              pulse ? '变速' : '匀速',
+            ].join('  ·  ')
+    );
+    s.lives(68, 665, hp, 3, 11);
+    r(131, 646, 239, 38, 18, '#fff4d4', I, 1.8);
+    tx(
+      phase === 'ride'
+        ? aimed
+          ? '已对准，点一下放下'
+          : hold > 0
+            ? message
+            : fruit >= 0
+              ? '接' + fruitName[fruit] + '  ·  集满三份送道具 ' + (fruitCount % 3) + '/3'
+              : '轻点落下  ·  按住拖动微调'
+        : phase === 'miss'
+          ? '再接一片'
+          : phase === 'fall'
+            ? aimed
+              ? '夹子对准中'
+              : caught
+                ? '接到夹心，稳住！'
+                : '左右拖，微调落点'
+            : message,
+      250,
+      665,
+      15,
+      I,
+      830,
+      'center',
+      221
+    );
+    s.pack([
+      [
+        'butter',
+        '黄油',
+        () => {
+          if (!can()) return false;
+          if (top().w >= 147) {
+            s.tell('吐司很宽，留到切窄再用');
+            return false;
+          }
+          const b = top();
+          b.w = Math.min(157, b.w + 36);
+          b.x = clamp(b.x, 25 + b.w / 2, 365 - b.w / 2);
+          roller = Math.max(0, Math.min(roller, Math.min(b.x, 390 - b.x) - b.w / 2 - 9));
+          x = clamp(x, 16 + b.w / 2, 374 - b.w / 2);
+        },
+        false,
+        '加宽 36',
+      ],
+      [
+        'chill',
+        '冰箱',
+        () => {
+          if (!can()) return false;
+          iced = 3;
+        },
+        iced ? iced + ' 层' : '',
+        '减速三层',
+      ],
+      [
+        'tongs',
+        '夹子',
+        () => {
+          if (!can()) return false;
+          aimed = true;
+        },
+        aimed,
+        '对准一层',
+      ],
+    ]);
+  }
+  return {
+    draw,
+    input,
+    update,
+    summary,
+    key: k => {
+      if (k === ' ') drop();
+    },
+    cadence:()=> streak>=3 || caught ? 3 : (phase==='fall' || phase==='rise' || streak>=1) ? 2 : 1,
+    state: () => ({
+      n,
+      hp,
+      speed,
+      phase,
+      stage,
+      style,
+      wind,
+      gold,
+      roller,
+      offset,
+      sign,
+      x,
+      limit,
+      pulse,
+      perfects,
+      peak,
+      streak,
+      iced,
+      aimed,
+      b: top(),
+      gift,
+      total,
+      result,
+      fruit,
+      fruitX: fruitX(),
+      caught,
+      fruitCount,
+      trays,
+      fruitBonus,
+      steer,
+      steerCount,
+      rescues,
+      landing,
+      dropLen,
+      maxPush,
+    }),
+  };
 }
-module.exports={id:'toast',title:'吐司叠高高',tools,ink:'#532f33',accent:'#ffd775',create,
- help:['吐司左右摇摆，点一下落在塔顶。','偏出会变窄，轻松档保宽，三次落空收工。','连中正中另加 2、4、8 分，还能变宽。','带标签的吐司接住就有道具，存着再用。','有风时落下会偏，后面塔座也会动。','黄油加宽，冰箱减速，夹子帮你对准。'],
- prizes:[['薄荷酥','叠到 5 层'],['莓果酱','连续正中 3 次'],['魔法糖','单局正中 2 次皇冠层'],['面包王','叠到 30 层']]};
+module.exports = {
+  id: 'toast',
+  title: '吐司叠高高',
+  tools,
+  ink: '#532f33',
+  accent: '#ffd775',
+  create,
+  help: [
+    '点一下落下，按住左右拖动可微调。',
+    '偏出会变窄，轻松档保宽，三次落空收工。',
+    '连中正中另加 2、4、8 分，还能变宽。',
+    '落下捎上夹心，落稳集三份送道具。',
+    '有风时落下会偏，后面塔座也会动。',
+    '黄油加宽，冰箱减速，夹子帮你对准。',
+  ],
+  prizes: [
+    ['薄荷酥', '叠到 5 层'],
+    ['莓果酱', '连续正中 3 次'],
+    ['魔法糖', '单局正中 2 次皇冠层'],
+    ['面包王', '叠到 30 层'],
+  ],
+};
 
 },
 "./toastArt":function(module,require){
 'use strict';
-
 function bread(d, x, y, w, kind, smile = false) {
   const { at, end, r, e, o, grad, line, I, face } = d;
   const base = ['#e19538', '#f59779', '#9abc50', '#c47c50'][kind % 4],
@@ -1122,7 +1658,7 @@ function bread(d, x, y, w, kind, smile = false) {
   }
   end();
 }
-module.exports={bread};
+module.exports = { bread };
 
 }},seen={};function require(name){if(!seen[name]){const m=seen[name]={exports:{}};mods[name](m,require)}return seen[name].exports}
 const def=require('./toast');

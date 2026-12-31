@@ -20,6 +20,7 @@
     pause(v){send('pause',!!v)},
     finish(){if(started&&!ended){ended=true;send('finish')}},
     leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    rhythm(n){send('rhythm',n)},
     home(){send('home')},
     audible(){return send('audio')!==false}
   };
@@ -120,7 +121,7 @@ function createRun(def,io){
     cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
  }
  function begin(){
-   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   lastMusic=0;mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
    alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
    bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
    io.trial.prepare('long',false,false);
@@ -241,12 +242,17 @@ function createRun(def,io){
     })
   }
  }
+ let lastMusic=0;
  function update(dt){
     delay=Math.max(0,delay-dt);
     if(mode==='end')shown+=dt;
     if(mode)return;
     clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
     if(scene.update)scene.update(dt);
+    if(io.trial.rhythm){
+      const next=alive ? (scene.cadence?.()||1) : 0;
+      if(next!==lastMusic){lastMusic=next;io.trial.rhythm(next)}
+    }
     for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
     bursts=bursts.filter(p=>p.t<.6)
  }
@@ -1201,7 +1207,8 @@ function relay(def){
       tx(reason,195,395,15.8,I,780,'center',265)
     }
   }
-  return {draw,input,summary,update,key(k){if(!swap)board.key?.(k)},state:()=>({n,hp,streak,peak,misses,clean,undo,used,bonus,swap,seed,...board.state()})}
+  return {draw,input,summary,update,key(k){if(!swap)board.key?.(k)},cadence:()=> swap==='won' ? (streak>=2 ? 3 : 2) : bonus>0 && !swap ? 2 : 1,
+    state:()=>({n,hp,streak,peak,misses,clean,undo,used,bonus,swap,seed,...board.state()})}
  }
  return {...def,tools,create,prizes:[[def.titles[0],'本局通过 2 关'],[def.titles[1],'本局累计巧解 3 次'],[def.titles[2],'本局连续过 6 关'],[def.titles[3],'本局通过 14 关']]}
 }

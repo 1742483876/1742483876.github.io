@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>鲀宝绕圈圈 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#12365566,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="鲀宝绕圈圈。点一次出发，轻点切换内外圈。第一圈有提示，之后看鱼头和珍珠。补给先存，点下方使用。金珠三倍。双刺出现「潜」字，按住游过再松手。橙圈会加速，紫色漩涡会自动换圈。每五圈，吃齐三颗金珠拿蟹王补给。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>鲀宝绕圈圈 · 无尽挑战</title><style>html,body{margin:0;width:100%;height:100%;background:#11142b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#12365566,#11142b 83%)}canvas{display:block;width:min(100vw,50vh);height:min(100vh,200vw);outline:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px} @media(max-height:570px),(max-width:359px){canvas{border-radius:6px}}</style></head><body><canvas id="game" tabindex="0" role="application" aria-label="鲀宝绕圈圈。点一次出发，轻点切换内外圈。彩贝按住绿区松手，两枚开启五颗双倍。补给先存，点下方使用。金珠三倍。双刺出现「潜」字，按住游过再松手。橙圈会加速，紫色漩涡会自动换圈。每五圈，吃齐三颗金珠拿蟹王补给。">请用支持画布的浏览器打开。</canvas><script>// Only the active same-origin cartridge can talk to its host. No requests or player ID here.
 (()=>{
   'use strict';
   const send=(type,arg)=>{
@@ -20,6 +20,7 @@
     pause(v){send('pause',!!v)},
     finish(){if(started&&!ended){ended=true;send('finish')}},
     leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    rhythm(n){send('rhythm',n)},
     home(){send('home')},
     audible(){return send('audio')!==false}
   };
@@ -120,7 +121,7 @@ function createRun(def,io){
     cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
  }
  function begin(){
-   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   lastMusic=0;mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
    alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
    bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
    io.trial.prepare('long',false,false);
@@ -241,12 +242,17 @@ function createRun(def,io){
     })
   }
  }
+ let lastMusic=0;
  function update(dt){
     delay=Math.max(0,delay-dt);
     if(mode==='end')shown+=dt;
     if(mode)return;
     clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
     if(scene.update)scene.update(dt);
+    if(io.trial.rhythm){
+      const next=alive ? (scene.cadence?.()||1) : 0;
+      if(next!==lastMusic){lastMusic=next;io.trial.rhythm(next)}
+    }
     for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
     bursts=bursts.filter(p=>p.t<.6)
  }
@@ -954,493 +960,1201 @@ module.exports={resultCard};
 },
 "./reef":function(module,require){
 'use strict';
-const graphics=require('./reefArt');
-const navy='#123655',milk='#fffbe8',gold='#ffdb4f',TAU=2*Math.PI,tracks=[98,155];
-const zones=[['翡翠湾','#a1f5e5','#3cccd2','#0f94b3','#086785','#083b61'],
- ['潮汐穴','#aff4fc','#44c8eb','#1f9dcc','#245698','#20386b'],
- ['落日礁','#ffedb2','#68dfcd','#0da7ac','#13768d','#103d51'],
- ['夜光海','#b6efe9','#75cde8','#5393d8','#355597','#2b3269'],
- ['螃蟹岛','#ffdcad','#4bd1dc','#228fc5','#344b88','#2a355f'],
- ['寒冰峡','#a7e5fd','#6cdafa','#247fc1','#3d5098','#272458']];
-const skins=[['#ffbf25','#ffdb37'],['#52ceac','#82eec3'],['#fc779e','#ffacb2'],['#9773f0','#cba6ff'],['#ff903f','#ffdf54']];
-const pos=(a,r)=>[195+Math.sin(a)*r,349-Math.cos(a)*r];
-const items={shield:'护盾',ice:'慢潮',heart:'爱心',boost:'双倍'};
-function course(rand,lap,lane,hp){
- const boss=lap%5===0,direction=lap===1||lap===2?1:lap===3||lap%4===3?-1:rand()<.45?-1:1;
- const count=Math.min(10,6+Math.floor(lap/2)+(boss?1:0));
- const base=lap===1?1.03:Math.max(.435,.855-.041*(Math.min(9,lap)-2)-Math.max(lap-9,0)*.009),
-  zone=boss?4:[0,1,2,3,5][(Math.floor((lap-1)/2)+Math.floor((lap-1)/10))%5];
- const gates=[];
- let bit=lane;let same=0;
- const practice=lap===1?[[0,1,0,1,1,0],[0,1,1,1,0,1],[0,1,0,1,1,1],[0,1,1,0,1,0]][Math.floor(rand()*4)]:null;
- for(let i=0;i<count;i++){
-    const change=lap===1?practice[i]:same>=1||rand()<Math.min(.72,.44+lap*.025);
-    if(change)bit=1-bit;
-    same=change?0:same+1;
-    const kind=boss&&[1,4,count-1].includes(i)?'claw':'pearl';
-    gates.push({lane:bit,kind});
- }
- if(!boss&&lap>1){
-    const i=lap===2?2:1+Math.floor(rand()*2);
-    const item=lap===2?'shield':lap===3?'ice':hp<3&&lap%3===0?'heart':(['boost','shield','ice','boost'])[Math.floor(rand()*4)];
-    gates[i]={kind:'pick',lane:gates[i].lane,item};
- }
- if(lap>=4){
-    const p=boss?3:count-3;
-    gates[p]={lane:-1,kind:'dive'};
-    if(lap>=12&&!boss&&lap%3===0)gates[3]={lane:-1,kind:'dive'};
- }
- if(lap>=6)gates[boss?6:count-1].kind='vortex';
- // The telegraphed double-urchin encounter gets a longer approach and a guaranteed exit beat.
- gates.forEach((g,i)=>{
-    g.quick=lap>=7&&i>=2&&i<=count-2&&g.kind==='pearl'&&gates[i-1].kind!=='dive'&&rand()<.43;
-    g.span=Math.max(.38,base*(g.quick?.79:1));
-    if(g.kind==='dive')g.span=lap<=5?.98:Math.max(.7,base*1.32);
-    else if(i===0)g.span=Math.max(.87,base);
-    else if(gates[i-1].kind==='dive')g.span=Math.max(.68,base);
-    else if(gates[i-1].kind==='vortex')g.span=Math.max(.58,base)
- });
- return {gates,direction,boss,base,zone}
+const graphics = require('./reefArt');
+const navy = '#123655',
+  milk = '#fffbe8',
+  gold = '#ffdb4f',
+  TAU = 2 * Math.PI,
+  tracks = [98, 155];
+const zones = [
+  ['翡翠湾', '#a1f5e5', '#3cccd2', '#0f94b3', '#086785', '#083b61'],
+  ['潮汐穴', '#aff4fc', '#44c8eb', '#1f9dcc', '#245698', '#20386b'],
+  ['落日礁', '#ffedb2', '#68dfcd', '#0da7ac', '#13768d', '#103d51'],
+  ['夜光海', '#b6efe9', '#75cde8', '#5393d8', '#355597', '#2b3269'],
+  ['螃蟹岛', '#ffdcad', '#4bd1dc', '#228fc5', '#344b88', '#2a355f'],
+  ['寒冰峡', '#a7e5fd', '#6cdafa', '#247fc1', '#3d5098', '#272458'],
+];
+const skins = [
+  ['#ffbf25', '#ffdb37'],
+  ['#52ceac', '#82eec3'],
+  ['#fc779e', '#ffacb2'],
+  ['#9773f0', '#cba6ff'],
+  ['#ff903f', '#ffdf54'],
+];
+const pos = (a, r) => [195 + Math.sin(a) * r, 349 - Math.cos(a) * r];
+const items = { shield: '护盾', ice: '慢潮', heart: '爱心', boost: '双倍' };
+function course(rand, lap, lane, hp) {
+  const boss = lap % 5 === 0,
+    direction =
+      lap === 1 || lap === 2 ? 1 : lap === 3 || lap % 4 === 3 ? -1 : rand() < 0.45 ? -1 : 1;
+  const count = Math.min(10, 6 + Math.floor(lap / 2) + (boss ? 1 : 0));
+  const base =
+      lap === 1
+        ? 1.03
+        : Math.max(
+            0.435,
+            0.855 - 0.041 * (Math.min(9, lap) - 2) - Math.max(lap - 9, 0) * 0.009
+          ),
+    zone = boss
+      ? 4
+      : [0, 1, 2, 3, 5][(Math.floor((lap - 1) / 2) + Math.floor((lap - 1) / 10)) % 5];
+  const gates = [];
+  let bit = lane;
+  let same = 0;
+  const practice =
+    lap === 1
+      ? [
+          [0, 1, 0, 1, 1, 0],
+          [0, 1, 1, 1, 0, 1],
+          [0, 1, 0, 1, 1, 1],
+          [0, 1, 1, 0, 1, 0],
+        ][Math.floor(rand() * 4)]
+      : null;
+  for (let i = 0; i < count; i++) {
+    const change =
+      lap === 1 ? practice[i] : same >= 1 || rand() < Math.min(0.72, 0.44 + lap * 0.025);
+    if (change) bit = 1 - bit;
+    same = change ? 0 : same + 1;
+    const kind = boss && [1, 4, count - 1].includes(i) ? 'claw' : 'pearl';
+    gates.push({ lane: bit, kind });
+  }
+  if (!boss && lap > 1) {
+    const i = lap === 2 ? 2 : 1 + Math.floor(rand() * 2);
+    const item =
+      lap === 2
+        ? 'shield'
+        : lap === 3
+          ? 'ice'
+          : hp < 3 && lap % 3 === 0
+            ? 'heart'
+            : ['boost', 'shield', 'ice', 'boost'][Math.floor(rand() * 4)];
+    gates[i] = { kind: 'pick', lane: gates[i].lane, item };
+  }
+  if (lap >= 4) {
+    const p = boss ? 3 : count - 3;
+    gates[p] = { lane: -1, kind: 'dive' };
+    if (lap >= 12 && !boss && lap % 3 === 0) gates[3] = { lane: -1, kind: 'dive' };
+  }
+  if (lap >= 6) gates[boss ? 6 : count - 1].kind = 'vortex';
+  // 彩贝占一个独立节拍，两条水道都安全。先排好潜水和漩涡，避免覆盖。
+  if (lap >= 2 && !boss) {
+    const choices = gates
+      .map((g, i) =>
+        g.kind === 'pearl' &&
+        i >= 2 &&
+        gates[i - 1].kind !== 'dive' &&
+        gates[i + 1]?.kind !== 'dive'
+          ? i
+          : -1
+      )
+      .filter(i => i >= 0);
+    const i = choices[Math.floor(rand() * choices.length)];
+    if (i != null)
+      gates[i] = {
+        kind: 'shell',
+        lane: -1,
+        gold: lap >= 6 && rand() < 0.46,
+        open: false,
+        tried: false,
+      };
+  }
+  // The telegraphed double-urchin encounter gets a longer approach and a guaranteed exit beat.
+  gates.forEach((g, i) => {
+    g.quick =
+      lap >= 7 &&
+      i >= 2 &&
+      i <= count - 2 &&
+      g.kind === 'pearl' &&
+      gates[i - 1].kind !== 'dive' &&
+      rand() < 0.43;
+    g.span = Math.max(0.38, base * (g.quick ? 0.79 : 1));
+    if (g.kind === 'shell') g.span = lap <= 3 ? 1.68 : Math.max(1.18, 1.57 - lap * 0.024);
+    else if (g.kind === 'dive') g.span = lap <= 5 ? 0.98 : Math.max(0.7, base * 1.32);
+    else if (i === 0) g.span = Math.max(0.87, base);
+    else if (gates[i - 1].kind === 'dive') g.span = Math.max(0.68, base);
+    else if (gates[i - 1].kind === 'shell') g.span = Math.max(0.71, base);
+    else if (gates[i - 1].kind === 'vortex') g.span = Math.max(0.58, base);
+  });
+  return { gates, direction, boss, base, zone };
 }
-function create(s){
- const {d,ink}=s,{r,e,o,tx,at,end,line,path,glint,heart,sin,cos}=d,gfx=graphics(ink);
- let lap=1,stage,index,done=0,hp=3,combo=0,record=0,pearls=0,dodged=0,crabs=0,land=0,goldTaken=0,claws=0;
- let lane=1,radius=155,prev=155,sw=1,hit=0,spark=0,ratio=0,held=false,hold=0,diving=false,breath=false;
- let shield=0,ice=0,boost=0,notice=0,label='',rest=0,trail=[],total=0,phase='ready',turn=0,crabFlash=0;
- const current=()=>stage.gates[index];
- const gap=()=>stage.direction*TAU/(stage.gates.length+1);
- const angle=()=>(index+ratio)*gap();
- function signal(text,tm=.87){label=text;notice=tm}
- function prepare(){
-   stage=course(s.rand,lap,lane,hp);index=0;ratio=0;claws=0;turn=1.05;trail=[];
-   signal(stage.boss?'蟹王来袭':stage.direction<0?'逆时针游':'第 '+lap+' 圈')
- }
- prepare();notice=0;
- function swap(){
-    lane=1-lane;prev=radius;sw=0;s.play('slide')
- }
- function input(type,x,y){
-   if(type==='up'||type==='cancel'){held=false;hold=0;diving=false;return}
-   if(type!=='down'||phase==='done'||held)return;
-   if(phase==='ready'){s.start();phase='swim';s.play('pop');return}
-   if(current()?.kind==='dive'){held=true;hold=0}
-   else swap()
- }
- function cross(g){
-   const safe=g.kind==='dive'?diving:g.kind==='pick'||g.lane===lane;
-   const [x,y]=pos(angle(),tracks[lane]);sw=1;prev=radius=tracks[lane];total++;
-   if(ice>0)ice--;
-   const mult=boost>0?2:1;if(boost)boost--;
-   if(safe){
-     pearls++;combo++;record=Math.max(combo,record);spark=.27;
-     const special=g.kind==='pick'||g.kind==='claw';
-     let points=(10+Math.min(20,lap-1)*2+Math.min(combo-1,14)*2+(g.quick?12:0))*mult;
-     let msg='';
-     if(g.kind==='pick'){
-       if(lane===g.lane){
-         if(g.item==='heart'){if(hp<3)hp++;else points+=60;msg='爱心 +1'}
-         else {const picked=s.pick(g.item);if(!picked)points+=45;msg=picked?items[g.item]+'已收好':'背包满 +45'}
-       }else{goldTaken++;points*=3;msg='金珠 +'+points}
-     }else if(g.kind==='claw'){claws++;points+=55;crabFlash=.4;msg='破甲 '+claws+'/3'}
-     else if(g.kind==='dive'){dodged++;points+=70;msg='潜水 +'+points}
-     else if(g.kind==='vortex'){points+=35;msg='漩涡换圈';swap()}
-     else if(combo%5===0)msg=combo+' 连击';
-     s.add(points);if(msg)signal(msg);
-     s.award(1,record>=18);s.award(2,dodged>=3);
-     s.pulse(x,y,special?16:8);s.play(special||g.kind==='dive'?'spark':'coin')
-   }else{
-     combo=0;hit=.49;
-     if(shield){shield=0;signal('护盾挡住了')}
-     else{hp--;signal(g.kind==='dive'?'提前按住潜水':'海胆 −1')}
-     s.play('bad');s.pulse(x,y,11,['#f7aabb','#f9548c','#ffaa98'])
-   }
-   if(g.kind==='dive'){held=false;hold=0;diving=false;breath=true}
-   if(hp<=0){phase='done';s.finish('这趟潜游结束了',summary())}
- }
- function endLap(){
-   done++;s.progress(done);s.award(0,done>=2);s.add(lap*18+40);
-   if(stage.boss&&claws===3){
-     crabs++;s.award(3,crabs>=2);s.add(220);
-     if(hp<3)hp++;else if(!s.pick('shield'))s.add(45);
-     signal('蟹王掉宝！',1.16);s.pulse(195,348,24)
-   }else signal('过圈 +'+(lap*18+40));
-   rest=.44;phase='turn';s.play('spark')
- }
- function seconds(){return (current()?.span||.55)*(ice>0?1.32:1)*(s.skill===0?1.32:s.skill===2?.86:1)}
- function update(dt){
-   if(phase==='ready'||phase==='done')return;
-   notice-=dt;spark=Math.max(0,spark-dt);hit=Math.max(0,hit-dt);turn-=dt;crabFlash-=dt;
-   sw+=dt;radius=prev+(tracks[lane]-prev)*(1-(1-Math.min(1,sw/.115))**3);
-   if(held){hold+=dt;diving=hold>=.145&&current()?.kind==='dive'}
-   for(const p of trail)p.t+=dt;trail=trail.filter(p=>p.t<.32);
-   if(!trail.length||trail.at(-1).t>.032)trail.push({p:pos(angle(),radius),t:0});
-   if(phase==='turn'){
-     rest-=dt;if(rest<=0){lap++;prepare();phase='swim'}return
-   }
-   let time=dt;
-   while(time>0&&phase==='swim'){
-     const limit=seconds(),left=(1-ratio)*limit;
-     if(time<left-1e-9){ratio+=time/limit;break}
-     time-=left;ratio=1;
-     if(current()){cross(current());index++;ratio=0}
-     else{endLap();ratio=0;index=stage.gates.length+1}
-   }
- }
- function icon(item,x,y,k=1){
-   at(x,y,k);o(0,0,15,milk,navy,2);
-   if(item==='shield')path([0,-11,10,-7,8,4,0,12,-8,4,-10,-7],'#4ad5e0',navy,1.5),line([-5,-1,-1,3,5,-5],navy,2.3);
-   if(item==='heart')heart(0,0,10,'#fe6871',navy,1.3);
-   if(item==='ice'){for(let j=0;j<3;j++){at(0,0,1,j*TAU/6);line([0,-10,0,10],'#4e78d9',3);end()}}
-   if(item==='boost')tx('×2',0,0,14,'#ab4325',900);
-   end()
- }
- function crab(){
-   at(195,344,1+Math.max(0,crabFlash)*.26);
-   const red=crabFlash>0?'#ffb568':'#ff7656';
-   for(let j of [-1,1]){
-     for(let i=0;i<3;i++)line([22*j,4,42*j,i*10-4,49*j,i*12+3],navy,5);
-     line([20*j,5,41*j,-14],navy,7);
-     at(41*j,-20+sin(s.t*4)*4,j,0,1);
-     path([-10,4,-10,-7,-3,-16,2,-4,11,-13,13,1,5,10,-5,10],red,navy,2);end()
-   }
-   e(0,3,35,23,red,navy,2.6);e(0,11,23,12,'#ffb37b');
-   for(let j of [-1,1]){o(13*j,-15,9,milk,navy,2);o(12*j,-15,4,navy)}
-   line([-6,-2,0,2,6,-2],navy,2.2);
-   path([-15,-27,-17,-43,-6,-35,0,-46,7,-35,17,-43,15,-27],gold,navy,2.1);
-   for(let k=0;k<3;k++)o(-18+18*k,14,6,k<claws?gold:'#b84b50',navy,1.7);
-   r(-53,34,106,26,13,navy);tx(notice>0?label:'蟹王 '+claws+'/3',0,47,14,milk,820,'center',97);end()
- }
- function draw(){
-   const {gates,direction,zone}=stage,g=current(),a=angle(),ready=phase==='ready';
-   const txt=notice>0?label:ready?'第 1 圈':combo>=3?combo+' 连击':zones[zone][0];
-   gfx.bind(s.c,s.t,{ocean:zones[zone].slice(1),hit,lane,switchAge:sw,sparkle:spark,combo,label:txt,skin:skins[s.skin],direction});
-   gfx.water();gfx.reef();
-   for(let k=0;k<2;k++){
-     const rr=tracks[k],sel=lane===k;
-     o(195,352,rr,null,'#0e619b70',37);o(195,349,rr,null,'#b6f9ff',36);
-     o(195,349,rr,null,sel?'#40cbbc':'#218fa9',32);
-     for(let j=0;j<34;j++){
-       const z=j*TAU/34+s.t*direction*.075;
-       d.arc(195,349,rr,z,z+.072,sel?'#b1fff4':'#62c9d6',2.1)
-     }
-   }
-   if(stage.boss)crab();else gfx.shell();
-   for(let j=index;j<gates.length;j++){
-     const p=gates[j],th=(j+1)*gap();
-     if(p.kind==='dive'){
-        for(const k of [0,1])gfx.urchin(...pos(th,tracks[k]),j);
-        const [x,y]=pos(th,126.5);
-        o(x,y,13,'#5b459c',milk,1.9);tx('潜',x,y,16,milk,850);
-        continue
-     }
-     for(let k=0;k<2;k++){
-       const [x,y]=pos(th,tracks[k]);
-       if(p.kind==='pick'){
-         if(k===p.lane)icon(p.item,x,y);else gfx.pearl(x,y,14,true)
-       }else if(k!==p.lane)gfx.urchin(x,y,j);
-       else if(p.kind==='vortex'){
-         o(x,y,16,'#7154ba',milk,2);d.arc(x,y,10,0,4.97,'#f6e2ff',3);d.arc(x,y,6,2,7,'#b1ffff',2.7);o(x,y,2,milk);
-       }else{
-         const key=p.kind==='claw';
-         if(j===index&&lap===1)o(x,y,18+sin(s.t*5),null,milk,2);
-         if(p.quick)o(x,y,17,null,'#ff8d45',3);
-         gfx.pearl(x,y,key?15:12,key)
-       }
-     }
-   }
-   for(const p of trail)o(...p.p,5*(1-p.t/.32),'#fff9e9a9');
-   const [x,y]=pos(a,radius);
-   if(shield)o(x,y,33,'#a7fcff45','#faffea',2.3);
-   if(diving)o(x,y,26,'#7974ea99','#fff',2);
-   gfx.puffer(x,y+(ready?3*sin(s.t*3):0),a,diving?.62:ready?1.12:hit>.27?1.13:.91);
-   if(g&&ratio<.57){
-      const h=a+gap()*(1-ratio)*.68,[ex,ey]=pos(h,126.5);
-      at(ex,ey,direction,h,1);
-      for(let z of [-5,3])line([z-4,-5,z+2,0,z-4,5],milk,2.8);end()
-   }
-   r(17,78,127,46,20,milk,navy,2);gfx.pearl(37,101,12,false);
-   tx(s.score,95,102,22,navy,880,'center',80);
-   r(247,78,126,46,20,milk,navy,2);s.lives(310,101,hp,3,12);
-   tx('第 '+lap+' 圈',195,96,18,navy,900,'center',96);
-   tx(direction>0?'顺时针':'逆时针',195,116,13.5,navy,800);
-   for(let i=0;i<gates.length;i++){
-      const w=344/gates.length;
-      r(25+i*w,139,w-5,10,5,i<index?gold:'#0a7198',navy,1.3)
-   }
-   let below=ready?'吃珍珠，躲海胆':lap===1&&g?(lane===g.lane?'这颗不用换圈':'点一下，换到'+(g.lane?'外圈':'内圈')):
-   !g?stage.boss&&claws===3?'蟹王被击退！':(lap+1)%5===0?'下一圈蟹王来袭，收集 3 颗金珠':lap===3?'下一圈遇双刺，提前按住潜水':'下一圈会重新排布，请看游动方向':
-   g.kind==='dive'?diving?'正在潜水，游过双刺再松手':'双刺！现在按住，游过再松手':
-   g.kind==='pick'?items[g.item]+' 或金珠三倍，任选一边':
-   g.kind==='vortex'?'紫漩涡吃到后会自动换圈':g.quick?'橙圈是急流，提前换圈':
-   stage.boss?'吃齐三颗金珠，击退蟹王得补给':lap===2?'这一圈起自己看路，盾能挡一次':turn>0&&direction<0?'逆时针！跟着鱼头看下一颗':lap>=4?'遇双刺按住潜水，其余轻点换圈':'双珠岔路可以选补给或三倍分';
-   const dive=g?.kind==='dive';
-   s.ribbon(below,195,572,335,dive?'#503781':navy,dive?'#fff296':milk);
-   const pressed=held||sw<.1,dy=pressed?4:0,col=dive?'#d1b5ff':ready||lap===1&&g&&g.lane!==lane?gold:'#a5f0ca';
-   r(59,624,272,64,29,navy);r(59,616+dy,272,64,29,col,navy,2.6);line([93,624+dy,143,624+dy],milk,3);
-   tx(ready?'点一下出发':dive?(diving?'保持潜水':'按住潜水'):'切换到'+(lane?'内圈':'外圈'),195,649+dy,23,navy,900);
-   s.pack([
-      ['shield','护盾',()=>{shield=1;signal('护盾开启')},shield?'已开':'','抵挡一次海胆'],
-      ['ice','慢潮',()=>{ice=5;signal('海流放慢')},ice?ice+'颗':'','五颗内减速'],
-      ['boost','双倍',()=>{boost=6;signal('双倍开启')},boost?boost+'颗':'','六颗内分数翻倍']
-   ],731);
- }
- function summary(){return '游完 '+done+' 圈  ·  潜水 '+dodged+' 次  ·  击退 '+crabs+' 只蟹王'}
- return {input,update,draw,summary,state:()=>({lap,done,phase,lane,hp,index,stage,next:current(),eta:(1-ratio)*seconds(),shield,boost,ice,record,combo,pearls,dodged,crabs,claws,total,diving,held,goldTaken})}
+function create(s) {
+  const { d, ink } = s,
+    { r, e, o, tx, at, end, line, path, glint, heart, sin, cos } = d,
+    gfx = graphics(ink);
+  let lap = 1,
+    stage,
+    index,
+    done = 0,
+    hp = 3,
+    combo = 0,
+    record = 0,
+    pearls = 0,
+    dodged = 0,
+    crabs = 0,
+    land = 0,
+    goldTaken = 0,
+    claws = 0;
+  let lane = 1,
+    radius = 155,
+    prev = 155,
+    sw = 1,
+    hit = 0,
+    spark = 0,
+    ratio = 0,
+    held = false,
+    hold = 0,
+    diving = false,
+    breath = false;
+  let shield = 0,
+    ice = 0,
+    boost = 0,
+    notice = 0,
+    label = '',
+    rest = 0,
+    trail = [],
+    total = 0,
+    phase = 'ready',
+    turn = 0,
+    crabFlash = 0;
+  let shells = 0,
+    shellsSeen = 0,
+    waves = 0,
+    boostLeft = 0;
+  const shellZone = g => {
+    const b = g.gold ? 0.66 : 0.62;
+    const h =
+      (g.gold ? 0.122 : 0.196) + (s.skill === 0 ? 0.044 : s.skill === 2 ? -0.022 : 0);
+    return [b - h, b + h];
+  };
+  const current = () => stage.gates[index];
+  const gap = () => (stage.direction * TAU) / (stage.gates.length + 1);
+  const angle = () => (index + ratio) * gap();
+  function signal(text, tm = 0.87) {
+    label = text;
+    notice = tm;
+  }
+  function prepare() {
+    stage = course(s.rand, lap, lane, hp);
+    index = 0;
+    ratio = 0;
+    claws = 0;
+    turn = 1.05;
+    trail = [];
+    signal(
+      stage.boss ? '蟹王来袭' : stage.direction < 0 ? '逆时针游' : '第 ' + lap + ' 圈'
+    );
+  }
+  prepare();
+  notice = 0;
+  function swap() {
+    lane = 1 - lane;
+    prev = radius;
+    sw = 0;
+    s.play('slide');
+  }
+  function input(type, x, y) {
+    if (type === 'up' || type === 'cancel') {
+      const g = current();
+      if (type === 'up' && g?.kind === 'shell' && held && !g.tried) {
+        const [a, b] = shellZone(g);
+        g.tried = true;
+        g.open = hold >= 0.08 && ratio >= a && ratio <= b;
+        if (g.open) {
+          s.play('spark');
+          s.pulse(195, 350, 16, ['#ffc845', '#fff9d9', '#88fff3']);
+        } else s.play('tap');
+      }
+      held = false;
+      hold = 0;
+      diving = false;
+      return;
+    }
+    if (type !== 'down' || phase === 'done' || held) return;
+    if (phase === 'ready') {
+      s.start();
+      phase = 'swim';
+      s.play('pop');
+      return;
+    }
+    if (current()?.kind === 'shell') {
+      if (!current().tried) {
+        held = true;
+        hold = 0;
+      }
+    } else if (current()?.kind === 'dive') {
+      held = true;
+      hold = 0;
+    } else swap();
+  }
+  function cross(g) {
+    const safe =
+      g.kind === 'dive'
+        ? diving
+        : g.kind === 'pick' || g.kind === 'shell' || g.lane === lane;
+    const [x, y] = pos(angle(), tracks[lane]);
+    sw = 1;
+    prev = radius = tracks[lane];
+    total++;
+    if (ice > 0) ice--;
+    const mult = (boost > 0 ? 2 : 1) * (boostLeft > 0 ? 2 : 1);
+    if (boostLeft > 0) boostLeft--;
+    if (boost) boost--;
+    if (safe) {
+      pearls++;
+      combo++;
+      record = Math.max(combo, record);
+      spark = 0.27;
+      const special = g.kind === 'pick' || g.kind === 'claw';
+      let points =
+        (10 +
+          Math.min(20, lap - 1) * 2 +
+          Math.min(combo - 1, 14) * 2 +
+          (g.quick ? 12 : 0)) *
+        mult;
+      let msg = '';
+      if (g.kind === 'shell') {
+        shellsSeen++;
+        if (g.open) {
+          shells++;
+          points += g.gold ? 160 : 85;
+          msg = (g.gold ? '金贝' : '彩贝') + ' +' + (g.gold ? 160 : 85);
+          if (shells % 2 === 0) {
+            waves++;
+            boostLeft = 5;
+            msg = '珍珠潮  ·  五颗翻倍';
+            s.pulse(195, 350, 20, ['#ffef7b', '#ffa4bc', '#ffe294']);
+          }
+        } else {
+          msg = '安全通过';
+        }
+      } else if (g.kind === 'pick') {
+        if (lane === g.lane) {
+          if (g.item === 'heart') {
+            if (hp < 3) {
+              hp++;
+              msg = '爱心 +1';
+            } else {
+              points += 60;
+              msg = '满心 +60';
+            }
+          } else {
+            const picked = s.pick(g.item);
+            if (!picked) points += 45;
+            msg = picked ? items[g.item] + '已收好' : '背包满 +45';
+          }
+        } else {
+          goldTaken++;
+          points *= 3;
+          msg = '金珠 +' + points;
+        }
+      } else if (g.kind === 'claw') {
+        claws++;
+        points += 55;
+        crabFlash = 0.4;
+        msg = '破甲 ' + claws + '/3';
+      } else if (g.kind === 'dive') {
+        dodged++;
+        points += 70;
+        msg = '潜水 +' + points;
+      } else if (g.kind === 'vortex') {
+        points += 35;
+        msg = '漩涡换圈';
+        swap();
+      } else if (combo % 5 === 0) msg = combo + ' 连击';
+      s.add(points);
+      if (msg) signal(msg);
+      s.award(1, record >= 18);
+      s.award(2, dodged >= 3);
+      s.pulse(x, y, special ? 16 : 8);
+      s.play(special || g.kind === 'dive' ? 'spark' : 'coin');
+    } else {
+      combo = 0;
+      hit = 0.49;
+      if (shield) {
+        shield = 0;
+        signal('护盾挡住了');
+      } else {
+        hp--;
+        signal(g.kind === 'dive' ? '提前按住潜水' : '海胆 −1');
+      }
+      s.play('bad');
+      s.pulse(x, y, 11, ['#f7aabb', '#f9548c', '#ffaa98']);
+    }
+    if (g.kind === 'dive' || g.kind === 'shell') {
+      held = false;
+      hold = 0;
+      diving = false;
+      breath = true;
+    }
+    if (hp <= 0) {
+      phase = 'done';
+      s.finish('这趟潜游结束了', summary());
+    }
+  }
+  function endLap() {
+    done++;
+    s.progress(done);
+    s.award(0, done >= 2);
+    s.add(lap * 18 + 40);
+    if (stage.boss && claws === 3) {
+      crabs++;
+      s.award(3, crabs >= 2);
+      s.add(220);
+      if (hp < 3) hp++;
+      else if (!s.pick('shield')) s.add(45);
+      signal('蟹王掉宝！', 1.16);
+      s.pulse(195, 348, 24);
+    } else signal('过圈 +' + (lap * 18 + 40));
+    rest = 0.44;
+    phase = 'turn';
+    s.play('spark');
+  }
+  function seconds() {
+    return (
+      (current()?.span || 0.55) *
+      (ice > 0 ? 1.32 : 1) *
+      (s.skill === 0 ? 1.32 : s.skill === 2 ? 0.86 : 1)
+    );
+  }
+  function update(dt) {
+    if (phase === 'ready' || phase === 'done') return;
+    notice -= dt;
+    spark = Math.max(0, spark - dt);
+    hit = Math.max(0, hit - dt);
+    turn -= dt;
+    crabFlash -= dt;
+    sw += dt;
+    radius = prev + (tracks[lane] - prev) * (1 - (1 - Math.min(1, sw / 0.115)) ** 3);
+    if (held) {
+      hold += dt;
+      diving = hold >= 0.145 && current()?.kind === 'dive';
+    }
+    for (const p of trail) p.t += dt;
+    trail = trail.filter(p => p.t < 0.32);
+    if (!trail.length || trail[trail.length - 1].t > 0.032)
+      trail.push({ p: pos(angle(), radius), t: 0 });
+    if (phase === 'turn') {
+      rest -= dt;
+      if (rest <= 0) {
+        lap++;
+        prepare();
+        phase = 'swim';
+      }
+      return;
+    }
+    let time = dt;
+    while (time > 0 && phase === 'swim') {
+      const limit = seconds(),
+        left = (1 - ratio) * limit;
+      if (time < left - 1e-9) {
+        ratio += time / limit;
+        break;
+      }
+      time -= left;
+      ratio = 1;
+      if (current()) {
+        cross(current());
+        index++;
+        ratio = 0;
+      } else {
+        endLap();
+        ratio = 0;
+        index = stage.gates.length + 1;
+      }
+    }
+  }
+  function icon(item, x, y, k = 1) {
+    at(x, y, k);
+    o(0, 0, 15, milk, navy, 2);
+    if (item === 'shield')
+      (path([0, -11, 10, -7, 8, 4, 0, 12, -8, 4, -10, -7], '#4ad5e0', navy, 1.5),
+        line([-5, -1, -1, 3, 5, -5], navy, 2.3));
+    if (item === 'heart') heart(0, 0, 10, '#fe6871', navy, 1.3);
+    if (item === 'ice') {
+      for (let j = 0; j < 3; j++) {
+        at(0, 0, 1, (j * TAU) / 6);
+        line([0, -10, 0, 10], '#4e78d9', 3);
+        end();
+      }
+    }
+    if (item === 'boost') tx('×2', 0, 0, 14, '#ab4325', 900);
+    end();
+  }
+  function crab() {
+    at(195, 344, 1 + Math.max(0, crabFlash) * 0.26);
+    const red = crabFlash > 0 ? '#ffb568' : '#ff7656';
+    for (let j of [-1, 1]) {
+      for (let i = 0; i < 3; i++)
+        line([22 * j, 4, 42 * j, i * 10 - 4, 49 * j, i * 12 + 3], navy, 5);
+      line([20 * j, 5, 41 * j, -14], navy, 7);
+      at(41 * j, -20 + sin(s.t * 4) * 4, j, 0, 1);
+      path([-10, 4, -10, -7, -3, -16, 2, -4, 11, -13, 13, 1, 5, 10, -5, 10], red, navy, 2);
+      end();
+    }
+    e(0, 3, 35, 23, red, navy, 2.6);
+    e(0, 11, 23, 12, '#ffb37b');
+    for (let j of [-1, 1]) {
+      o(13 * j, -15, 9, milk, navy, 2);
+      o(12 * j, -15, 4, navy);
+    }
+    line([-6, -2, 0, 2, 6, -2], navy, 2.2);
+    path([-15, -27, -17, -43, -6, -35, 0, -46, 7, -35, 17, -43, 15, -27], gold, navy, 2.1);
+    for (let k = 0; k < 3; k++)
+      o(-18 + 18 * k, 14, 6, k < claws ? gold : '#b84b50', navy, 1.7);
+    r(-53, 34, 106, 26, 13, navy);
+    tx(notice > 0 ? label : '蟹王 ' + claws + '/3', 0, 47, 14, milk, 820, 'center', 97);
+    end();
+  }
+  function shell(x, y, k, rare, open) {
+    at(x, y, k);
+    const c = rare ? '#ffba46' : '#fe91b1';
+    for (let i = -2; i <= 2; i++) {
+      at(0, 6, 1, i * 0.34);
+      e(0, -11, 6.5, 12, c, navy, 1.4);
+      line([0, 0, 0, -18], milk, 1.4);
+      end();
+    }
+    e(0, 6, 15, 6, rare ? '#ffe294' : '#fca3e8', navy, 1.5);
+    o(0, open ? -8 : 1, 7, milk, navy, 1.4);
+    o(-2, open ? -10 : -1, 2, '#c9f4ff');
+    end();
+  }
+  function draw() {
+    const { gates, direction, zone } = stage,
+      g = current(),
+      a = angle(),
+      ready = phase === 'ready';
+    const txt =
+      notice > 0
+        ? label
+        : ready
+          ? '第 1 圈'
+          : combo >= 3
+            ? combo + ' 连击'
+            : zones[zone][0];
+    gfx.bind(s.c, s.t, {
+      ocean: zones[zone].slice(1),
+      hit,
+      lane,
+      switchAge: sw,
+      sparkle: spark,
+      combo,
+      label: txt,
+      skin: skins[s.skin],
+      direction,
+    });
+    gfx.water();
+    gfx.reef();
+    for (let k = 0; k < 2; k++) {
+      const rr = tracks[k],
+        sel = lane === k;
+      o(195, 352, rr, null, '#0e619b70', 37);
+      o(195, 349, rr, null, '#b6f9ff', 36);
+      o(195, 349, rr, null, sel ? '#40cbbc' : '#218fa9', 32);
+      for (let j = 0; j < 34; j++) {
+        const z = (j * TAU) / 34 + s.t * direction * 0.075;
+        d.arc(195, 349, rr, z, z + 0.072, sel ? '#b1fff4' : '#62c9d6', 2.1);
+      }
+    }
+    if (stage.boss) crab();
+    else if (g?.kind === 'shell') {
+      const [lo, hi] = shellZone(g),
+        ok = ratio >= lo && ratio <= hi;
+      o(195, 349, 66, navy, milk, 2);
+      o(195, 349, 55, '#125685');
+      shell(195, 337, 1.5, g.gold, g.open);
+      tx(
+        g.open
+          ? '开贝成功'
+          : g.tried
+            ? '安全经过'
+            : held
+              ? ok
+                ? '现在松开'
+                : '等绿区'
+              : '按住',
+        195,
+        373,
+        15,
+        milk,
+        800
+      );
+      tx('已开 ' + shells + ' 枚', 195, 393, 11.5, '#ffdd84', 700);
+    } else gfx.shell();
+    for (let j = index; j < gates.length; j++) {
+      const p = gates[j],
+        th = (j + 1) * gap();
+      if (p.kind === 'shell') {
+        for (let k of [0, 1]) {
+          const [x, y] = pos(th, tracks[k]);
+          shell(x, y, 0.84, p.gold, p.open);
+        }
+        continue;
+      }
+      if (p.kind === 'dive') {
+        for (const k of [0, 1]) gfx.urchin(...pos(th, tracks[k]), j);
+        const [x, y] = pos(th, 126.5);
+        o(x, y, 13, '#5b459c', milk, 1.9);
+        tx('潜', x, y, 16, milk, 850);
+        continue;
+      }
+      for (let k = 0; k < 2; k++) {
+        const [x, y] = pos(th, tracks[k]);
+        if (p.kind === 'pick') {
+          if (k === p.lane) icon(p.item, x, y);
+          else gfx.pearl(x, y, 14, true);
+        } else if (k !== p.lane) gfx.urchin(x, y, j);
+        else if (p.kind === 'vortex') {
+          o(x, y, 16, '#7154ba', milk, 2);
+          d.arc(x, y, 10, 0, 4.97, '#f6e2ff', 3);
+          d.arc(x, y, 6, 2, 7, '#b1ffff', 2.7);
+          o(x, y, 2, milk);
+        } else {
+          const key = p.kind === 'claw';
+          if (j === index && lap === 1) o(x, y, 18 + sin(s.t * 5), null, milk, 2);
+          if (p.quick) o(x, y, 17, null, '#ff8d45', 3);
+          gfx.pearl(x, y, key ? 15 : 12, key);
+        }
+      }
+    }
+    for (const p of trail) o(...p.p, 5 * (1 - p.t / 0.32), '#fff9e9a9');
+    const [x, y] = pos(a, radius);
+    if (boostLeft > 0) {
+      for (let i = 0; i < 5; i++) {
+        const p = a - stage.direction * (i + 1) * 0.07;
+        glint(...pos(p, radius), 6 - i * 0.6, '#fff385');
+      }
+    }
+    if (shield) o(x, y, 33, '#a7fcff45', '#faffea', 2.3);
+    if (diving) o(x, y, 26, '#7974ea99', '#fff', 2);
+    gfx.puffer(
+      x,
+      y + (ready ? 3 * sin(s.t * 3) : 0),
+      a,
+      diving ? 0.62 : ready ? 1.12 : hit > 0.27 ? 1.13 : 0.91
+    );
+    if (g && ratio < 0.57) {
+      const h = a + gap() * (1 - ratio) * 0.68,
+        [ex, ey] = pos(h, 126.5);
+      at(ex, ey, direction, h, 1);
+      for (let z of [-5, 3]) line([z - 4, -5, z + 2, 0, z - 4, 5], milk, 2.8);
+      end();
+    }
+    r(17, 78, 127, 46, 20, milk, navy, 2);
+    gfx.pearl(37, 101, 12, false);
+    tx(s.score, 95, 102, 22, navy, 880, 'center', 80);
+    r(247, 78, 126, 46, 20, milk, navy, 2);
+    s.lives(310, 101, hp, 3, 12);
+    tx('第 ' + lap + ' 圈', 195, 96, 18, navy, 900, 'center', 96);
+    tx(direction > 0 ? '顺时针' : '逆时针', 195, 116, 13.5, navy, 800);
+    for (let i = 0; i < gates.length; i++) {
+      const w = 344 / gates.length;
+      r(25 + i * w, 139, w - 5, 10, 5, i < index ? gold : '#0a7198', navy, 1.3);
+    }
+    let below = ready
+      ? '吃珍珠，躲海胆'
+      : lap === 1 && g
+        ? lane === g.lane
+          ? '这颗不用换圈'
+          : '点一下，换到' + (g.lane ? '外圈' : '内圈')
+        : !g
+          ? stage.boss && claws === 3
+            ? '蟹王被击退！'
+            : (lap + 1) % 5 === 0
+              ? '下一圈蟹王来袭，收集 3 颗金珠'
+              : lap === 3
+                ? '下一圈遇双刺，提前按住潜水'
+                : '下一圈会重新排布，请看游动方向'
+          : g.kind === 'dive'
+            ? diving
+              ? '正在潜水，游过双刺再松手'
+              : '双刺！现在按住，游过再松手'
+            : g.kind === 'pick'
+              ? items[g.item] + ' 或金珠三倍，任选一边'
+              : g.kind === 'vortex'
+                ? '紫漩涡吃到后会自动换圈'
+                : g.quick
+                  ? '橙圈是急流，提前换圈'
+                  : stage.boss
+                    ? '吃齐三颗金珠，击退蟹王得补给'
+                    : lap === 2
+                      ? '这一圈起自己看路，盾能挡一次'
+                      : turn > 0 && direction < 0
+                        ? '逆时针！跟着鱼头看下一颗'
+                        : lap >= 4
+                          ? '遇双刺按住潜水，其余轻点换圈'
+                          : '双珠岔路可以选补给或三倍分';
+    const divingShell = g?.kind === 'shell';
+    if (divingShell)
+      below = g.tried
+        ? g.open
+          ? '开贝成功  ·  两枚开启珍珠潮'
+          : '错过不扣血，下次等绿区再放手'
+        : '按住，指针进绿区时松开拿彩贝';
+    else if (boostLeft && !ready && g?.kind === 'pearl' && !g.quick)
+      below = '珍珠潮  ·  还剩 ' + boostLeft + ' 颗双倍';
+    const dive = g?.kind === 'dive';
+    s.ribbon(below, 195, 572, 335, dive ? '#503781' : navy, dive ? '#fff296' : milk);
+    const pressed = held || sw < 0.1,
+      dy = pressed ? 4 : 0,
+      col = divingShell
+        ? '#ffe3a2'
+        : dive
+          ? '#d1b5ff'
+          : ready || (lap === 1 && g && g.lane !== lane)
+            ? gold
+            : '#a5f0ca';
+    r(59, 624, 272, 64, 29, navy);
+    r(59, 616 + dy, 272, 64, 29, col, navy, 2.6);
+    line([93, 624 + dy, 143, 624 + dy], milk, 3);
+    if (divingShell) {
+      const [lo, hi] = shellZone(g),
+        ok = ratio >= lo && ratio <= hi;
+      r(82, 652 + dy, 226, 13, 6, '#bd8a69', navy, 1.5);
+      r(82 + lo * 226, 652 + dy, 226 * (hi - lo), 13, 5, '#32c692', navy, 1.1);
+      o(82 + ratio * 226, 658 + dy, 8, milk, navy, 2);
+      tx(
+        g.open
+          ? '拿到了！'
+          : g.tried
+            ? '继续游'
+            : '按住' + (held && ok ? '  ·  现在松手' : '  ·  绿区松手'),
+        195,
+        637 + dy,
+        16,
+        navy,
+        850
+      );
+    } else
+      tx(
+        ready
+          ? '点一下出发'
+          : dive
+            ? diving
+              ? '保持潜水'
+              : '按住潜水'
+            : '切换到' + (lane ? '内圈' : '外圈'),
+        195,
+        649 + dy,
+        23,
+        navy,
+        900
+      );
+    s.pack(
+      [
+        [
+          'shield',
+          '护盾',
+          () => {
+            shield = 1;
+            signal('护盾开启');
+          },
+          shield ? '已开' : '',
+          '抵挡一次海胆',
+        ],
+        [
+          'ice',
+          '慢潮',
+          () => {
+            ice = 5;
+            signal('海流放慢');
+          },
+          ice ? ice + '颗' : '',
+          '五颗内减速',
+        ],
+        [
+          'boost',
+          '双倍',
+          () => {
+            boost = 6;
+            signal('双倍开启');
+          },
+          boost ? boost + '颗' : '',
+          '六颗内分数翻倍',
+        ],
+      ],
+      731
+    );
+  }
+  function summary() {
+    return '游完 ' + done + ' 圈  ·  彩贝 ' + shells + ' 枚  ·  蟹王 ' + crabs + ' 只';
+  }
+  return {
+    input,
+    update,
+    draw,
+    summary,
+    cadence:()=> boostLeft>0 || combo>=9 ? 3 : diving || combo>=3 ? 2 : 1,
+    state: () => ({
+      lap,
+      done,
+      phase,
+      lane,
+      hp,
+      index,
+      stage,
+      next: current(),
+      eta: (1 - ratio) * seconds(),
+      shield,
+      boost,
+      ice,
+      record,
+      combo,
+      pearls,
+      dodged,
+      crabs,
+      claws,
+      total,
+      diving,
+      held,
+      goldTaken,
+      shells,
+      shellsSeen,
+      boostLeft,
+      waves,
+      ratio,
+      hold,
+      shellZone: current()?.kind === 'shell' ? shellZone(current()) : null,
+    }),
+  };
 }
-module.exports={id:'reef',tools:['shield','ice','boost'],title:'鲀宝绕圈圈',ink:navy,accent:'#76e5cf',create,course,
- help:['点一次出发，轻点切换内外圈。','第一圈有提示，之后看鱼头和珍珠。','补给先存，点下方使用。金珠三倍。','双刺出现「潜」字，按住游过再松手。','橙圈会加速，紫色漩涡会自动换圈。','每五圈，吃齐三颗金珠拿蟹王补给。'],
- prizes:[['薄荷鲀','游完 2 圈'],['珊瑚鲀','单局达到 18 连击'],['极光鲀','一次潜游中躲开 3 道双刺门'],['金甲鲀','一局击退 2 只蟹王']],cosmetic:'佩戴奖品可换鲀宝的颜色和庆祝特效'};
-
+module.exports = {
+  id: 'reef',
+  tools: ['shield', 'ice', 'boost'],
+  title: '鲀宝绕圈圈',
+  ink: navy,
+  accent: '#76e5cf',
+  create,
+  course,
+  help: [
+    '点一次出发，轻点切换内外圈。',
+    '彩贝按住绿区松手，两枚开启五颗双倍。',
+    '补给先存，点下方使用。金珠三倍。',
+    '双刺出现「潜」字，按住游过再松手。',
+    '橙圈会加速，紫色漩涡会自动换圈。',
+    '每五圈，吃齐三颗金珠拿蟹王补给。',
+  ],
+  prizes: [
+    ['薄荷鲀', '游完 2 圈'],
+    ['珊瑚鲀', '单局达到 18 连击'],
+    ['极光鲀', '一次潜游中躲开 3 道双刺门'],
+    ['金甲鲀', '一局击退 2 只蟹王'],
+  ],
+  cosmetic: '佩戴奖品可换鲀宝的颜色和庆祝特效',
+};
 
 },
 "./reefArt":function(module,require){
 'use strict';
-const TAU = Math.PI * 2, cx = 195, cy = 349, radii = [98, 155]
-const navy = '#123655', milk = '#fffbe8', gold = '#ffd844'
-const mix = (a,b,t) => a+(b-a)*t
-const limit = x => Math.max(0, Math.min(x,1))
-const sin = Math.sin, cos = Math.cos
-const point = (angle,r) => [cx+sin(angle)*r,cy-cos(angle)*r]
-const lanes = ['内圈','外圈']
-
-
-module.exports=function(ink){
-    const {box,dot,oval,path,line,text}=ink;
-    let ocean,hit,lane,switchAge,sparkle,combo,label,skin,direction;
-    function bind(ctx,time,s){ c=ctx;t=time;({ocean,hit,lane,switchAge,sparkle,combo,label,skin,direction}=s) }
-    let c, t
-    function place(x,y,sc,rotation,fn) {
-      c.save(); c.translate(x,y); if(rotation)c.rotate(rotation)
-      if(sc!==1)c.scale(sc,sc)
-      fn(); c.restore()
+const TAU = Math.PI * 2,
+  cx = 195,
+  cy = 349,
+  radii = [98, 155];
+const navy = '#123655',
+  milk = '#fffbe8',
+  gold = '#ffd844';
+const mix = (a, b, t) => a + (b - a) * t;
+const limit = x => Math.max(0, Math.min(x, 1));
+const sin = Math.sin,
+  cos = Math.cos;
+const point = (angle, r) => [cx + sin(angle) * r, cy - cos(angle) * r];
+const lanes = ['内圈', '外圈'];
+module.exports = function (ink) {
+  const { box, dot, oval, path, line, text } = ink;
+  let ocean, hit, lane, switchAge, sparkle, combo, label, skin, direction;
+  function bind(ctx, time, s) {
+    c = ctx;
+    t = time;
+    ({ ocean, hit, lane, switchAge, sparkle, combo, label, skin, direction } = s);
+  }
+  let c, t;
+  function place(x, y, sc, rotation, fn) {
+    c.save();
+    c.translate(x, y);
+    if (rotation) c.rotate(rotation);
+    if (sc !== 1) c.scale(sc, sc);
+    fn();
+    c.restore();
+  }
+  function shape(fill, stroke, w = 2) {
+    c.closePath();
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
     }
-    function shape(fill,stroke,w=2) {
-      c.closePath()
-      if(fill){c.fillStyle=fill; c.fill()}
-      if(stroke){c.strokeStyle=stroke; c.lineWidth=w; c.stroke()}
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.stroke();
     }
-    function arc(x,y,r,a,b,color,w) {
-      c.beginPath(); c.arc(x,y,r,a,b); c.lineWidth=w; c.strokeStyle=color; c.stroke()
+  }
+  function arc(x, y, r, a, b, color, w) {
+    c.beginPath();
+    c.arc(x, y, r, a, b);
+    c.lineWidth = w;
+    c.strokeStyle = color;
+    c.stroke();
+  }
+  function flash(x, y, r, color) {
+    path(
+      [
+        [x, y - r],
+        [x + r * 0.27, y - r * 0.22],
+        [x + r * 0.83, y],
+        [x + r * 0.27, y + r * 0.22],
+        [x, y + r],
+        [x - r * 0.27, y + r * 0.22],
+        [x - r * 0.83, y],
+        [x - r * 0.27, y - r * 0.22],
+      ],
+      color
+    );
+  }
+  function bubble(x, y, r) {
+    dot(x, y, r, 'rgba(188,255,253,.11)', 'rgba(217,255,248,.53)', 1.2);
+    dot(x - r * 0.33, y - r * 0.32, r * 0.21, 'rgba(250,255,248,.92)');
+  }
+  function heart(x, y, live) {
+    place(x, y, 1, 0, () => {
+      c.beginPath();
+      c.moveTo(0, 12);
+      c.bezierCurveTo(-25, -3, -9, -19, 0, -9);
+      c.bezierCurveTo(9, -19, 25, -3, 0, 12);
+      shape(live ? '#ff6271' : '#48a4b6', navy, 2.5);
+      if (live) oval(-6, -6, 2.8, 2.1, milk);
+    });
+  }
+  function pearl(x, y, r, special) {
+    place(x, y, r / 13, 0, () => {
+      dot(0, 2, 13.1, '#137c9a');
+      dot(0, 0, 13, special ? '#ef8c2c' : '#bc9de1', navy, 2.3);
+      dot(-0.8, -1.6, 10.6, special ? '#ffd644' : '#ffe3e9');
+      dot(-2, -3.6, 8.4, special ? '#ffe672' : '#fff9dc');
+      dot(-4.7, -5.8, 3.1, '#fff');
+      arc(0, 0, 9, 0.1, 1, '#fff9dc', 1.7);
+      if (special) flash(0.5, 0, 8, '#ec7b2a');
+    });
+  }
+  function urchin(x, y, i) {
+    place(x, y, 1, 0.07 * sin(t * 3 + i), () => {
+      const pts = [];
+      for (let j = 0; j < 22; j++) {
+        const a = (TAU * j) / 22,
+          r = j % 2 ? 12 : 17.5 + sin(i + 2.6 * j);
+        pts.push([r * sin(a), -r * cos(a)]);
+      }
+      path(pts, '#4e397b', navy, 2.2);
+      dot(0, 0.8, 11.8, '#252755');
+      oval(-4.1, 0, 2.6, 3.5, '#fffade');
+      oval(4.1, 0, 2.6, 3.5, '#fffade');
+      dot(-3.4, 1, 1.5, navy);
+      dot(3.4, 1, 1.5, navy);
+      line(-7, -5, -2, -2.5, '#f17cab', 2.4);
+      line(7, -5, 2, -2.5, '#f17cab', 2.4);
+      line(-2.3, 6, 2.3, 6, '#ba8ccf', 1.5);
+      dot(-8, -8, 1.3, '#b98fcf');
+    });
+  }
+  function puffer(x, y, a, scale) {
+    const side = (cos(a) >= 0 ? 1 : -1) * direction;
+    const lean =
+      side * direction * sin(a) * 0.78 +
+      side * (lane ? 1 : -1) * 0.24 * limit(1 - switchAge / 0.24);
+    const squish = Math.sin(Math.PI * limit(switchAge / 0.22));
+    place(x, y, scale, lean, () => {
+      c.scale(side * (1 - 0.11 * squish), 1 + 0.17 * squish);
+      // Orange fan tail, top and bottom fins.
+      place(-20, 1, 1, 0.19 * sin(t * 11), () => {
+        c.beginPath();
+        c.moveTo(1, 0);
+        c.bezierCurveTo(-18, -19, -20, -10, -17, 0);
+        c.bezierCurveTo(-20, 12, -14, 17, 1, 0);
+        shape('#ff893b', navy, 2.4);
+        line(-14, -4, -9, -2, '#ffda62', 1.8);
+        line(-14, 3, -8, 1, '#ffda62', 1.8);
+      });
+      path(
+        [
+          [-16, -14],
+          [-19, -24],
+          [-9, -22],
+          [-3, -16],
+        ],
+        '#ff9240',
+        navy,
+        2.2
+      );
+      const pts = [];
+      for (let j = 0; j < 72; j++) {
+        const th = (TAU * j) / 72;
+        const spike = j % 6 === 0 && cos(th) < 0.48 ? 4.2 : 0;
+        pts.push([(24 + spike) * cos(th), (21 + spike) * sin(th)]);
+      }
+      path(pts, hit > 0.31 ? '#ff9955' : skin[0], navy, 2.6);
+      oval(1, -1, 21.7, 18.7, skin[1]);
+      // Curved cream belly.
+      c.beginPath();
+      c.moveTo(-21, 5);
+      c.bezierCurveTo(-6, 11, 15, 6, 22, 1);
+      c.bezierCurveTo(18, 26, -11, 27, -21, 5);
+      shape('#fff6ce');
+      place(-13, 3, 1, 0.25 * sin(t * 9), () => {
+        c.beginPath();
+        c.moveTo(4, 2);
+        c.bezierCurveTo(2, -5, -12, -8, -11, -1);
+        c.bezierCurveTo(-13, 5, -4, 9, 4, 2);
+        shape('#ff8739', navy, 1.9);
+        line(-7, 0, -3, 1, '#ffd153', 2);
+      });
+      dot(-9, -9, 3.2, '#f1952b');
+      dot(-2, -13, 2.1, '#f1952b');
+      dot(-3, -5, 1.7, '#f1952b');
+      oval(4, -15, 4, 1.7, milk);
+      oval(7.5, 5.3, 4.5, 2.6, '#ff9072');
+      if (hit > 0.19) {
+        line(7, -8, 14, -5, navy, 2.7);
+        line(14, -5, 7, -2, navy, 2.7);
+      } else if (t % 3.1 < 0.11) {
+        line(7, -4, 16, -4, navy, 2.6);
+      } else {
+        oval(11, -5, 5.3, 6.7, milk, navy, 2.1);
+        oval(12, -4.6, 3.6, 5, navy);
+        dot(11, -6.9, 1.55, '#fff');
+      }
+      oval(22, 2.4, 5, 3.8, '#ff9150', navy, 2.1);
+      line(23, 2.4, 26, 2.4, navy, 1.6);
+    });
+  }
+  function leaf(x, y, h, width, a, fill, edge) {
+    place(x, y, 1, a, () => {
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.bezierCurveTo(-width * 0.4, -h * 0.3, -width, -h * 0.65, 0, -h);
+      c.bezierCurveTo(width, -h * 0.73, width * 0.4, -h * 0.26, 0, 0);
+      shape(fill, edge, 2);
+      line(0, -3, 0, -h * 0.72, edge, 1.5);
+    });
+  }
+  function coral(x, y, sc, dir, fill, edge) {
+    place(x, y, sc, 0, () => {
+      c.scale(dir, 1);
+      const stems = [
+        [
+          [0, 0],
+          [1, -51],
+          [-7, -76],
+          [-6, -102],
+        ],
+        [
+          [1, -41],
+          [-23, -48],
+          [-35, -59],
+          [-39, -83],
+        ],
+        [
+          [-28, -53],
+          [-23, -69],
+        ],
+        [
+          [0, -24],
+          [25, -37],
+          [31, -51],
+          [29, -78],
+        ],
+        [
+          [30, -58],
+          [45, -68],
+          [46, -80],
+        ],
+        [
+          [-6, -78],
+          [11, -90],
+          [13, -110],
+        ],
+      ];
+      for (const width of [14, 9]) {
+        for (const pts of stems) path(pts, null, width === 14 ? edge : fill, width, false);
+      }
+      for (const pts of stems) {
+        const [tx, ty] = pts[pts.length - 1];
+        dot(tx - 1, ty, 1.5, '#fff5bc');
+      }
+    });
+  }
+  function water() {
+    const sky = c.createLinearGradient(0, 0, 0, 780);
+    sky.addColorStop(0, ocean[0]);
+    sky.addColorStop(0.3, ocean[1]);
+    sky.addColorStop(0.62, ocean[2]);
+    sky.addColorStop(0.85, ocean[3]);
+    sky.addColorStop(1, ocean[4]);
+    c.fillStyle = sky;
+    c.fillRect(0, 0, 390, 780);
+    // Refracted daylight and shallow wavelets.
+    const shaft = c.createLinearGradient(0, 30, 0, 500);
+    shaft.addColorStop(0, 'rgba(255,255,229,.29)');
+    shaft.addColorStop(1, 'rgba(255,255,234,0)');
+    for (let k = 0; k < 5; k++) {
+      const u = 40 + k * 83 + 9 * sin(t * 0.6 + k);
+      const w = k % 2 ? 17 : 42;
+      path(
+        [
+          [u, 0],
+          [u + w, 0],
+          [u + w * 1.4 - 85, 520],
+          [u - 160, 520],
+        ],
+        shaft
+      );
     }
-    function flash(x,y,r,color) {
-      path([[x,y-r],[x+r*.27,y-r*.22],[x+r*.83,y],[x+r*.27,y+r*.22],
-        [x,y+r],[x-r*.27,y+r*.22],[x-r*.83,y],[x-r*.27,y-r*.22]],color)
+    for (let k = 0; k < 21; k++) {
+      const x = ((k * 137 + 13) % 400) + 8 * sin(t + k),
+        y = 7 + ((k * 47) % 141);
+      oval(x, y, 5 + (k % 4) * 6, 1.6, 'rgba(242,255,245,.28)');
     }
-    function bubble(x,y,r) {
-      dot(x,y,r,'rgba(188,255,253,.11)','rgba(217,255,248,.53)',1.2)
-      dot(x-r*.33,y-r*.32,r*.21,'rgba(250,255,248,.92)')
+    for (let k = 0; k < 13; k++) {
+      const s = k % 2 ? 1 : -1,
+        bx = ((k * 139 + t * (12 + (k % 5))) % 500) - 55;
+      const x = s === 1 ? bx : 390 - bx,
+        y = (k % 3 === 0 ? 142 : 525) + ((k * 29) % 88) + sin(t + k) * 4;
+      const size = 4 + (k % 5);
+      oval(x, y, size, 0.47 * size, 'rgba(7,70,113,.17)');
+      const tail = x - s * size * 0.86;
+      path(
+        [
+          [tail, y],
+          [tail - s * size * 0.76, y - 4],
+          [tail - s * size * 0.76, y + 4],
+        ],
+        'rgba(7,70,113,.17)'
+      );
     }
-    function heart(x,y,live) {
-      place(x,y,1,0,()=>{
-        c.beginPath(); c.moveTo(0,12)
-        c.bezierCurveTo(-25,-3,-9,-19,0,-9)
-        c.bezierCurveTo(9,-19,25,-3,0,12)
-        shape(live?'#ff6271':'#48a4b6',navy,2.5)
-        if(live)oval(-6,-6,2.8,2.1,milk)
-      })
+    for (let k = 0; k < 22; k++) {
+      const x = ((k * 129.3 + 6) % 390) + 6 * sin(k + 1.2 * t);
+      const y = 726 - ((k * 189.7 + t * (12 + (k % 8))) % 688);
+      if (Math.hypot(x - cx, y - cy) > 176) bubble(x, y, 1.5 + (k % 6));
     }
-    function pearl(x,y,r,special) {
-      place(x,y,r/13,0,()=>{
-        dot(0,2,13.1,'#137c9a')
-        dot(0,0,13,special?'#ef8c2c':'#bc9de1',navy,2.3)
-        dot(-.8,-1.6,10.6,special?'#ffd644':'#ffe3e9')
-        dot(-2,-3.6,8.4,special?'#ffe672':'#fff9dc')
-        dot(-4.7,-5.8,3.1,'#fff')
-        arc(0,0,9,.1,1,'#fff9dc',1.7)
-        if(special)flash(.5,0,8,'#ec7b2a')
-      })
+  }
+  function reef() {
+    // Foreground seabed and feathery silhouettes.
+    for (let j = 0; j < 16; j++) {
+      const x = j * 27,
+        rise = Math.pow(Math.abs(x - cx) / cx, 2);
+      const h = 80 + rise * 166 + 23 * sin(j * 4);
+      oval(x, 699, 25, h, 'rgba(7,65,103,.25)');
     }
-    function urchin(x,y,i) {
-      place(x,y,1,.07*sin(t*3+i),()=>{
-        const pts=[]
-        for(let j=0;j<22;j++) {
-          const a=TAU*j/22, r=j%2?12:17.5+sin(i+2.6*j)
-          pts.push([r*sin(a),-r*cos(a)])
+    for (const s of [-1, 1]) {
+      const x = cx + 190 * s;
+      for (let j = 0; j < 5; j++)
+        leaf(
+          x,
+          624,
+          100 + j * 17,
+          29,
+          -s * 0.12 - j * 0.12 * s + 0.05 * sin(t + j),
+          '#1b9899',
+          '#126386'
+        );
+      coral(x - 17 * s, 645, 0.99, s, '#f77478', navy);
+      for (let j = 0; j < 5; j++)
+        leaf(
+          x,
+          692,
+          64 + j * 13,
+          34,
+          -s * 0.05 - j * 0.28 * s + 0.06 * sin(t + j),
+          '#25c99d',
+          navy
+        );
+      for (let j = 0; j < 3; j++) {
+        const u = x - s * j * 17,
+          h = 21 + j * 7;
+        box(u - 11, 685 - h, 22, h + 35, 9, '#ff9654', navy, 2.8);
+        oval(u, 685 - h, 12, 7, '#ffc85f', navy, 2.6);
+        oval(u, 685 - h, 7, 3, '#c55344');
+      }
+    }
+    oval(194, 785, 318, 98, ocean[4], navy, 3);
+    for (let j = 0; j < 31; j++) {
+      const x = (181 * j) % 390,
+        y = 700 + ((j * 39) % 89) + Math.abs(x - 195) * 0.075;
+      oval(x, y, 2 + (j % 6), 1.7 + (j % 3), 'rgba(83,184,187,.17)');
+    }
+    for (const s of [-1, 1]) {
+      const x = cx + s * 184;
+      for (let j = 0; j < 5; j++)
+        leaf(x, 807, 91 + j * 7, 29, -s * 0.24 * j, '#0b6582', navy);
+    }
+  }
+  function shell() {
+    place(cx, cy, 1, 0, () => {
+      oval(0, 30, 56, 17, 'rgba(14,76,115,.27)');
+      coral(-37, 20, 0.43, -1, '#ff8880', navy);
+      for (let j = 0; j <= 3; j++)
+        leaf(30, 19, 56 - j * 5, 16, 0.18 + j * 0.22 + 0.04 * sin(t), '#40e1a8', navy);
+      oval(0, 26, 53, 15, '#d9974c', navy, 2.4);
+      oval(0, 21, 52, 14, '#ffe298', navy, 2);
+      dot(-31, 24, 1.9, '#e8ae56');
+      dot(39, 22, 2.3, '#e8ae56');
+      dot(33, 27, 1.7, '#e8ae56');
+      place(0, 17, 1, 0, () => {
+        const open = 1 + 0.04 * sin(t * 2);
+        c.save();
+        c.scale(1, open);
+        c.beginPath();
+        c.moveTo(-12, 0);
+        c.bezierCurveTo(-51, -14, -47, -38, -31, -37);
+        c.bezierCurveTo(-33, -52, -18, -58, -11, -50);
+        c.bezierCurveTo(-8, -64, 10, -64, 12, -50);
+        c.bezierCurveTo(23, -58, 33, -50, 32, -37);
+        c.bezierCurveTo(51, -39, 47, -12, 12, 0);
+        shape('#ff967b', navy, 2.7);
+        for (let j = -2; j <= 2; j++) {
+          const w = j * 17;
+          line(j * 2, -4, w * 0.86, -50 + Math.abs(j) * 8, '#ffc381', 6);
+          line(j * 2, -5, w * 0.86, -50 + Math.abs(j) * 8, '#ffdfaa', 2);
         }
-        path(pts,'#4e397b',navy,2.2)
-        dot(0,.8,11.8,'#252755')
-        oval(-4.1,0,2.6,3.5,'#fffade'); oval(4.1,0,2.6,3.5,'#fffade')
-        dot(-3.4,1,1.5,navy); dot(3.4,1,1.5,navy)
-        line(-7,-5,-2,-2.5,'#f17cab',2.4); line(7,-5,2,-2.5,'#f17cab',2.4)
-        line(-2.3,6,2.3,6,'#ba8ccf',1.5)
-        dot(-8,-8,1.3,'#b98fcf')
-      })
-    }
-    function puffer(x,y,a,scale) {
-      const side=(cos(a)>=0?1:-1)*direction
-      const lean=side*direction*sin(a)*.78+side*(lane?1:-1)*.24*limit(1-switchAge/.24)
-      const squish=Math.sin(Math.PI*limit(switchAge/.22))
-      place(x,y,scale,lean,()=>{
-        c.scale(side*(1-.11*squish),1+.17*squish)
-        // Orange fan tail, top and bottom fins.
-        place(-20,1,1,.19*sin(t*11),()=>{
-          c.beginPath(); c.moveTo(1,0)
-          c.bezierCurveTo(-18,-19,-20,-10,-17,0)
-          c.bezierCurveTo(-20,12,-14,17,1,0)
-          shape('#ff893b',navy,2.4)
-          line(-14,-4,-9,-2,'#ffda62',1.8); line(-14,3,-8,1,'#ffda62',1.8)
-        })
-        path([[-16,-14],[-19,-24],[-9,-22],[-3,-16]],'#ff9240',navy,2.2)
-        const pts=[]
-        for(let j=0;j<72;j++){
-          const th=TAU*j/72
-          const spike=(j%6===0&&cos(th)<.48)?4.2:0
-          pts.push([(24+spike)*cos(th),(21+spike)*sin(th)])
-        }
-        path(pts,hit>.31?'#ff9955':skin[0],navy,2.6)
-        oval(1,-1,21.7,18.7,skin[1])
-        // Curved cream belly.
-        c.beginPath(); c.moveTo(-21,5); c.bezierCurveTo(-6,11,15,6,22,1)
-        c.bezierCurveTo(18,26,-11,27,-21,5); shape('#fff6ce')
-        place(-13,3,1,.25*sin(t*9),()=>{
-          c.beginPath(); c.moveTo(4,2)
-          c.bezierCurveTo(2,-5,-12,-8,-11,-1); c.bezierCurveTo(-13,5,-4,9,4,2)
-          shape('#ff8739',navy,1.9); line(-7,0,-3,1,'#ffd153',2)
-        })
-        dot(-9,-9,3.2,'#f1952b'); dot(-2,-13,2.1,'#f1952b')
-        dot(-3,-5,1.7,'#f1952b'); oval(4,-15,4,1.7,milk)
-        oval(7.5,5.3,4.5,2.6,'#ff9072')
-        if(hit>.19) {
-          line(7,-8,14,-5,navy,2.7); line(14,-5,7,-2,navy,2.7)
-        } else if((t%3.1)<.11) {
-          line(7,-4,16,-4,navy,2.6)
-        } else {
-          oval(11,-5,5.3,6.7,milk,navy,2.1)
-          oval(12,-4.6,3.6,5,navy)
-          dot(11,-6.9,1.55,'#fff')
-        }
-        oval(22,2.4,5,3.8,'#ff9150',navy,2.1)
-        line(23,2.4,26,2.4,navy,1.6)
-      })
-    }
-    function leaf(x,y,h,width,a,fill,edge) {
-      place(x,y,1,a,()=>{
-        c.beginPath(); c.moveTo(0,0)
-        c.bezierCurveTo(-width*.4,-h*.3,-width,-h*.65,0,-h)
-        c.bezierCurveTo(width,-h*.73,width*.4,-h*.26,0,0)
-        shape(fill,edge,2)
-        line(0,-3,0,-h*.72,edge,1.5)
-      })
-    }
-    function coral(x,y,sc,dir,fill,edge) {
-      place(x,y,sc,0,()=>{
-        c.scale(dir,1)
-        const stems=[
-          [[0,0],[1,-51],[-7,-76],[-6,-102]],
-          [[1,-41],[-23,-48],[-35,-59],[-39,-83]],
-          [[-28,-53],[-23,-69]],
-          [[0,-24],[25,-37],[31,-51],[29,-78]],
-          [[30,-58],[45,-68],[46,-80]],
-          [[-6,-78],[11,-90],[13,-110]]
-        ]
-        for(const width of [14,9]) {
-          for(const pts of stems)path(pts,null,width===14?edge:fill,width,false)
-        }
-        for(const pts of stems){
-          const [tx,ty]=pts[pts.length-1]
-          dot(tx-1,ty,1.5,'#fff5bc')
-        }
-      })
-    }
-    function water() {
-      const sky=c.createLinearGradient(0,0,0,780)
-      sky.addColorStop(0,ocean[0]); sky.addColorStop(.3,ocean[1])
-      sky.addColorStop(.62,ocean[2]); sky.addColorStop(.85,ocean[3]); sky.addColorStop(1,ocean[4])
-      c.fillStyle=sky; c.fillRect(0,0,390,780)
-      // Refracted daylight and shallow wavelets.
-      const shaft=c.createLinearGradient(0,30,0,500)
-      shaft.addColorStop(0,'rgba(255,255,229,.29)'); shaft.addColorStop(1,'rgba(255,255,234,0)')
-      for(let k=0;k<5;k++){
-        const u=40+k*83+9*sin(t*.6+k)
-        const w=k%2?17:42
-        path([[u,0],[u+w,0],[u+w*1.4-85,520],[u-160,520]],shaft)
-      }
-      for(let k=0;k<21;k++) {
-        const x=(k*137+13)%400+8*sin(t+k), y=7+(k*47)%141
-        oval(x,y,5+k%4*6,1.6,'rgba(242,255,245,.28)')
-      }
-      for(let k=0;k<13;k++) {
-        const s=k%2?1:-1, bx=((k*139+t*(12+k%5))%500)-55
-        const x=s===1?bx:390-bx, y=(k%3===0?142:525)+(k*29%88)+sin(t+k)*4
-        const size=4+k%5
-        oval(x,y,size,.47*size,'rgba(7,70,113,.17)')
-        const tail=x-s*size*.86
-        path([[tail,y],[tail-s*size*.76,y-4],[tail-s*size*.76,y+4]],'rgba(7,70,113,.17)')
-      }
-      for(let k=0;k<22;k++){
-        const x=(k*129.3+6)%390+6*sin(k+1.2*t)
-        const y=726-((k*189.7+t*(12+k%8))%688)
-        if(Math.hypot(x-cx,y-cy)>176)bubble(x,y,1.5+k%6)
-      }
-    }
-    function reef() {
-      // Foreground seabed and feathery silhouettes.
-      for(let j=0;j<16;j++) {
-        const x=j*27, rise=Math.pow(Math.abs(x-cx)/cx,2)
-        const h=80+rise*166+23*sin(j*4)
-        oval(x,699,25,h,'rgba(7,65,103,.25)')
-      }
-      for(const s of [-1,1]) {
-        const x=cx+190*s
-        for(let j=0;j<5;j++)leaf(x,624,100+j*17,29,(-s*.12-j*.12*s)+.05*sin(t+j),'#1b9899','#126386')
-        coral(x-17*s,645,.99,s,'#f77478',navy)
-        for(let j=0;j<5;j++)leaf(x,692,64+j*13,34,(-s*.05-j*.28*s)+.06*sin(t+j),'#25c99d',navy)
-        for(let j=0;j<3;j++){
-          const u=x-s*j*17, h=21+j*7
-          box(u-11,685-h,22,h+35,9,'#ff9654',navy,2.8)
-          oval(u,685-h,12,7,'#ffc85f',navy,2.6); oval(u,685-h,7,3,'#c55344')
-        }
-      }
-      oval(194,785,318,98,ocean[4],navy,3)
-      for(let j=0;j<31;j++){
-        const x=(181*j)%390, y=700+((j*39)%89)+Math.abs(x-195)*.075
-        oval(x,y,2+j%6,1.7+j%3,'rgba(83,184,187,.17)')
-      }
-      for(const s of [-1,1]) {
-        const x=cx+s*184
-        for(let j=0;j<5;j++)leaf(x,807,91+j*7,29,-s*.24*j,'#0b6582',navy)
-      }
-    }
-    function shell() {
-      place(cx,cy,1,0,()=>{
-        oval(0,30,56,17,'rgba(14,76,115,.27)')
-        coral(-37,20,.43,-1,'#ff8880',navy)
-        for(let j=0;j<=3;j++)leaf(30,19,56-j*5,16,.18+j*.22+.04*sin(t),'#40e1a8',navy)
-        oval(0,26,53,15,'#d9974c',navy,2.4)
-        oval(0,21,52,14,'#ffe298',navy,2)
-        dot(-31,24,1.9,'#e8ae56'); dot(39,22,2.3,'#e8ae56'); dot(33,27,1.7,'#e8ae56')
-        place(0,17,1,0,()=>{
-          const open=1+.04*sin(t*2)
-          c.save(); c.scale(1,open)
-          c.beginPath(); c.moveTo(-12,0)
-          c.bezierCurveTo(-51,-14,-47,-38,-31,-37)
-          c.bezierCurveTo(-33,-52,-18,-58,-11,-50)
-          c.bezierCurveTo(-8,-64,10,-64,12,-50)
-          c.bezierCurveTo(23,-58,33,-50,32,-37)
-          c.bezierCurveTo(51,-39,47,-12,12,0)
-          shape('#ff967b',navy,2.7)
-          for(let j=-2;j<=2;j++) {
-            const w=j*17
-            line(j*2,-4,w*.86,-50+Math.abs(j)*8,'#ffc381',6)
-            line(j*2,-5,w*.86,-50+Math.abs(j)*8,'#ffdfaa',2)
-          }
-          c.restore()
-          oval(0,-1,36,10,'#ae566d',navy,2.4)
-          const py=-18+1.8*sin(t*3)
-          pearl(0,py,16+sparkle*6,false)
-          flash(15,py-15,5+sin(t*3)*3,milk)
-          c.beginPath(); c.moveTo(-36,-2)
-          c.bezierCurveTo(-28,3,28,3,36,-2)
-          c.bezierCurveTo(26,13,-26,13,-36,-2); shape('#ffb168',navy,2.2)
-        })
-        const hint = label
-        const width=hint.length>=7?116:96
-        box(-width/2,37,width,26,13,navy)
-        text(hint,0,51,14,hit>0?'#ffb6a5':combo>=2?gold:milk,800,'center',width-8)
-      })
-    }
-    return {bind,water,reef,shell,place,pearl,heart,puffer,urchin,flash,bubble,arc}
-}
+        c.restore();
+        oval(0, -1, 36, 10, '#ae566d', navy, 2.4);
+        const py = -18 + 1.8 * sin(t * 3);
+        pearl(0, py, 16 + sparkle * 6, false);
+        flash(15, py - 15, 5 + sin(t * 3) * 3, milk);
+        c.beginPath();
+        c.moveTo(-36, -2);
+        c.bezierCurveTo(-28, 3, 28, 3, 36, -2);
+        c.bezierCurveTo(26, 13, -26, 13, -36, -2);
+        shape('#ffb168', navy, 2.2);
+      });
+      const hint = label;
+      const width = hint.length >= 7 ? 116 : 96;
+      box(-width / 2, 37, width, 26, 13, navy);
+      text(
+        hint,
+        0,
+        51,
+        14,
+        hit > 0 ? '#ffb6a5' : combo >= 2 ? gold : milk,
+        800,
+        'center',
+        width - 8
+      );
+    });
+  }
+  return {
+    bind,
+    water,
+    reef,
+    shell,
+    place,
+    pearl,
+    heart,
+    puffer,
+    urchin,
+    flash,
+    bubble,
+    arc,
+  };
+};
 
 }},seen={};function require(name){if(!seen[name]){const m=seen[name]={exports:{}};mods[name](m,require)}return seen[name].exports}
 const def=require('./reef');

@@ -20,6 +20,7 @@
     pause(v){send('pause',!!v)},
     finish(){if(started&&!ended){ended=true;send('finish')}},
     leave(){if(started&&!ended)send('leave');started=false;ended=false},
+    rhythm(n){send('rhythm',n)},
     home(){send('home')},
     audible(){return send('audio')!==false}
   };
@@ -120,7 +121,7 @@ function createRun(def,io){
     cancel();mode=m;delay=m==='end'?.34:.08;buttons=[];io.trial.pause(!!mode)
  }
  function begin(){
-   mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
+   lastMusic=0;mode='';buttons=[];delay=0;held=null;age=0;depth=0;score=0;
    alive=false;localBest=book.best;stamp=(io.seed?io.seed():Math.random()*4294967296)>>>0;
    bursts=[];toast=0;flagTimer=0;gained=[];back='';fresh=0;
    io.trial.prepare('long',false,false);
@@ -241,12 +242,17 @@ function createRun(def,io){
     })
   }
  }
+ let lastMusic=0;
  function update(dt){
     delay=Math.max(0,delay-dt);
     if(mode==='end')shown+=dt;
     if(mode)return;
     clock+=dt;if(alive)age+=dt;toast-=dt;flagTimer-=dt;
     if(scene.update)scene.update(dt);
+    if(io.trial.rhythm){
+      const next=alive ? (scene.cadence?.()||1) : 0;
+      if(next!==lastMusic){lastMusic=next;io.trial.rhythm(next)}
+    }
     for(const p of bursts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=225*dt}
     bursts=bursts.filter(p=>p.t<.6)
  }
@@ -1112,7 +1118,8 @@ function create(s){
    ])
  }
  return {draw,update,input,summary,key(k){if(k==='ArrowLeft'||k==='ArrowRight'){start();dest=clamp(dest+(k==='ArrowLeft'?-72:72),38,352)}},
- state:()=>({x,dest,hp,rows,stage,passed,streak,peak,magnet,shields,slow,pinks,dodged,picked,type,count})}
+ cadence:()=> streak>=8 || magnet>0 ? 3 : streak>=3 || slow>0 ? 2 : 1,
+    state:()=>({x,dest,hp,rows,stage,passed,streak,peak,magnet,shields,slow,pinks,dodged,picked,type,count})}
 }
 module.exports={id:'stars',title:'小猫捞星星',tools,ink:'#332454',accent:'#e1c8ff',create,
  help:['按住左右滑，或点想去的位置。','金星 1 分，粉星 3 分，刺云扣一颗心。','连收可倍增，接正中另加 2、4、8 分。','错过星星不会扣心，但会中断连收。','漂移时留意横向移动，星门只留一格。','道具自动收好，松手点下方再用。'],
